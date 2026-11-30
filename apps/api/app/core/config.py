@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
     booking_hold_minutes: int = 10
     default_advance_percent: int = 30
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
     agent_api_keys: str = ""
     sentry_dsn: str = ""
 

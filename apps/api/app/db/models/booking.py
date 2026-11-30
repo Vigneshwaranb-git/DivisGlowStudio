@@ -69,6 +69,8 @@ class Booking(Base, IdMixin, TimestampMixin):
         Index("ix_bookings_event_date", "event_date"),
         Index("ix_bookings_status", "status"),
         Index("ix_bookings_customer_id", "customer_id"),
+        Index("ix_bookings_service_date", "service_id", "event_date"),
+        Index("ix_bookings_class_batch_id", "class_batch_id"),
     )
 
     ref_code: Mapped[str] = mapped_column(String(30), unique=True)
