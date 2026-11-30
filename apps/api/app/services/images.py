@@ -1,0 +1,87 @@
+"""Image processing: validate, strip metadata, resize to WebP variants, optional watermark.
+
+Pure functions on bytes (CPU-bound; call via asyncio.to_thread from request handlers).
+"""
+
+import io
+from dataclasses import dataclass
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
+
+# Reject absurd dimensions before decoding (decompression-bomb guard).
+Image.MAX_IMAGE_PIXELS = 60_000_000
+
+VARIANT_WIDTHS = (480, 960, 1600)
+ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+WATERMARK_TEXT = "Divi's Glow Studio"
+
+
+class ImageRejectedError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Variant:
+    width: int
+    height: int
+    data: bytes
+
+
+@dataclass(frozen=True)
+class ProcessedImage:
+    width: int  # of the largest variant
+    height: int
+    variants: list[Variant]
+
+
+def _open(data: bytes) -> Image.Image:
+    try:
+        img = Image.open(io.BytesIO(data))
+        if img.format not in ALLOWED_FORMATS:
+            raise ImageRejectedError(f"Unsupported image format: {img.format}")
+        img.load()
+    except ImageRejectedError:
+        raise
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError) as e:
+        raise ImageRejectedError("File is not a valid image") from e
+    return img
+
+
+def _watermark(img: Image.Image) -> Image.Image:
+    base = img.convert("RGBA")
+    layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    size = max(14, base.width // 28)
+    try:
+        font = ImageFont.load_default(size=size)
+    except TypeError:  # very old Pillow without sized default font
+        font = ImageFont.load_default()
+    left, top, right, bottom = draw.textbbox((0, 0), WATERMARK_TEXT, font=font)
+    margin = max(8, base.width // 60)
+    x = base.width - (right - left) - margin
+    y = base.height - (bottom - top) - margin
+    draw.text((x + 1, y + 1), WATERMARK_TEXT, font=font, fill=(0, 0, 0, 90))  # soft shadow
+    draw.text((x, y), WATERMARK_TEXT, font=font, fill=(255, 255, 255, 170))
+    return Image.alpha_composite(base, layer)
+
+
+def process_image(data: bytes, *, watermark: bool = False, quality: int = 82) -> ProcessedImage:
+    """Return WebP variants (never upscaled). EXIF/GPS and other metadata are dropped."""
+    img = _open(data)
+    img = ImageOps.exif_transpose(img)  # bake in orientation, then metadata is discarded below
+    img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+    if watermark:
+        img = _watermark(img)
+
+    variants: list[Variant] = []
+    largest_width = min(img.width, VARIANT_WIDTHS[-1])
+    widths = sorted({w for w in VARIANT_WIDTHS if w < img.width} | {largest_width})
+    for w in widths:
+        h = max(1, round(img.height * w / img.width))
+        resized = img if w == img.width else img.resize((w, h), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        # Saving without exif=/icc_profile= keeps output free of source metadata.
+        resized.save(buf, format="WEBP", quality=quality, method=4)
+        variants.append(Variant(width=resized.width, height=resized.height, data=buf.getvalue()))
+    largest = variants[-1]
+    return ProcessedImage(width=largest.width, height=largest.height, variants=variants)

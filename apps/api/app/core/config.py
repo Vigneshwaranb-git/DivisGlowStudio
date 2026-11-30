@@ -17,6 +17,12 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
     booking_hold_minutes: int = 10
     default_advance_percent: int = 30
+    s3_endpoint: str = ""
+    s3_bucket: str = ""
+    s3_access_key: str = ""
+    s3_secret_key: str = ""
+    s3_region: str = "auto"
+    media_cdn_url: str = ""
     agent_api_keys: str = ""
     sentry_dsn: str = ""
 
