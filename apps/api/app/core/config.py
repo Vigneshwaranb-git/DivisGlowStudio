@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     s3_secret_key: str = ""
     s3_region: str = "auto"
     media_cdn_url: str = ""
+    instagram_access_token: str = ""  # bootstrap only; the rotating token lives in the DB
+    instagram_api_base: str = "https://graph.instagram.com"
+    instagram_api_version: str = ""  # e.g. v23.0; empty = unversioned (latest)
+    instagram_sync_limit: int = 12
+    instagram_token_encryption_key: str = ""  # Fernet key; default derives from JWT_SECRET
     agent_api_keys: str = ""
     sentry_dsn: str = ""
 

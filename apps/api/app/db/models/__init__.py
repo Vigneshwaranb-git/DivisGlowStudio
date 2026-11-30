@@ -21,6 +21,7 @@ from .content import (
     SiteSetting,
     Testimonial,
 )
+from .instagram import InstagramAccount, InstagramPost
 
 __all__ = [
     "AuditLog",
@@ -38,6 +39,8 @@ __all__ = [
     "Enquiry",
     "Faq",
     "GalleryItem",
+    "InstagramAccount",
+    "InstagramPost",
     "Media",
     "Notification",
     "Payment",

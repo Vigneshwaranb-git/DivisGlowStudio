@@ -38,6 +38,16 @@ async def main() -> None:
         for i, (name, slug) in enumerate(CATEGORIES):
             if not await s.scalar(select(ServiceCategory).where(ServiceCategory.slug == slug)):
                 s.add(ServiceCategory(name=name, slug=slug, sort_order=i))
+        # Instagram handle is known (provided by the owner). Merge, never overwrite other fields.
+        business = await s.get(SiteSetting, "business")
+        current = dict(business.value) if business and isinstance(business.value, dict) else {}
+        social = dict(current.get("social") or {})
+        social.setdefault("instagram", "divis_glow_studio")
+        current["social"] = social
+        if business is None:
+            s.add(SiteSetting(key="business", value=current))
+        else:
+            business.value = current
         if not await s.get(SiteSetting, "advance_percent_default"):
             s.add(SiteSetting(key="advance_percent_default", value=30))
         await s.commit()

@@ -1,4 +1,3 @@
-import asyncio
 import re
 import uuid
 from typing import Literal
@@ -11,7 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import Media, User
 from app.db.session import get_session
 from app.routers.deps import current_user
-from app.services.images import ImageRejectedError, process_image
+from app.services.images import ImageRejectedError
+from app.services.media_store import delete_media_files, store_image
 from app.services.storage import Storage, StorageNotConfiguredError, get_storage
 
 router = APIRouter(prefix="/admin/media", tags=["admin-media"])
@@ -111,14 +111,13 @@ async def complete(
     if size is None:
         raise HTTPException(404, "Upload not found")
 
-    media_id = uuid.uuid4()
     if body.key.endswith(".mp4"):
         # Videos are stored as uploaded; ffmpeg transcode + poster is a later worker job.
         if size > MAX_VIDEO_BYTES:
             await storage.delete(body.key)
             raise HTTPException(413, "File too large")
         media = Media(
-            id=media_id,
+            id=uuid.uuid4(),
             kind="video",
             storage_key=body.key,
             url=storage.public_url(body.key),
@@ -131,34 +130,13 @@ async def complete(
             raise HTTPException(413, "File too large")
         original = await storage.get(body.key)
         try:
-            processed = await asyncio.to_thread(process_image, original, watermark=body.watermark)
+            media = await store_image(
+                storage, original, watermark=body.watermark, alt_text=body.alt_text
+            )
         except ImageRejectedError as e:
             await storage.delete(body.key)  # never keep a file we couldn't validate
             raise HTTPException(422, str(e)) from e
-
-        variants: dict[str, dict] = {}
-        for v in processed.variants:
-            vkey = f"media/{media_id}/w{v.width}.webp"
-            await storage.put(vkey, v.data, "image/webp")
-            variants[str(v.width)] = {
-                "key": vkey,
-                "url": storage.public_url(vkey),
-                "width": v.width,
-                "height": v.height,
-            }
-        largest = processed.variants[-1]
         await storage.delete(body.key)  # drop the un-watermarked, un-stripped original
-        media = Media(
-            id=media_id,
-            kind="image",
-            storage_key=f"media/{media_id}/w{largest.width}.webp",
-            url=variants[str(largest.width)]["url"],
-            width=processed.width,
-            height=processed.height,
-            alt_text=body.alt_text,
-            variants=variants,
-            status="published",
-        )
     session.add(media)
     await session.commit()
     return _out(media)
@@ -188,12 +166,7 @@ async def delete_media(
     media = await session.get(Media, media_id)
     if media is None:
         raise HTTPException(404, "Media not found")
-    if media.kind == "video":
-        keys = [media.storage_key]
-    else:
-        keys = [v["key"] for v in (media.variants or {}).values()]
     await session.delete(media)
     # DB first: a dangling file is harmless, a dangling row is a broken image.
     await session.commit()
-    for key in keys:
-        await storage.delete(key)
+    await delete_media_files(storage, media)

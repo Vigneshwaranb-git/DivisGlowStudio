@@ -1,0 +1,85 @@
+"""Optional DEMO content for local development. Every record is clearly fake and marked [DEMO].
+
+Usage: python -m app.db.seed_demo        (refuses to run when ENVIRONMENT=production)
+Prices and names here are NOT real: real content comes from the studio owner via the admin.
+"""
+
+import asyncio
+import os
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import select
+
+from app.db.models import Class, ClassBatch, Faq, Service, ServiceCategory, SiteSetting, Testimonial
+from app.db.session import SessionLocal
+
+
+async def main() -> None:
+    if os.environ.get("ENVIRONMENT") == "production":
+        raise SystemExit("Refusing to seed demo data in production")
+    async with SessionLocal() as s:
+        cat = await s.scalar(select(ServiceCategory).where(ServiceCategory.slug == "bridal"))
+        if cat is None:
+            cat = ServiceCategory(name="Bridal", slug="bridal", sort_order=0)
+            s.add(cat)
+            await s.flush()
+        if not await s.scalar(select(Service).where(Service.slug == "demo-bridal")):
+            s.add(
+                Service(
+                    category_id=cat.id,
+                    name="[DEMO] Bridal Package",
+                    slug="demo-bridal",
+                    short_desc="Demo package. Not a real offer.",
+                    base_price_paise=1_000_000,
+                    price_label="From",
+                    booking_mode="request",
+                    booking_unit="day",
+                    advance_percent=30,
+                    is_featured=True,
+                )
+            )
+        if not await s.scalar(select(Class).where(Class.slug == "demo-pleating")):
+            klass = Class(
+                name="[DEMO] Saree Pleating Class",
+                slug="demo-pleating",
+                summary="Demo class. Not a real offer.",
+                fee_paise=250_000,
+                duration_text="1 day",
+            )
+            s.add(klass)
+            await s.flush()
+            start = datetime.now(UTC) + timedelta(days=21)
+            s.add(
+                ClassBatch(
+                    class_id=klass.id,
+                    starts_at=start,
+                    ends_at=start + timedelta(hours=6),
+                    capacity=8,
+                    venue="[DEMO] Studio",
+                )
+            )
+        demo_review = select(Testimonial).where(Testimonial.customer_name == "[DEMO] Client")
+        if not await s.scalar(demo_review):
+            s.add(
+                Testimonial(
+                    customer_name="[DEMO] Client",
+                    rating=5,
+                    body="[DEMO] Placeholder review text.",
+                    is_published=True,
+                )
+            )
+        if not await s.scalar(select(Faq).where(Faq.question == "[DEMO] Sample question?")):
+            s.add(
+                Faq(
+                    group_name="Bridal",
+                    question="[DEMO] Sample question?",
+                    answer_md="[DEMO] Sample answer.",
+                )
+            )
+        if not await s.get(SiteSetting, "announcement"):
+            s.add(SiteSetting(key="announcement", value={"text": "[DEMO] Announcement banner"}))
+        await s.commit()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

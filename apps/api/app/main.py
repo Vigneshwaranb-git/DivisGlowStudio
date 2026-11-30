@@ -10,8 +10,9 @@ from app.core.logging import configure_logging
 from app.core.ratelimit import limiter
 from app.routers import health
 from app.routers.admin import auth as admin_auth
+from app.routers.admin import instagram as admin_instagram
 from app.routers.admin import media as admin_media
-from app.routers.public import enquiries
+from app.routers.public import catalog, content, enquiries, instagram
 
 settings = get_settings()
 
@@ -54,4 +55,8 @@ async def security_headers(request, call_next):
 app.include_router(health.router)
 app.include_router(admin_auth.router, prefix="/api/v1")
 app.include_router(admin_media.router, prefix="/api/v1")
+app.include_router(admin_instagram.router, prefix="/api/v1")
 app.include_router(enquiries.router, prefix="/api/v1")
+app.include_router(catalog.router, prefix="/api/v1")
+app.include_router(content.router, prefix="/api/v1")
+app.include_router(instagram.router, prefix="/api/v1")
