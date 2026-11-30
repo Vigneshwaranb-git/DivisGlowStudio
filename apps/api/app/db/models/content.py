@@ -1,0 +1,110 @@
+import uuid
+from datetime import date, datetime
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    SmallInteger,
+    String,
+    Text,
+)
+from sqlalchemy.orm import Mapped, mapped_column
+
+from .base import Base, IdMixin, JsonB, TimestampMixin
+
+
+class GalleryItem(Base, IdMixin, TimestampMixin):
+    __tablename__ = "gallery_items"
+
+    media_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("media.id"))
+    category: Mapped[str] = mapped_column(String(40))
+    caption: Mapped[str | None] = mapped_column(String(300))
+    look_name: Mapped[str | None] = mapped_column(String(160))
+    before_media_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media.id"))
+    is_featured: Mapped[bool] = mapped_column(Boolean, default=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    is_published: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class Testimonial(Base, IdMixin, TimestampMixin):
+    __tablename__ = "testimonials"
+    __table_args__ = (CheckConstraint("rating BETWEEN 1 AND 5", name="rating"),)
+
+    customer_name: Mapped[str] = mapped_column(String(160))
+    service_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("services.id"))
+    rating: Mapped[int] = mapped_column(SmallInteger)
+    body: Mapped[str] = mapped_column(Text)
+    media_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media.id"))
+    source: Mapped[str | None] = mapped_column(String(40))
+    is_published: Mapped[bool] = mapped_column(Boolean, default=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class Faq(Base, IdMixin, TimestampMixin):
+    __tablename__ = "faqs"
+
+    group_name: Mapped[str] = mapped_column(String(60))
+    question: Mapped[str] = mapped_column(String(300))
+    answer_md: Mapped[str] = mapped_column(Text)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    is_published: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class SiteSetting(Base):
+    __tablename__ = "site_settings"
+
+    key: Mapped[str] = mapped_column(String(80), primary_key=True)
+    value: Mapped[dict | list | str | int | None] = mapped_column(JsonB)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Enquiry(Base, IdMixin, TimestampMixin):
+    __tablename__ = "enquiries"
+    __table_args__ = (
+        CheckConstraint("status IN ('new','contacted','converted','closed')", name="status"),
+    )
+
+    name: Mapped[str] = mapped_column(String(160))
+    phone: Mapped[str] = mapped_column(String(20))
+    email: Mapped[str | None] = mapped_column(String(255))
+    service_interest: Mapped[str | None] = mapped_column(String(120))
+    event_date: Mapped[date | None] = mapped_column(Date)
+    message: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(12), default="new")
+    booking_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("bookings.id"))
+
+
+class Notification(Base, IdMixin, TimestampMixin):
+    __tablename__ = "notifications"
+
+    booking_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("bookings.id"))
+    channel: Mapped[str] = mapped_column(String(20))
+    template: Mapped[str] = mapped_column(String(80))
+    to_address: Mapped[str] = mapped_column(String(255))
+    status: Mapped[str] = mapped_column(String(20), default="queued")
+    provider_msg_id: Mapped[str | None] = mapped_column(String(120))
+    error: Mapped[str | None] = mapped_column(Text)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AuditLog(Base, IdMixin, TimestampMixin):
+    __tablename__ = "audit_log"
+
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    action: Mapped[str] = mapped_column(String(40))
+    entity: Mapped[str] = mapped_column(String(60))
+    entity_id: Mapped[uuid.UUID | None] = mapped_column()
+    diff: Mapped[dict | None] = mapped_column(JsonB)
+
+
+class Certificate(Base, IdMixin, TimestampMixin):
+    __tablename__ = "certificates"
+
+    booking_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("bookings.id"))
+    cert_no: Mapped[str] = mapped_column(String(40), unique=True)
+    pdf_media_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media.id"))
+    issued_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
