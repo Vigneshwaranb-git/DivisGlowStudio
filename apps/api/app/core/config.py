@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     instagram_api_version: str = ""  # e.g. v23.0; empty = unversioned (latest)
     instagram_sync_limit: int = 12
     instagram_token_encryption_key: str = ""  # Fernet key; default derives from JWT_SECRET
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
     agent_api_keys: str = ""
     sentry_dsn: str = ""
 

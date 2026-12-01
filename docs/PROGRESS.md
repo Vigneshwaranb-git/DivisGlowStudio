@@ -77,16 +77,40 @@ Also: DB media rows flagged `is_placeholder` (from `seed_placeholders`) must be 
   so the footer uses a reversed (ivory) version generated from `logo-main.png`. Re-export clean transparent
   PNG/SVG logos and the script will pick them up.
 
+## Phase 3: Booking and payments (code complete; Razorpay TEST MODE only)
+Built test-first (the concurrency and webhook tests were written before the booking code was finished):
+- Availability: `GET /api/v1/availability?service_id=&month=` (available/limited/booked/blocked/past) and `&day=` (slots).
+- `POST /api/v1/bookings` creates a `held` booking (10-minute hold, instant mode) or `pending_approval` (request mode).
+  Capacity is enforced by `SELECT ... FOR UPDATE` on the service / class batch row inside the transaction.
+  **This is the spec section 6 double-booking protection.** A customer cannot book the same date/batch twice.
+  Expired holds, cancelled bookings and failed payments free the slot (`app/services/occupancy.py`).
+- Payments: `POST /bookings/{ref}/payment-order` (order reused, not duplicated), `POST /payments/razorpay/verify`
+  (signature check only), `POST /webhooks/razorpay` (signature-verified, idempotent; the source of truth).
+  `payment.failed` releases the hold; a later successful retry re-confirms if the slot is still free, otherwise the
+  booking is cancelled with a "refund required" note. Live keys (`rzp_live_*`) are refused outside production.
+- Coupons (`/coupons/validate`, atomic use limit), add-ons, add-to-calendar `.ics` (confirmed bookings only).
+- Web: `/book` wizard (choose, date/slot, details, review and pay with Razorpay Checkout), `/booking/[ref]` status
+  page (polls until the webhook confirms; phone required to view).
+- Tests: concurrency (two racers for the last day / class seat / time slot, over HTTP too, plus mutation check:
+  removing the row locks makes 8 race tests fail), webhook (valid, bad, missing, forged and tampered signatures,
+  duplicate and simultaneous duplicate delivery, amount mismatch, failure releasing the hold, late success), pricing,
+  booking API, calendar. API suite and 43 web tests.
+
+Not done yet (Phase 4/5): admin approval of `pending_approval` bookings (so request-mode bookings cannot be paid
+yet), balance payments and refunds, WhatsApp/email confirmations and reminders (Phase 5), hold-expiry cleanup worker
+(expired holds already stop blocking; rows are just never marked), waitlist for full batches, travel fee (TBD),
+Playwright end-to-end on a mobile viewport, a manual run of the real Razorpay Checkout in test mode.
+Needs you: Razorpay TEST key id/secret and webhook secret in `.env` (see `.env.example`), and the webhook URL
+(`/api/v1/webhooks/razorpay`) registered in the Razorpay test dashboard with events payment.captured and payment.failed.
+
 ## Known gaps and deferred items
-- **Double-booking constraint (spec section 6) is NOT in place yet. It is due in Phase 3.** The schema has
-  only lookup indexes. Phase 3 adds the locked-transaction capacity checks (and class seat limits)
-  plus a concurrency test. Do not accept real bookings before that ships.
+- Double-booking protection shipped in Phase 3 (row locks inside a transaction, concurrency tests). Still do not take
+  real bookings until Razorpay LIVE keys, policies and prices are confirmed.
 - Videos are stored as uploaded. ffmpeg transcode, poster frame and blurhash come later (worker job).
 - Image processing runs inside the request (`asyncio.to_thread`). Move to the Celery/RQ worker in Phase 5.
-- Customer reference-photo upload (public presign, `POST /uploads/presign`) lands with the booking wizard.
+- Customer reference-photo upload (public presign, `POST /uploads/presign`) is not built yet (optional wizard field).
 - Storage needs real `S3_*` env vars (Cloudflare R2). Not exercised against a live bucket yet.
-- Paused Phase 3 work (pricing, availability, booking, Razorpay) is on the pushed branch `phase3-wip` (untested).
-  Its migration `0002_booking_support` must be renumbered to `0004` when merged (main now has 0002 Instagram, 0003 media flags).
+- Branch `phase3-wip` is superseded by Phase 3 on `main` (migration renumbered to `0004`); it can be deleted.
 
 ## Next
 Phase 3: availability, booking wizard, slot holds, Razorpay + webhooks.

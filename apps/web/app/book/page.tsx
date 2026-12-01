@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Button, PageHero, Section } from "@/components/ui";
-import { getSettingsSafe } from "@/lib/api";
-import { whatsappHref } from "@/lib/settings";
+import { Suspense } from "react";
+import { BookingWizard } from "@/components/booking/booking-wizard";
+import { PageHero, Section } from "@/components/ui";
+import { getClasses, getServices } from "@/lib/api";
 
 export const revalidate = 300;
 
@@ -12,15 +13,14 @@ export const metadata: Metadata = {
 };
 
 export default async function BookPage() {
-  const wa = whatsappHref(await getSettingsSafe(), "Hi! I'd like to book. My event date is: ");
+  const [services, classes] = await Promise.all([getServices(), getClasses()]);
   return (
     <>
-      <PageHero eyebrow="Booking" title="Reserve your date" intro="Online booking and payment opens soon." />
+      <PageHero eyebrow="Booking" title="Reserve your date" intro="Choose a service, pick a date and secure it with a small advance." />
       <Section>
-        <div className="mx-auto max-w-xl space-y-5 text-center">
-          <p className="text-ink-muted">Until then, message us with your event date and we&apos;ll confirm availability.</p>
-          {wa ? <Button href={wa} external>Message on WhatsApp</Button> : <Button href="/contact">Contact us</Button>}
-        </div>
+        <Suspense fallback={<p className="text-center text-ink-muted">Loading…</p>}>
+          <BookingWizard services={services} classes={classes} />
+        </Suspense>
       </Section>
     </>
   );

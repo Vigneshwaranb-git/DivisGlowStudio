@@ -12,7 +12,8 @@ from app.routers import health
 from app.routers.admin import auth as admin_auth
 from app.routers.admin import instagram as admin_instagram
 from app.routers.admin import media as admin_media
-from app.routers.public import catalog, content, enquiries, instagram
+from app.routers.public import availability, bookings, catalog, content, enquiries, instagram
+from app.routers.webhooks import razorpay
 
 settings = get_settings()
 
@@ -60,3 +61,6 @@ app.include_router(enquiries.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(content.router, prefix="/api/v1")
 app.include_router(instagram.router, prefix="/api/v1")
+app.include_router(availability.router, prefix="/api/v1")
+app.include_router(bookings.router, prefix="/api/v1")
+app.include_router(razorpay.router, prefix="/api/v1")

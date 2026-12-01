@@ -8,9 +8,30 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
+from app.core.ratelimit import limiter
 from app.db.models import Base
 from app.db.session import get_session
 from app.main import app
+
+
+@pytest.fixture(autouse=True)
+def razorpay_env(monkeypatch):
+    """Razorpay TEST MODE credentials for every test. No test ever calls Razorpay's servers."""
+    monkeypatch.setenv("RAZORPAY_KEY_ID", "rzp_test_key")
+    monkeypatch.setenv("RAZORPAY_KEY_SECRET", "test_key_secret")
+    monkeypatch.setenv("RAZORPAY_WEBHOOK_SECRET", "whsec_test_secret")
+    monkeypatch.setenv("ENVIRONMENT", "local")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def no_rate_limit():
+    """Concurrency tests fire many requests from one 'IP'; rate limits are tested separately."""
+    limiter.enabled = False
+    yield
+    limiter.enabled = True
 
 
 @pytest.fixture
