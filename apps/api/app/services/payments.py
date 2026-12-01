@@ -6,7 +6,7 @@ import logging
 from datetime import UTC, datetime
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -40,17 +40,40 @@ def verify_webhook_signature(body: bytes, signature: str | None) -> bool:
     return hmac.compare_digest(_hmac_hex(secret, body), signature)
 
 
-async def create_razorpay_order(
-    amount_paise: int, receipt: str, transport: httpx.AsyncBaseTransport | None = None
-) -> dict:
+def _require_test_mode():
     s = get_settings()
     if not (s.razorpay_key_id and s.razorpay_key_secret):
         raise PaymentConfigError("Razorpay is not configured")
     if not s.is_production and not s.razorpay_key_id.startswith("rzp_test_"):
-        # Safety net: a dev/staging machine must never be able to charge real money.
+        # Safety net: a dev/staging machine must never be able to charge or refund real money.
         raise PaymentConfigError(
             "Only Razorpay test keys (rzp_test_*) are allowed outside production"
         )
+    return s
+
+
+async def create_razorpay_refund(
+    payment_id: str,
+    amount_paise: int,
+    receipt: str,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> dict:
+    """POST /v1/payments/{id}/refund. Amount is integer paise; receipt is our refund row id."""
+    s = _require_test_mode()
+    async with httpx.AsyncClient(timeout=10, transport=transport) as client:
+        r = await client.post(
+            f"https://api.razorpay.com/v1/payments/{payment_id}/refund",
+            auth=(s.razorpay_key_id, s.razorpay_key_secret),
+            json={"amount": amount_paise, "receipt": receipt},
+        )
+    r.raise_for_status()
+    return r.json()
+
+
+async def create_razorpay_order(
+    amount_paise: int, receipt: str, transport: httpx.AsyncBaseTransport | None = None
+) -> dict:
+    s = _require_test_mode()
     async with httpx.AsyncClient(timeout=10, transport=transport) as client:
         r = await client.post(
             ORDERS_URL,
@@ -64,6 +87,8 @@ async def create_razorpay_order(
 async def handle_webhook_event(session: AsyncSession, event: dict) -> str:
     """Apply a verified Razorpay event. Idempotent: replays are no-ops. Returns a short outcome."""
     etype = event.get("event", "")
+    if etype in ("refund.processed", "refund.failed"):
+        return await _handle_refund_event(session, event, etype)
     entity = (event.get("payload", {}).get("payment", {}) or {}).get("entity", {})
     order_id = entity.get("order_id")
     payment_id = entity.get("id")
@@ -110,9 +135,8 @@ async def handle_webhook_event(session: AsyncSession, event: dict) -> str:
     booking.paid_paise += payment.amount_paise
 
     if booking.status in ("held", "awaiting_payment"):
-        expired = (
-            booking.hold_expires_at is not None
-            and booking.hold_expires_at <= datetime.now(UTC)
+        expired = booking.hold_expires_at is not None and booking.hold_expires_at <= datetime.now(
+            UTC
         )
         if expired and not await has_capacity(session, booking):
             # Paid after the hold lapsed and the slot is gone: needs a manual refund.
@@ -128,3 +152,40 @@ async def handle_webhook_event(session: AsyncSession, event: dict) -> str:
         booking.notes = f"{booking.notes or ''}\n{note}".strip()
         return "paid_cancelled"
     return "recorded"
+
+
+async def _handle_refund_event(session: AsyncSession, event: dict, etype: str) -> str:
+    from app.db.models import Refund
+
+    entity = (event.get("payload", {}).get("refund", {}) or {}).get("entity", {})
+    rid = entity.get("id")
+    refund = (
+        await session.scalar(
+            select(Refund).where(Refund.provider_refund_id == rid).with_for_update()
+        )
+        if rid
+        else None
+    )
+    if refund is None:
+        return "unknown_refund"
+    if etype == "refund.processed":
+        if refund.status == "processed":
+            return "duplicate"
+        refund.status = "processed"
+        return "refund_processed"
+    if refund.status == "failed":
+        return "duplicate"
+    # Failed refund: the money never left, so restore the booking's paid amount.
+    refund.status = "failed"
+    payment = await session.get(Payment, refund.payment_id)
+    if payment is not None:
+        booking = await session.get(Booking, payment.booking_id)
+        if booking is not None:
+            booking.paid_paise += refund.amount_paise
+        other = await session.scalar(
+            select(func.coalesce(func.sum(Refund.amount_paise), 0)).where(
+                Refund.payment_id == payment.id, Refund.status != "failed"
+            )
+        )
+        payment.status = "paid" if not other else "partial_refund"
+    return "refund_failed"

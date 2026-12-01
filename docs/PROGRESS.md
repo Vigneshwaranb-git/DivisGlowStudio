@@ -113,20 +113,21 @@ Playwright end-to-end on a mobile viewport, a manual run of the real Razorpay Ch
 Needs you: Razorpay TEST key id/secret and webhook secret in `.env` (see `.env.example`), and the webhook URL
 (`/api/v1/webhooks/razorpay`) registered in the Razorpay test dashboard with events payment.captured and payment.failed.
 
-## Phase 4: Admin dashboard (started: bookings workflow done)
-Done (API, 25 new tests; 180 API tests total):
-- `GET /api/v1/admin/bookings` (filters: status, type, search by ref/name/phone, dates, pagination), detail, CSV export
-  (spreadsheet-formula injection neutralised).
-- Workflow actions with a validated state machine, row-locked and audited (`audit_log`): approve (request-mode, opens a
-  24 h payment window, re-checks the slot), reject, cancel (paid bookings are flagged "REFUND DUE"), complete, no-show,
-  and record an offline payment (cash/UPI/bank/card; reaching the advance confirms the booking).
-- Admin-approved `awaiting_payment` holds now expire (`APPROVAL_HOLD_HOURS`, default 24) and free the date.
-- Blocked dates CRUD (`/admin/blocked-dates`) and a dashboard summary (`/admin/reports/summary`).
-- Web: `/admin/login`, route gate (`middleware.ts`), and `/admin` with summary tiles and a bookings list with the actions above.
-- `COOKIE_DOMAIN` setting for production (web and API on sibling subdomains).
-Not done yet: services/packages and classes/batches CRUD, gallery manager, reviews/FAQ/enquiries/coupons/site-content
-screens, users and roles, Razorpay refunds, calendar month view, admin screens use browser prompts for reasons/amounts
-(replace with proper dialogs), Playwright tests.
+## Phase 4: Admin dashboard (core complete)
+API (245 tests in total) and web, all with audit logging and site refresh (ISR revalidation) after changes:
+- **Bookings:** list/search/filter/CSV, approve (24 h payment window), reject, cancel, complete, no-show, record
+  offline payment, **Razorpay refunds** (owner only; behind the same test fakes, live keys refused outside production,
+  `refund.processed` / `refund.failed` webhooks, failed refunds restore the paid amount).
+- **Owner only:** services/packages + add-ons, classes + batches (capacity can't drop below enrolled, cancel needs an
+  empty batch, student list), coupons, site content (business, hours, stats, announcement, hero; strict validation,
+  `javascript:` links rejected), users and roles (12+ char passwords, always one active owner, no self-lockout).
+- **Staff + owner:** gallery manager with upload (presigned, WebP, watermark) and reorder, reviews (hidden until
+  approved), FAQs, enquiries inbox, calendar month view with date blocking.
+- Web: `/admin` shell with role-aware navigation, proper accessible dialogs (confirm / reason / forms) replacing every
+  browser pop-up, generic resource manager, calendar, settings editor. Public header/footer are hidden inside /admin.
+- Public site now **fails soft** when the API is down (empty sections, friendly message, never a 500).
+Not done yet: enquiry-to-booking conversion UI, per-add-on edit UI (delete + re-add for now), reordering by drag,
+bulk gallery upload, notifications (Phase 5), Playwright end-to-end tests, a visual QA pass of the admin on a phone.
 
 ## Razorpay (test mode): verification still pending
 `.env` was not found on this machine, so nothing has been run against real Razorpay yet. Steps and a one-command

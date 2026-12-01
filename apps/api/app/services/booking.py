@@ -223,9 +223,9 @@ async def create_booking(session: AsyncSession, data: BookingIn) -> Booking:
             raise BookingError("already_booked", "You are already enrolled in this batch")
         taken = int(
             await session.scalar(
-                select(func.count()).select_from(Booking).where(
-                    Booking.class_batch_id == batch.id, occupying()
-                )
+                select(func.count())
+                .select_from(Booking)
+                .where(Booking.class_batch_id == batch.id, occupying())
             )
             or 0
         )
@@ -302,9 +302,9 @@ async def has_capacity(session: AsyncSession, booking: Booking) -> bool:
         if batch is None:
             return False
         taken = await session.scalar(
-            select(func.count()).select_from(Booking).where(
-                Booking.class_batch_id == batch.id, occupying(), Booking.id != booking.id
-            )
+            select(func.count())
+            .select_from(Booking)
+            .where(Booking.class_batch_id == batch.id, occupying(), Booking.id != booking.id)
         )
         return int(taken or 0) < batch.capacity
     svc = await session.scalar(
@@ -312,11 +312,15 @@ async def has_capacity(session: AsyncSession, booking: Booking) -> bool:
     )
     if svc is None or booking.event_date is None:
         return False
-    q = select(func.count()).select_from(Booking).where(
-        Booking.service_id == svc.id,
-        Booking.event_date == booking.event_date,
-        occupying(),
-        Booking.id != booking.id,
+    q = (
+        select(func.count())
+        .select_from(Booking)
+        .where(
+            Booking.service_id == svc.id,
+            Booking.event_date == booking.event_date,
+            occupying(),
+            Booking.id != booking.id,
+        )
     )
     if svc.booking_unit == "slot":
         q = q.where(Booking.start_at == booking.start_at)

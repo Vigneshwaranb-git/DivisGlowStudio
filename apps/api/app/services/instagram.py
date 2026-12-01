@@ -207,11 +207,7 @@ async def refresh_token_if_needed(
         acct.last_error = "Instagram token expired: paste a new token in the admin"
         await session.commit()
         return "expired"
-    if (
-        not force
-        and acct.token_expires_at
-        and acct.token_expires_at - now > REFRESH_WITHIN
-    ):
+    if not force and acct.token_expires_at and acct.token_expires_at - now > REFRESH_WITHIN:
         return "not_needed"
     age_start = acct.token_refreshed_at or acct.created_at
     if age_start and now - age_start < MIN_TOKEN_AGE and not force:
@@ -395,4 +391,4 @@ async def _prune(session: AsyncSession, storage: Storage, keep_ids: set[str]) ->
 
 def _alt(item: dict) -> str:
     caption = (item.get("caption") or "").strip().replace("\n", " ")
-    return (caption[:200] or "Instagram post from Divi's Glow Studio")
+    return caption[:200] or "Instagram post from Divi's Glow Studio"

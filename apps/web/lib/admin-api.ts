@@ -3,7 +3,7 @@ import { ApiError } from "./booking-api";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
-async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function adminCall<T>(path: string, init: RequestInit = {}): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API}${path}`, {
@@ -22,9 +22,11 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
       const d = (await res.json())?.detail;
       if (typeof d === "string") message = d;
       else if (d?.message) ({ message, code } = d);
+      else if (Array.isArray(d)) message = d.map((e: { loc?: unknown[]; msg?: string }) => `${(e.loc ?? []).filter((x) => x !== "body").join(".")}: ${e.msg}`).join("; ");
     } catch {
       /* ignore */
     }
+    if (res.status === 403) message = "Only the owner can do that.";
     throw new ApiError(res.status, message, code);
   }
   return res.json() as Promise<T>;
@@ -44,6 +46,8 @@ export type AdminBooking = {
   paid_paise: number;
   hold_expires_at: string | null;
   created_at: string;
+  notes?: string | null;
+  payments?: { id: string; provider: string; status: string; method: string | null; amount_paise: number; paid_at: string | null }[];
 };
 export type Summary = {
   bookings_by_status: Record<string, number>;
@@ -53,15 +57,33 @@ export type Summary = {
   upcoming_confirmed_7d: number;
 };
 
-const post = (body?: unknown): RequestInit => ({ method: "POST", body: body ? JSON.stringify(body) : undefined });
+const post = (body?: unknown): RequestInit => ({ method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
+export const send = (method: "POST" | "PUT" | "PATCH" | "DELETE", body?: unknown): RequestInit => ({ method, body: body === undefined ? undefined : JSON.stringify(body) });
 
-export const adminLogin = (email: string, password: string) => call<{ name: string }>("/admin/auth/login", post({ email, password }));
-export const adminLogout = () => call<void>("/admin/auth/logout", post());
-export const adminMe = () => call<{ name: string; role: string }>("/admin/auth/me");
-export const adminSummary = () => call<Summary>("/admin/reports/summary");
+export const adminLogin = (email: string, password: string) => adminCall<{ name: string; role: string }>("/admin/auth/login", post({ email, password }));
+export const adminLogout = () => adminCall<void>("/admin/auth/logout", post());
+export const adminMe = () => adminCall<{ name: string; role: string }>("/admin/auth/me");
+export const adminSummary = () => adminCall<Summary>("/admin/reports/summary");
 export const listBookings = (params: Record<string, string>) =>
-  call<{ items: AdminBooking[]; total: number }>(`/admin/bookings?${new URLSearchParams(params)}`);
+  adminCall<{ items: AdminBooking[]; total: number }>(`/admin/bookings?${new URLSearchParams(params)}`);
+export const getBooking = (id: string) => adminCall<AdminBooking>(`/admin/bookings/${id}`);
 export const bookingAction = (id: string, action: "approve" | "reject" | "cancel" | "complete" | "no-show", reason?: string) =>
-  call<AdminBooking>(`/admin/bookings/${id}/${action}`, post(reason ? { reason } : {}));
-export const recordPayment = (id: string, amount_paise: number, method: string) =>
-  call<AdminBooking>(`/admin/bookings/${id}/payments`, post({ amount_paise, method }));
+  adminCall<AdminBooking>(`/admin/bookings/${id}/${action}`, post(reason ? { reason } : {}));
+export const recordPayment = (id: string, amount_paise: number, method: string, note?: string) =>
+  adminCall<AdminBooking>(`/admin/bookings/${id}/payments`, post({ amount_paise, method, note }));
+export const refundPayment = (id: string, payment_id: string, amount_paise: number, reason?: string) =>
+  adminCall<AdminBooking>(`/admin/bookings/${id}/refunds`, post({ payment_id, amount_paise, reason }));
+
+/** Upload an image: presigned POST straight to object storage, then the API processes it (WebP, EXIF stripped). */
+export async function uploadMedia(file: File, alt?: string, watermark = true) {
+  const pre = await adminCall<{ key: string; upload_url: string; fields: Record<string, string> }>(
+    "/admin/media/presign",
+    post({ content_type: file.type, size: file.size }),
+  );
+  const form = new FormData();
+  Object.entries(pre.fields).forEach(([k, v]) => form.append(k, v));
+  form.append("file", file); // must be last
+  const up = await fetch(pre.upload_url, { method: "POST", body: form });
+  if (!up.ok) throw new ApiError(up.status, "The upload to storage failed. Please try again.");
+  return adminCall<{ id: string; url: string; alt_text: string | null }>("/admin/media/complete", post({ key: pre.key, alt_text: alt, watermark }));
+}

@@ -85,9 +85,7 @@ async def presign(
     else:
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Unsupported file type")
     if body.size > limit:
-        raise HTTPException(
-            413, f"File too large (max {limit // MB} MB)"
-        )
+        raise HTTPException(413, f"File too large (max {limit // MB} MB)")
     # Server-chosen key: the client never controls the path or file name.
     key = f"uploads/{uuid.uuid4()}.{ext}"
     try:

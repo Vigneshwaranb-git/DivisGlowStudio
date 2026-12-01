@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import AuditLog, BlockedDate, Booking, Enquiry, Payment, User
+from app.db.models import AuditLog, BlockedDate, Booking, Enquiry, Payment, Service, User
 from app.db.session import get_session
 from app.routers.deps import current_user
 from app.services.availability import today_ist
@@ -174,3 +174,70 @@ async def summary(
             or 0
         ),
     )
+
+
+class CalendarBooking(BaseModel):
+    id: uuid.UUID
+    ref_code: str
+    status: str
+    title: str
+    customer_name: str
+    start_at: datetime | None
+
+
+class CalendarDay(BaseModel):
+    blocked: bool
+    reason: str | None
+    bookings: list[CalendarBooking]
+
+
+@router.get("/calendar")
+async def month_view(
+    month: str = Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$"),
+    _: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    """Everything on the calendar for a month: blocked days and active bookings per day."""
+    import calendar as cal
+
+    from app.db.models import Class, ClassBatch, Customer
+
+    y, m = int(month[:4]), int(month[5:])
+    first, last = date(y, m, 1), date(y, m, cal.monthrange(y, m)[1])
+    days: dict[str, CalendarDay] = {
+        date(y, m, d).isoformat(): CalendarDay(blocked=False, reason=None, bookings=[])
+        for d in range(1, last.day + 1)
+    }
+    for b in await session.scalars(
+        select(BlockedDate).where(BlockedDate.date.between(first, last))
+    ):
+        days[b.date.isoformat()].blocked, days[b.date.isoformat()].reason = True, b.reason
+    title = func.coalesce(Service.name, Class.name, "Booking")
+    rows = await session.execute(
+        select(Booking, Customer.name, title)
+        .join(Customer, Customer.id == Booking.customer_id)
+        .outerjoin(Service, Service.id == Booking.service_id)
+        .outerjoin(ClassBatch, ClassBatch.id == Booking.class_batch_id)
+        .outerjoin(Class, Class.id == ClassBatch.class_id)
+        .where(
+            Booking.event_date.between(first, last),
+            Booking.status.in_(
+                ("held", "pending_approval", "awaiting_payment", "confirmed", "completed")
+            ),
+        )
+        .order_by(Booking.start_at.asc().nulls_first(), Booking.created_at)
+    )
+    for bk, cname, t in rows:
+        if bk.event_date is None:  # filtered by the query; keeps the type checker honest
+            continue
+        days[bk.event_date.isoformat()].bookings.append(
+            CalendarBooking(
+                id=bk.id,
+                ref_code=bk.ref_code,
+                status=bk.status,
+                title=t,
+                customer_name=cname,
+                start_at=bk.start_at,
+            )
+        )
+    return {"month": month, "days": days}

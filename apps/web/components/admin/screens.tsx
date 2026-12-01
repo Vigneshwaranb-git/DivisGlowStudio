@@ -1,0 +1,416 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { useDialogs } from "./dialogs";
+import { Pill, ResourceManager } from "./resource-manager";
+import { adminCall, send } from "@/lib/admin-api";
+import { formatDate, formatDateTime, formatRupees } from "@/lib/format";
+
+type R = { id: string } & Record<string, unknown>;
+type Svc = R & { name: string; slug: string; category_id: string; base_price_paise: number | null; is_active: boolean; booking_mode: string; booking_count: number; addons: { id: string; name: string; price_paise: number; is_active: boolean }[] };
+
+const GALLERY_CATEGORIES = ["bridal", "reception", "engagement", "party", "saree-draping", "students", "behind-the-scenes"].map((c) => ({ value: c, label: c }));
+
+// ---------------------------------------------------------------- services
+export function ServicesScreen() {
+  const dialogs = useDialogs();
+  const [cats, setCats] = useState<{ value: string; label: string }[]>([]);
+  useEffect(() => {
+    adminCall<{ id: string; name: string }[]>("/admin/service-categories").then((c) => setCats(c.map((x) => ({ value: x.id, label: x.name })))).catch(() => {});
+  }, []);
+  return (
+    <ResourceManager<Svc>
+      title="Services & packages"
+      noun="service"
+      path="/admin/services"
+      defaults={{ booking_mode: "request", booking_unit: "day", advance_percent: 30, max_per_day: 1, is_active: true }}
+      columns={[
+        { header: "Name", cell: (s) => <><strong>{s.name}</strong><br /><span className="text-ink-muted">/{s.slug}</span></> },
+        { header: "Price", cell: (s) => (s.base_price_paise == null ? <em>On enquiry</em> : formatRupees(s.base_price_paise)) },
+        { header: "Booking", cell: (s) => s.booking_mode === "request" ? "Request first" : "Instant" },
+        { header: "Add-ons", cell: (s) => s.addons.length ? s.addons.map((a) => `${a.name} (${formatRupees(a.price_paise)})`).join(", ") : "None" },
+        { header: "Status", cell: (s) => <Pill on={s.is_active} /> },
+      ]}
+      fields={() => [
+        { name: "category_id", label: "Category", type: "select", required: true, options: cats },
+        { name: "name", label: "Name", required: true },
+        { name: "slug", label: "URL slug", required: true, help: "Lowercase letters, numbers and hyphens, e.g. classic-bride" },
+        { name: "short_desc", label: "Short description", type: "textarea" },
+        { name: "description_md", label: "Full description", type: "textarea", help: "Separate paragraphs with a blank line." },
+        { name: "base_price_paise", label: "Starting price", type: "money", help: "Leave empty to show 'price on enquiry' (online booking is then disabled)." },
+        { name: "price_label", label: "Price label", placeholder: "From" },
+        { name: "duration_minutes", label: "Duration (minutes)", type: "number", min: 5, max: 1440 },
+        { name: "booking_mode", label: "Booking mode", type: "select", required: true, options: [{ value: "request", label: "Request first (you approve, then they pay)" }, { value: "instant", label: "Instant (they pay straight away)" }] },
+        { name: "booking_unit", label: "Booked by", type: "select", required: true, options: [{ value: "day", label: "Whole day" }, { value: "slot", label: "Time slot" }] },
+        { name: "advance_percent", label: "Advance %", type: "number", required: true, min: 1, max: 100 },
+        { name: "max_per_day", label: "Bookings per day (or per slot)", type: "number", required: true, min: 1, max: 50 },
+        { name: "inclusions", label: "What's included", type: "lines", help: "One per line." },
+        { name: "cover_media_id", label: "Cover image", type: "media" },
+        { name: "is_featured", label: "Feature on the home page", type: "checkbox" },
+        { name: "is_active", label: "Visible on the site", type: "checkbox" },
+      ]}
+      rowActions={(s, reload) => (
+        <>
+          <button className="min-h-11 rounded-full px-3 text-sm font-semibold text-plum underline" onClick={async () => {
+            const saved = await dialogs.form({ title: `Add-on for ${s.name}`, fields: [{ name: "name", label: "Name", required: true }, { name: "price_paise", label: "Price", type: "money", required: true }], submit: async (v) => { await adminCall(`/admin/services/${s.id}/addons`, send("POST", { ...v, is_active: true })); } });
+            if (saved) await reload();
+          }}>Add-on +</button>
+          {s.addons.length > 0 && (
+            <button className="min-h-11 rounded-full px-3 text-sm font-semibold text-danger underline" onClick={async () => {
+              const v = await dialogs.form({ title: "Remove an add-on", fields: [{ name: "id", label: "Add-on", type: "select", required: true, options: s.addons.map((a) => ({ value: a.id, label: `${a.name} (${formatRupees(a.price_paise)})` })) }], submitLabel: "Remove", danger: true, submit: async (x) => { await adminCall(`/admin/addons/${x.id}`, send("DELETE")); } });
+              if (v) await reload();
+            }}>Remove add-on</button>
+          )}
+        </>
+      )}
+    />
+  );
+}
+
+// ---------------------------------------------------------------- classes + batches
+type Cls = R & { name: string; slug: string; fee_paise: number; is_active: boolean; batch_count: number };
+export function ClassesScreen() {
+  return (
+    <ResourceManager<Cls>
+      title="Classes"
+      noun="class"
+      path="/admin/classes"
+      defaults={{ is_active: true, gives_certificate: false }}
+      columns={[
+        { header: "Class", cell: (c) => <><strong>{c.name}</strong><br /><span className="text-ink-muted">/{c.slug}</span></> },
+        { header: "Fee", cell: (c) => formatRupees(c.fee_paise) },
+        { header: "Batches", cell: (c) => c.batch_count },
+        { header: "Status", cell: (c) => <Pill on={c.is_active} /> },
+      ]}
+      fields={() => [
+        { name: "name", label: "Name", required: true },
+        { name: "slug", label: "URL slug", required: true },
+        { name: "summary", label: "Summary", type: "textarea" },
+        { name: "description_md", label: "Description", type: "textarea" },
+        { name: "fee_paise", label: "Fee", type: "money", required: true },
+        { name: "duration_text", label: "Duration", placeholder: "1 day" },
+        { name: "syllabus", label: "Syllabus", type: "lines", help: "One topic per line." },
+        { name: "what_to_bring", label: "What to bring", type: "lines" },
+        { name: "gives_certificate", label: "Certificate provided", type: "checkbox" },
+        { name: "cover_media_id", label: "Cover image", type: "media" },
+        { name: "is_active", label: "Visible on the site", type: "checkbox" },
+      ]}
+      rowActions={(c) => <Link href={`/admin/classes/${c.id}`} className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-plum underline">Batches</Link>}
+    />
+  );
+}
+
+type Batch = R & { starts_at: string; ends_at: string; venue: string | null; capacity: number; seats_taken: number; status: string; fee_paise_override: number | null };
+export function BatchesScreen({ classId }: { classId: string }) {
+  const dialogs = useDialogs();
+  return (
+    <ResourceManager<Batch>
+      title="Batches"
+      noun="batch"
+      path={`/admin/classes/${classId}/batches`}
+      itemPath={(b) => `/admin/batches/${b.id}`}
+      updateMethod="PATCH"
+      canDelete={false}
+      defaults={{ capacity: 8 }}
+      columns={[
+        { header: "When", cell: (b) => formatDateTime(b.starts_at) },
+        { header: "Seats", cell: (b) => `${b.seats_taken} / ${b.capacity}` },
+        { header: "Fee", cell: (b) => (b.fee_paise_override == null ? "Class fee" : formatRupees(b.fee_paise_override)) },
+        { header: "Venue", cell: (b) => b.venue ?? "" },
+        { header: "Status", cell: (b) => <Pill on={b.status === "scheduled"} yes="Open" no={b.status} /> },
+      ]}
+      fields={() => [
+        { name: "starts_at", label: "Starts", type: "datetime", required: true, help: "Studio time (IST)." },
+        { name: "ends_at", label: "Ends", type: "datetime", required: true },
+        { name: "capacity", label: "Seats", type: "number", required: true, min: 1, max: 500 },
+        { name: "venue", label: "Venue" },
+        { name: "fee_paise_override", label: "Fee for this batch (optional)", type: "money" },
+      ]}
+      rowActions={(b, reload) => (
+        <>
+          <button className="min-h-11 px-3 text-sm font-semibold text-plum underline" onClick={async () => {
+            const list = await adminCall<{ name: string; phone: string; status: string; ref_code: string }[]>(`/admin/batches/${b.id}/students`);
+            await dialogs.confirm({ title: `Students (${list.length})`, message: list.length ? list.map((s) => `${s.name}, ${s.phone} (${s.status})`).join("; ") : "Nobody has enrolled yet.", confirmLabel: "Close" });
+          }}>Students</button>
+          {b.status === "scheduled" && (
+            <button className="min-h-11 px-3 text-sm font-semibold text-danger underline" onClick={async () => {
+              if (!(await dialogs.confirm({ title: "Cancel this batch?", message: "It will disappear from the site. Only possible when nobody is enrolled.", confirmLabel: "Cancel batch", danger: true }))) return;
+              try { await adminCall(`/admin/batches/${b.id}/cancel`, send("POST")); await reload(); } catch (e) { await dialogs.confirm({ title: "Couldn't cancel", message: (e as Error).message, confirmLabel: "OK" }); }
+            }}>Cancel batch</button>
+          )}
+        </>
+      )}
+    />
+  );
+}
+
+// ---------------------------------------------------------------- gallery
+function Thumb({ url }: { url: string | null }) {
+  if (!url) return null;
+  // Admin previews load straight from the media CDN; no need for the image optimiser here.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={url} alt="" className="h-16 w-12 rounded object-cover" />;
+}
+type G = R & { url: string | null; before_url: string | null; category: string; caption: string | null; look_name: string | null; is_published: boolean; is_featured: boolean };
+export function GalleryScreen() {
+  return (
+    <ResourceManager<G>
+      title="Gallery"
+      noun="photo"
+      path="/admin/gallery"
+      updateMethod="PUT"
+      defaults={{ category: "bridal", is_published: true, sort_order: 0 }}
+      columns={[
+        { header: "Photo", cell: (g) => <Thumb url={g.url} /> },
+        { header: "Category", cell: (g) => g.category },
+        { header: "Caption", cell: (g) => g.caption ?? g.look_name ?? "" },
+        { header: "", cell: (g) => <>{g.before_url ? "Before/after · " : ""}{g.is_featured ? "Featured · " : ""}<Pill on={g.is_published} /></> },
+      ]}
+      fields={() => [
+        { name: "media_id", label: "Photo", type: "media", required: true, help: "Uploads are resized, stripped of location data and watermarked." },
+        { name: "before_media_id", label: "'Before' photo (optional, for the slider)", type: "media" },
+        { name: "category", label: "Category", type: "select", required: true, options: GALLERY_CATEGORIES },
+        { name: "caption", label: "Caption" },
+        { name: "look_name", label: "Look name" },
+        { name: "sort_order", label: "Order (lowest first)", type: "number", min: 0 },
+        { name: "is_featured", label: "Feature on the home page", type: "checkbox" },
+        { name: "is_published", label: "Visible on the site", type: "checkbox" },
+      ]}
+      toPayload={(v) => ({ ...v, sort_order: Number(v.sort_order ?? 0) })}
+    />
+  );
+}
+
+// ---------------------------------------------------------------- reviews / FAQs / coupons / users / enquiries
+type Rev = R & { customer_name: string; rating: number; body: string; is_published: boolean };
+export const ReviewsScreen = () => (
+  <ResourceManager<Rev>
+    title="Reviews" noun="review" path="/admin/reviews" updateMethod="PUT" defaults={{ rating: 5, is_published: false, sort_order: 0 }}
+    columns={[
+      { header: "Client", cell: (r) => <><strong>{r.customer_name}</strong> · {"★".repeat(r.rating)}</> },
+      { header: "Review", cell: (r) => <span className="line-clamp-2">{r.body}</span> },
+      { header: "Status", cell: (r) => <Pill on={r.is_published} yes="Published" no="Awaiting approval" /> },
+    ]}
+    fields={() => [
+      { name: "customer_name", label: "Client name", required: true },
+      { name: "rating", label: "Rating (1-5)", type: "number", required: true, min: 1, max: 5 },
+      { name: "body", label: "Review", type: "textarea", required: true },
+      { name: "source", label: "Source", placeholder: "Google, Instagram…" },
+      { name: "is_published", label: "Show on the site (get the client's permission first)", type: "checkbox" },
+      { name: "sort_order", label: "Order", type: "number", min: 0 },
+    ]}
+    toPayload={(v) => ({ ...v, rating: Number(v.rating), sort_order: Number(v.sort_order ?? 0) })}
+  />
+);
+
+type Faq = R & { group_name: string; question: string; is_published: boolean };
+export const FaqsScreen = () => (
+  <ResourceManager<Faq>
+    title="FAQs" noun="question" path="/admin/faqs" updateMethod="PUT" defaults={{ group_name: "Bridal", is_published: true, sort_order: 0 }}
+    columns={[{ header: "Group", cell: (f) => f.group_name }, { header: "Question", cell: (f) => f.question }, { header: "Status", cell: (f) => <Pill on={f.is_published} /> }]}
+    fields={() => [
+      { name: "group_name", label: "Group", required: true, help: "e.g. Bridal, Classes, Payments, Travel" },
+      { name: "question", label: "Question", required: true },
+      { name: "answer_md", label: "Answer", type: "textarea", required: true },
+      { name: "sort_order", label: "Order", type: "number", min: 0 },
+      { name: "is_published", label: "Visible on the site", type: "checkbox" },
+    ]}
+    toPayload={(v) => ({ ...v, sort_order: Number(v.sort_order ?? 0) })}
+  />
+);
+
+type Cp = R & { code: string; kind: string; value: number; used_count: number; max_uses: number | null; is_active: boolean };
+export const CouponsScreen = () => (
+  <ResourceManager<Cp>
+    title="Coupons" noun="coupon" path="/admin/coupons" updateMethod="PUT" defaults={{ kind: "percent", is_active: true }}
+    columns={[
+      { header: "Code", cell: (c) => <strong>{c.code}</strong> },
+      { header: "Discount", cell: (c) => (c.kind === "percent" ? `${c.value}%` : formatRupees(c.value)) },
+      { header: "Used", cell: (c) => `${c.used_count}${c.max_uses ? ` / ${c.max_uses}` : ""}` },
+      { header: "Status", cell: (c) => <Pill on={c.is_active} yes="Active" no="Off" /> },
+    ]}
+    fields={(row) => [
+      { name: "code", label: "Code", required: true, help: "Letters, numbers, - and _ (saved in capitals)." },
+      { name: "kind", label: "Type", type: "select", required: true, options: [{ value: "percent", label: "Percent off" }, { value: "flat", label: "Flat amount off" }] },
+      // percent is entered as a plain number; flat as rupees
+      { name: "value", label: "Value", type: "number", required: true, min: 1, help: "Percent (1-100), or paise for a flat amount (e.g. 50000 = ₹500)." },
+      { name: "max_uses", label: "Max uses (optional)", type: "number", min: 1 },
+      { name: "valid_from", label: "Valid from", type: "datetime" },
+      { name: "valid_to", label: "Valid until", type: "datetime" },
+      { name: "is_active", label: "Active", type: "checkbox" },
+      ...(row ? [] : []),
+    ]}
+    toPayload={(v) => ({ ...v, value: Number(v.value) })}
+  />
+);
+
+type U = R & { name: string; email: string; role: string; is_active: boolean; last_login_at: string | null };
+export const UsersScreen = () => (
+  <ResourceManager<U>
+    title="Users" noun="user" path="/admin/users" canDelete={false} defaults={{ role: "staff" }}
+    columns={[
+      { header: "Name", cell: (u) => <><strong>{u.name}</strong><br /><span className="text-ink-muted">{u.email}</span></> },
+      { header: "Role", cell: (u) => u.role },
+      { header: "Last sign-in", cell: (u) => (u.last_login_at ? formatDateTime(u.last_login_at) : "Never") },
+      { header: "Status", cell: (u) => <Pill on={u.is_active} yes="Active" no="Deactivated" /> },
+    ]}
+    fields={(row) => [
+      { name: "name", label: "Name", required: true },
+      ...(row ? [] : [{ name: "email", label: "Email", type: "email" as const, required: true }]),
+      { name: "role", label: "Role", type: "select", required: true, options: [{ value: "staff", label: "Staff (bookings, enquiries, gallery, reviews, FAQs)" }, { value: "owner", label: "Owner (everything)" }] },
+      ...(row ? [{ name: "is_active", label: "Can sign in", type: "checkbox" as const }] : []),
+      { name: "password", label: row ? "New password (leave empty to keep)" : "Password", type: "password", required: !row, help: "At least 12 characters." },
+    ]}
+    toPayload={(v, existing) => {
+      const out: Record<string, unknown> = { ...v };
+      if (!out.password) delete out.password;
+      if (existing) delete out.email;
+      return out;
+    }}
+  />
+);
+
+type Enq = R & { name: string; phone: string; message: string | null; service_interest: string | null; event_date: string | null; status: string; created_at: string };
+export const EnquiriesScreen = () => (
+  <ResourceManager<Enq>
+    title="Enquiries" noun="enquiry" path="/admin/enquiries" canDelete={false} canCreate={false} emptyText="No enquiries yet."
+    columns={[
+      { header: "From", cell: (e) => <><strong>{e.name}</strong><br /><a className="underline" href={`tel:${e.phone}`}>{e.phone}</a></> },
+      { header: "About", cell: (e) => <>{e.service_interest ?? ""}{e.event_date ? ` · ${formatDate(e.event_date)}` : ""}<br /><span className="line-clamp-2 text-ink-muted">{e.message}</span></> },
+      { header: "Status", cell: (e) => e.status },
+      { header: "Received", cell: (e) => formatDateTime(e.created_at) },
+    ]}
+    fields={() => [{ name: "status", label: "Status", type: "select", required: true, options: ["new", "contacted", "converted", "closed"].map((s) => ({ value: s, label: s })) }]}
+  />
+);
+
+// ---------------------------------------------------------------- site content
+export function SettingsScreen() {
+  const dialogs = useDialogs();
+  const [data, setData] = useState<Record<string, unknown> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => adminCall<Record<string, unknown>>("/admin/settings").then(setData).catch((e) => setError(e.message)), []);
+  useEffect(() => { void load(); }, [load]);
+
+  async function edit(key: string, title: string, fields: Parameters<typeof dialogs.form>[0]["fields"], toValue: (v: Record<string, unknown>) => unknown, initial: Record<string, unknown>) {
+    const saved = await dialogs.form({ title, fields, initial, submit: async (v) => { await adminCall(`/admin/settings/${key}`, send("PUT", { value: toValue(v) })); } });
+    if (saved) await load();
+  }
+  const biz = (data?.business ?? {}) as Record<string, unknown>;
+  const hours = (data?.hours ?? []) as { days: string; opens: string; closes: string }[];
+  const stats = (data?.stats ?? []) as { label: string; value: string }[];
+  const clean = (o: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== "" && !(typeof v === "object" && v !== null && !Array.isArray(v) && !Object.keys(clean(v as Record<string, unknown>)).length)).map(([k, v]) => [k, v && typeof v === "object" && !Array.isArray(v) ? clean(v as Record<string, unknown>) : v]));
+
+  const Card = ({ title, children, onEdit }: { title: string; children: React.ReactNode; onEdit: () => void }) => (
+    <section className="rounded-2xl border border-gold-light bg-white p-5">
+      <div className="flex items-start justify-between gap-3"><h2 className="text-xl text-plum">{title}</h2><button onClick={onEdit} className="min-h-11 rounded-full bg-plum px-5 text-sm font-semibold text-ivory">Edit</button></div>
+      <div className="mt-2 text-sm text-ink-muted">{children}</div>
+    </section>
+  );
+  return (
+    <div className="mx-auto max-w-4xl">
+      <h1 className="mb-2 text-3xl text-plum">Site content</h1>
+      <p className="mb-6 text-ink-muted">Business details shown in the footer, contact page and Google listing data. Changes appear on the site within seconds.</p>
+      {error && <p role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-danger">{error}</p>}
+      <div className="space-y-4">
+        <Card title="Business details" onEdit={() => edit("business", "Business details", [
+          { name: "phone", label: "Phone" }, { name: "whatsapp", label: "WhatsApp number" }, { name: "email", label: "Email", type: "email" },
+          { name: "address.street", label: "Street" }, { name: "address.locality", label: "Town / area" }, { name: "address.region", label: "State" }, { name: "address.postal_code", label: "PIN code" },
+          { name: "map_url", label: "Google Maps link" }, { name: "geo.lat", label: "Latitude", type: "number" }, { name: "geo.lng", label: "Longitude", type: "number" },
+          { name: "price_range", label: "Price range", placeholder: "₹₹" },
+          { name: "social.instagram", label: "Instagram handle" }, { name: "social.facebook", label: "Facebook link" }, { name: "social.youtube", label: "YouTube link" }, { name: "social.google_reviews", label: "Google reviews link" },
+        ], (v) => clean(v), biz)}>
+          {Object.keys(biz).length ? <pre className="whitespace-pre-wrap font-sans">{JSON.stringify(biz, null, 2)}</pre> : "Nothing entered yet."}
+        </Card>
+        <Card title="Opening hours" onEdit={() => edit("hours", "Opening hours", [{ name: "text", label: "One line per rule", type: "textarea", help: "Example: Mon-Sat 09:00-19:00" }],
+          (v) => String(v.text ?? "").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const m = l.match(/^(.+?)\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/); return m ? { days: m[1], opens: m[2].padStart(5, "0"), closes: m[3].padStart(5, "0") } : { days: l, opens: "", closes: "" }; }),
+          { text: hours.map((h) => `${h.days} ${h.opens}-${h.closes}`).join("\n") })}>
+          {hours.length ? hours.map((h) => <div key={h.days}>{h.days}: {h.opens} to {h.closes}</div>) : "Nothing entered yet."}
+        </Card>
+        <Card title="Home page numbers" onEdit={() => edit("stats", "Home page numbers", [{ name: "text", label: "One per line", type: "textarea", help: "Only real, verifiable numbers. Example: Brides served: 250" }],
+          (v) => String(v.text ?? "").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.lastIndexOf(":"); return { label: l.slice(0, i).trim(), value: l.slice(i + 1).trim() }; }),
+          { text: stats.map((s) => `${s.label}: ${s.value}`).join("\n") })}>
+          {stats.length ? stats.map((s) => <div key={s.label}>{s.label}: {s.value}</div>) : "Hidden until you add some."}
+        </Card>
+        <Card title="Announcement banner" onEdit={() => edit("announcement", "Announcement banner", [{ name: "text", label: "Text (empty to remove)" }, { name: "href", label: "Link (optional)", placeholder: "/book" }], (v) => clean(v), (data?.announcement ?? {}) as Record<string, unknown>)}>
+          {(data?.announcement as { text?: string } | undefined)?.text ?? "No banner."}
+        </Card>
+        <Card title="Home page hero" onEdit={() => edit("hero", "Home page hero", [{ name: "headline", label: "Headline" }, { name: "subheadline", label: "Sub-headline" }, { name: "video_url", label: "Video link", help: "Portrait, 720p, 10-15 s, under 3 MB." }, { name: "poster_url", label: "Poster image link" }], (v) => clean(v), (data?.hero ?? {}) as Record<string, unknown>)}>
+          {JSON.stringify(data?.hero ?? {}) === "{}" ? "Using the default (sample) hero." : <pre className="whitespace-pre-wrap font-sans">{JSON.stringify(data?.hero, null, 2)}</pre>}
+        </Card>
+        <Card title="Default advance %" onEdit={() => edit("advance_percent_default", "Default advance %", [{ name: "v", label: "Percent", type: "number", required: true, min: 1, max: 100 }], (v) => Number(v.v), { v: data?.advance_percent_default })}>
+          {data?.advance_percent_default != null ? `${data.advance_percent_default}%` : "Not set (each service has its own)."}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- calendar
+type Day = { blocked: boolean; reason: string | null; bookings: { id: string; ref_code: string; status: string; title: string; customer_name: string; start_at: string | null }[] };
+export function CalendarScreen() {
+  const dialogs = useDialogs();
+  const now = new Date();
+  const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() + 1 });
+  const [days, setDays] = useState<Record<string, Day> | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const key = `${ym.y}-${String(ym.m).padStart(2, "0")}`;
+  const load = useCallback(async () => { try { setError(null); setDays((await adminCall<{ days: Record<string, Day> }>(`/admin/calendar?month=${key}`)).days); } catch (e) { setError((e as Error).message); } }, [key]);
+  useEffect(() => { void load(); }, [load]);
+
+  const first = new Date(Date.UTC(ym.y, ym.m - 1, 1));
+  const lead = (first.getUTCDay() + 6) % 7;
+  const count = new Date(Date.UTC(ym.y, ym.m, 0)).getUTCDate();
+  const shift = (d: number) => { const t = new Date(Date.UTC(ym.y, ym.m - 1 + d, 1)); setYm({ y: t.getUTCFullYear(), m: t.getUTCMonth() + 1 }); setPicked(null); };
+  const day = picked && days ? days[picked] : null;
+
+  async function block(iso: string) {
+    const v = await dialogs.form({ title: `Block ${formatDate(iso)}`, description: "Customers won't be able to book this date. Existing bookings are not cancelled.", fields: [{ name: "reason", label: "Reason (private)" }], submitLabel: "Block date", submit: async (x) => { await adminCall("/admin/blocked-dates", send("POST", { date: iso, reason: x.reason })); } });
+    if (v) await load();
+  }
+  async function unblock(iso: string) {
+    if (!(await dialogs.confirm({ title: `Unblock ${formatDate(iso)}?`, message: "Customers will be able to book this date again.", confirmLabel: "Unblock" }))) return;
+    const list = await adminCall<{ id: string; date: string }[]>(`/admin/blocked-dates?from=${iso}`);
+    const b = list.find((x) => x.date === iso);
+    if (b) { await adminCall(`/admin/blocked-dates/${b.id}`, send("DELETE")); await load(); }
+  }
+  return (
+    <div className="mx-auto max-w-5xl">
+      <h1 className="mb-4 text-3xl text-plum">Calendar</h1>
+      {error && <p role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-danger">{error}</p>}
+      <div className="mb-3 flex items-center justify-between">
+        <button onClick={() => shift(-1)} className="min-h-11 rounded-full border border-plum px-4 font-semibold text-plum">‹ Prev</button>
+        <h2 className="font-serif text-2xl text-plum">{first.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })}</h2>
+        <button onClick={() => shift(1)} className="min-h-11 rounded-full border border-plum px-4 font-semibold text-plum">Next ›</button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-ink-muted" aria-hidden>{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d}>{d}</div>)}</div>
+      <div className="mt-1 grid grid-cols-7 gap-1">
+        {Array.from({ length: lead }).map((_, i) => <div key={`e${i}`} />)}
+        {Array.from({ length: count }).map((_, i) => {
+          const iso = `${key}-${String(i + 1).padStart(2, "0")}`;
+          const d = days?.[iso];
+          return (
+            <button key={iso} onClick={() => setPicked(iso)} aria-pressed={picked === iso} aria-label={`${formatDate(iso)}: ${d?.bookings.length ?? 0} bookings${d?.blocked ? ", blocked" : ""}`} className={`min-h-16 rounded-xl border p-1 text-left text-sm ${picked === iso ? "border-plum bg-blush" : "border-gold-light bg-white hover:bg-blush/50"} ${d?.blocked ? "bg-ink/10" : ""}`}>
+              <span className="font-semibold">{i + 1}</span>
+              {d && d.bookings.length > 0 && <span className="mt-1 block rounded-full bg-plum px-1.5 text-center text-xs font-semibold text-ivory">{d.bookings.length}</span>}
+              {d?.blocked && <span className="block text-[10px] text-ink-muted">Blocked</span>}
+            </button>
+          );
+        })}
+      </div>
+      {picked && day && (
+        <section className="mt-6 rounded-2xl border border-gold-light bg-white p-5" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xl text-plum">{formatDate(picked)}</h3>
+            {day.blocked ? <button onClick={() => unblock(picked)} className="min-h-11 rounded-full border border-plum px-4 text-sm font-semibold text-plum">Unblock{day.reason ? ` (${day.reason})` : ""}</button> : <button onClick={() => block(picked)} className="min-h-11 rounded-full bg-plum px-4 text-sm font-semibold text-ivory">Block this date</button>}
+          </div>
+          {day.bookings.length === 0 ? <p className="mt-2 text-ink-muted">No bookings.</p> : (
+            <ul className="mt-3 space-y-2">{day.bookings.map((b) => <li key={b.id} className="flex flex-wrap justify-between gap-2 rounded-xl bg-blush/40 p-3 text-sm"><span><strong>{b.title}</strong> · {b.customer_name}</span><span>{b.ref_code} · {b.status}</span></li>)}</ul>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

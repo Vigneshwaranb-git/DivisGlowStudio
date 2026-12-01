@@ -104,3 +104,42 @@ def as_user():
 
     yield use
     app.dependency_overrides.pop(current_user, None)
+
+
+async def _persist_user(db, role: str) -> User:
+    async with db() as s:
+        user = User(name=role.title(), email=f"{role}@example.com", password_hash="x", role=role)
+        s.add(user)
+        await s.commit()
+    return user
+
+
+@pytest.fixture
+def login_as(db):
+    """Act as a persisted user of the given role: `await login_as("owner")`."""
+
+    async def use(role: str = "owner") -> User:
+        user = await _persist_user(db, role)
+        app.dependency_overrides[current_user] = lambda: user
+        return user
+
+    yield use
+    app.dependency_overrides.pop(current_user, None)
+
+
+@pytest.fixture
+def spy(monkeypatch):
+    """Record site-refresh (ISR revalidation) calls made by the admin routers."""
+    calls: list[tuple[str, ...]] = []
+
+    async def fake(*tags, **kw):
+        calls.append(tuple(tags))
+        return True
+
+    import app.routers.admin.bookings as m_bookings
+    import app.routers.admin.catalog as m_catalog
+    import app.routers.admin.content as m_content
+
+    for mod in (m_bookings, m_catalog, m_content):
+        monkeypatch.setattr(mod, "revalidate", fake)
+    return calls

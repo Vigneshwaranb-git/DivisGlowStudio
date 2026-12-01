@@ -76,8 +76,13 @@ class TokenIn(BaseModel):
 def _account_out(acct: InstagramAccount | None) -> AccountOut:
     if acct is None or not acct.access_token_enc:
         return AccountOut(
-            connected=False, username=None, token_expires_at=None, last_sync_at=None,
-            last_sync_status=None, last_error=None, needs_attention=False,
+            connected=False,
+            username=None,
+            token_expires_at=None,
+            last_sync_at=None,
+            last_sync_status=None,
+            last_error=None,
+            needs_attention=False,
         )
     expires = acct.token_expires_at
     soon = expires is not None and expires - datetime.now(UTC) < timedelta(days=7)
@@ -94,9 +99,16 @@ def _account_out(acct: InstagramAccount | None) -> AccountOut:
 
 def _post_out(p: InstagramPost, m: Media | None) -> PostOut:
     return PostOut(
-        id=p.id, source=p.source, permalink=p.permalink, caption=p.caption,
-        media_type=p.media_type, posted_at=p.posted_at, media_url=m.url if m else None,
-        is_hidden=p.is_hidden, is_pinned=p.is_pinned, pin_order=p.pin_order,
+        id=p.id,
+        source=p.source,
+        permalink=p.permalink,
+        caption=p.caption,
+        media_type=p.media_type,
+        posted_at=p.posted_at,
+        media_url=m.url if m else None,
+        is_hidden=p.is_hidden,
+        is_pinned=p.is_pinned,
+        pin_order=p.pin_order,
     )
 
 

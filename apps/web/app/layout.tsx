@@ -5,6 +5,7 @@ import { AnnouncementBar } from "@/components/announcement-bar";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { FloatingActions } from "@/components/floating-actions";
+import { SiteChrome } from "@/components/site-chrome";
 import { getSettingsSafe } from "@/lib/api";
 import { site } from "@/lib/site";
 
@@ -42,18 +43,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const settings = await getSettingsSafe();
   return (
     <html lang="en-IN" className={`${cormorant.variable} ${manrope.variable} ${notoTamil.variable}`}>
-      <body className="pb-16 md:pb-0">
+      <body className="md:pb-0">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-plum focus:px-4 focus:py-2 focus:text-ivory"
         >
           Skip to content
         </a>
-        <AnnouncementBar settings={settings} />
-        <Header />
-        <main id="main">{children}</main>
-        <Footer settings={settings} />
-        <FloatingActions settings={settings} />
+        <SiteChrome
+          banner={<AnnouncementBar settings={settings} />}
+          header={<Header />}
+          footer={<Footer settings={settings} />}
+          actions={<FloatingActions settings={settings} />}
+        >
+          {children}
+        </SiteChrome>
       </body>
     </html>
   );

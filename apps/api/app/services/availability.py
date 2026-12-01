@@ -10,6 +10,8 @@ from app.db.models import AvailabilityRule, BlockedDate, Booking, Service
 from app.services.occupancy import occupying
 
 IST = ZoneInfo("Asia/Kolkata")
+
+
 def today_ist() -> date:
     return datetime.now(IST).date()
 
@@ -19,9 +21,7 @@ def ist_datetime(day: date, hour_minute) -> datetime:
 
 
 async def rules_for_weekday(session: AsyncSession, weekday: int) -> list[AvailabilityRule]:
-    res = await session.scalars(
-        select(AvailabilityRule).where(AvailabilityRule.weekday == weekday)
-    )
+    res = await session.scalars(select(AvailabilityRule).where(AvailabilityRule.weekday == weekday))
     return list(res)
 
 
@@ -44,8 +44,10 @@ async def count_service_bookings(
     event_date: date,
     start_at: datetime | None = None,
 ) -> int:
-    q = select(func.count()).select_from(Booking).where(
-        Booking.service_id == service_id, Booking.event_date == event_date, occupying()
+    q = (
+        select(func.count())
+        .select_from(Booking)
+        .where(Booking.service_id == service_id, Booking.event_date == event_date, occupying())
     )
     if start_at is not None:
         q = q.where(Booking.start_at == start_at)
@@ -61,9 +63,7 @@ async def month_availability(
     today = today_ist()
 
     blocked = set(
-        await session.scalars(
-            select(BlockedDate.date).where(BlockedDate.date.between(first, last))
-        )
+        await session.scalars(select(BlockedDate.date).where(BlockedDate.date.between(first, last)))
     )
     rows = await session.execute(
         select(Booking.event_date, func.count())

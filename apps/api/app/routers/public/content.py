@@ -22,7 +22,7 @@ GALLERY_CATEGORIES = (
     "behind-the-scenes",
 )
 # Only these site_settings keys are ever exposed publicly. Everything else stays admin-only.
-PUBLIC_SETTING_KEYS = ("business", "hours", "stats", "announcement")
+PUBLIC_SETTING_KEYS = ("business", "hours", "stats", "announcement", "hero")
 
 
 class MediaRef(BaseModel):
