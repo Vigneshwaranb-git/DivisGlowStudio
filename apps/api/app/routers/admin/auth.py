@@ -42,6 +42,7 @@ def _set_cookies(response: Response, user: User) -> None:
         secure=secure,
         samesite="lax",
         path="/",
+        domain=s.cookie_domain or None,
     )
     response.set_cookie(
         REFRESH_COOKIE,
@@ -51,6 +52,7 @@ def _set_cookies(response: Response, user: User) -> None:
         secure=secure,
         samesite="lax",
         path="/api/v1/admin/auth",
+        domain=s.cookie_domain or None,
     )
 
 
@@ -93,8 +95,9 @@ async def refresh(
 
 @router.post("/logout", status_code=204)
 async def logout(response: Response) -> None:
-    response.delete_cookie(ACCESS_COOKIE, path="/")
-    response.delete_cookie(REFRESH_COOKIE, path="/api/v1/admin/auth")
+    domain = get_settings().cookie_domain or None
+    response.delete_cookie(ACCESS_COOKIE, path="/", domain=domain)
+    response.delete_cookie(REFRESH_COOKIE, path="/api/v1/admin/auth", domain=domain)
 
 
 @router.get("/me", response_model=UserOut)

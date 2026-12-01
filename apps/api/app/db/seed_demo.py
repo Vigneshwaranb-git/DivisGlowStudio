@@ -38,6 +38,22 @@ async def main() -> None:
                     is_featured=True,
                 )
             )
+        if not await s.scalar(select(Service).where(Service.slug == "demo-trial")):
+            # Instant-mode service (pays straight away): used by app.tools.razorpay_smoke
+            s.add(
+                Service(
+                    category_id=cat.id,
+                    name="[DEMO] Bridal Trial (instant)",
+                    slug="demo-trial",
+                    short_desc="Demo service for payment testing. Not a real offer.",
+                    base_price_paise=50_000,
+                    price_label="From",
+                    booking_mode="instant",
+                    booking_unit="day",
+                    advance_percent=30,
+                    max_per_day=5,
+                )
+            )
         if not await s.scalar(select(Class).where(Class.slug == "demo-pleating")):
             klass = Class(
                 name="[DEMO] Saree Pleating Class",

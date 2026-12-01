@@ -111,8 +111,7 @@ async def handle_webhook_event(session: AsyncSession, event: dict) -> str:
 
     if booking.status in ("held", "awaiting_payment"):
         expired = (
-            booking.status == "held"
-            and booking.hold_expires_at is not None
+            booking.hold_expires_at is not None
             and booking.hold_expires_at <= datetime.now(UTC)
         )
         if expired and not await has_capacity(session, booking):

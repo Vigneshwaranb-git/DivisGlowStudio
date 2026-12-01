@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     refresh_token_days: int = 7
     cors_origins: str = "http://localhost:3000"
     booking_hold_minutes: int = 10
+    approval_hold_hours: int = 24  # how long an admin-approved request waits for payment
+    cookie_domain: str = ""  # e.g. .example.com when web and API are on sibling subdomains
     default_advance_percent: int = 30
     s3_endpoint: str = ""
     s3_bucket: str = ""

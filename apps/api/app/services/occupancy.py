@@ -1,7 +1,7 @@
 """What counts as "taking up" a date, slot or class seat. Single source of truth.
 
-A booking occupies capacity when it is awaiting approval/payment or confirmed, or when it is
-`held` and its 10-minute hold has not expired yet. Cancelled, completed, no-show and expired
+A booking occupies capacity when it is awaiting approval or confirmed, or when it is `held` /
+`awaiting_payment` and its hold has not expired yet. Cancelled, completed, no-show and expired
 holds do not occupy anything.
 """
 
@@ -13,13 +13,20 @@ from sqlalchemy.sql.elements import ColumnElement
 
 from app.db.models import Booking
 
-OCCUPYING_STATUSES = ("pending_approval", "awaiting_payment", "confirmed")
+# Always occupy until a human or the webhook changes them.
+OCCUPYING_STATUSES = ("pending_approval", "confirmed")
 
 
 def occupying() -> ColumnElement[bool]:
     return or_(
         Booking.status.in_(OCCUPYING_STATUSES),
+        # held (10 min, customer paying) and awaiting_payment (admin-approved, time-limited) occupy
+        # only while their hold is live. awaiting_payment with no hold set is treated as live.
         and_(Booking.status == "held", Booking.hold_expires_at > func.now()),
+        and_(
+            Booking.status == "awaiting_payment",
+            or_(Booking.hold_expires_at.is_(None), Booking.hold_expires_at > func.now()),
+        ),
     )
 
 

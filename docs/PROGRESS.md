@@ -103,6 +103,25 @@ Playwright end-to-end on a mobile viewport, a manual run of the real Razorpay Ch
 Needs you: Razorpay TEST key id/secret and webhook secret in `.env` (see `.env.example`), and the webhook URL
 (`/api/v1/webhooks/razorpay`) registered in the Razorpay test dashboard with events payment.captured and payment.failed.
 
+## Phase 4: Admin dashboard (started: bookings workflow done)
+Done (API, 25 new tests; 180 API tests total):
+- `GET /api/v1/admin/bookings` (filters: status, type, search by ref/name/phone, dates, pagination), detail, CSV export
+  (spreadsheet-formula injection neutralised).
+- Workflow actions with a validated state machine, row-locked and audited (`audit_log`): approve (request-mode, opens a
+  24 h payment window, re-checks the slot), reject, cancel (paid bookings are flagged "REFUND DUE"), complete, no-show,
+  and record an offline payment (cash/UPI/bank/card; reaching the advance confirms the booking).
+- Admin-approved `awaiting_payment` holds now expire (`APPROVAL_HOLD_HOURS`, default 24) and free the date.
+- Blocked dates CRUD (`/admin/blocked-dates`) and a dashboard summary (`/admin/reports/summary`).
+- Web: `/admin/login`, route gate (`middleware.ts`), and `/admin` with summary tiles and a bookings list with the actions above.
+- `COOKIE_DOMAIN` setting for production (web and API on sibling subdomains).
+Not done yet: services/packages and classes/batches CRUD, gallery manager, reviews/FAQ/enquiries/coupons/site-content
+screens, users and roles, Razorpay refunds, calendar month view, admin screens use browser prompts for reasons/amounts
+(replace with proper dialogs), Playwright tests.
+
+## Razorpay (test mode): verification still pending
+`.env` was not found on this machine, so nothing has been run against real Razorpay yet. Steps and a one-command
+smoke test (`python -m app.tools.razorpay_smoke --base-url <ngrok url>`) are in `docs/RAZORPAY_TESTING.md`.
+
 ## Known gaps and deferred items
 - Double-booking protection shipped in Phase 3 (row locks inside a transaction, concurrency tests). Still do not take
   real bookings until Razorpay LIVE keys, policies and prices are confirmed.

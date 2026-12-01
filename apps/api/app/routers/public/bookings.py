@@ -129,10 +129,11 @@ async def payment_order(
     b = await session.scalar(select(Booking).where(Booking.id == found.id).with_for_update())
     assert b is not None
     now = datetime.now(UTC)
-    if b.status == "held":
-        if b.hold_expires_at is None or b.hold_expires_at <= now:
+    if b.status in ("held", "awaiting_payment"):
+        live = b.hold_expires_at is None and b.status == "awaiting_payment"
+        if not live and (b.hold_expires_at is None or b.hold_expires_at <= now):
             raise HTTPException(409, {"code": "hold_expired", "message": "Your hold expired"})
-    elif b.status != "awaiting_payment":
+    else:
         raise HTTPException(
             409, {"code": "not_payable", "message": "Booking is not awaiting payment"}
         )

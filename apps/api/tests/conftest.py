@@ -1,4 +1,5 @@
 import os
+import uuid
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -9,9 +10,10 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
 from app.core.ratelimit import limiter
-from app.db.models import Base
+from app.db.models import Base, User
 from app.db.session import get_session
 from app.main import app
+from app.routers.deps import current_user
 
 
 @pytest.fixture(autouse=True)
@@ -89,3 +91,16 @@ async def db():
     yield factory
     app.dependency_overrides.pop(get_session, None)
     await engine.dispose()
+
+
+@pytest.fixture
+def as_user():
+    """Act as a logged-in staff/owner. Returns a function: as_user("staff") -> User."""
+
+    def use(role: str = "staff") -> User:
+        user = User(id=uuid.uuid4(), name="Admin", email=f"{role}@example.com", password_hash="x", role=role)
+        app.dependency_overrides[current_user] = lambda: user
+        return user
+
+    yield use
+    app.dependency_overrides.pop(current_user, None)
