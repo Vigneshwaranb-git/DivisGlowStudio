@@ -16,7 +16,13 @@ export type PlaceholderEntry = {
   source: "pexels" | "unsplash";
   sourceUrl: string;
   photographer: string;
-  photographerUrl: string;
+  photographerUrl: string | null;
+  isPlaceholder?: boolean;
+  credit_verified?: boolean;
+  bytes?: number;
+  durationSeconds?: number;
+  note?: string;
+  originalFile?: string;
   licence: string;
   licenceUrl: string;
   alt?: string;
@@ -28,7 +34,7 @@ export type PlaceholderEntry = {
   usedIn?: string[];
 };
 
-const entries = manifest as PlaceholderEntry[];
+const entries = manifest as unknown as PlaceholderEntry[];
 
 export function placeholderEntry(id: string): PlaceholderEntry | null {
   return entries.find((e) => e.id === id) ?? null;

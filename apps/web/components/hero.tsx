@@ -41,7 +41,7 @@ export function Hero({ video, headline, subheadline }: Props) {
   return (
     <section className={`relative isolate overflow-hidden ${hasMedia ? "min-h-[88svh] bg-plum-dark text-ivory" : "bg-blush/50"}`}>
       {video?.poster && (
-        <MediaImage media={video.poster} fill priority sizes="100vw" wrapperClassName="absolute inset-0 -z-20" />
+        <MediaImage media={video.poster} fill priority sizes="100vw" className="object-[center_25%]" wrapperClassName="absolute inset-0 -z-20" />
       )}
       {video && (
         <video
@@ -54,7 +54,7 @@ export function Hero({ video, headline, subheadline }: Props) {
           aria-hidden
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          className={`absolute inset-0 -z-10 h-full w-full object-cover transition-opacity duration-700 ${playing ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 -z-10 h-full w-full object-cover object-[center_25%] transition-opacity duration-700 ${playing ? "opacity-100" : "opacity-0"}`}
         />
       )}
       {hasMedia && <div className="absolute inset-0 -z-[5] bg-gradient-to-t from-plum-dark/85 via-plum-dark/45 to-plum-dark/25" aria-hidden />}

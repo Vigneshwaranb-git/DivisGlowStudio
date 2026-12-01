@@ -36,10 +36,12 @@ Done:
 - Tests: API 84 + web 36.
 
 Blocked on you:
-- **Stock photos/video are NOT downloaded yet.** Add `PEXELS_API_KEY` (and optionally `UNSPLASH_ACCESS_KEY`)
-  to `.env`, then run `npm run placeholders:search -w apps/web`, review the contact sheets, write
-  `apps/web/scripts/placeholder-picks.json`, then `npm run placeholders:fetch -w apps/web`.
-  Until then those slots render neutral tiles. Later you will supply the studio's own files instead.
+- **Stock media is in** (downloaded manually from Pexels; API search skipped). Processed by
+  `npm run placeholders:process -w apps/web`: 13 photos (max 1800 px, mozjpeg, blur previews, 134-365 KB each) and the
+  hero video (720x1280, 14 s, 24 fps, no audio, 2.54 MB, plus poster). Raw originals stay in the git-ignored
+  `public/placeholders/incoming/`. **Verify credits:** photographer names come from the filenames
+  (`credit_verified: false` in `placeholders.json`); the hero video's photographer is unknown (Pexels video 15980561).
+  Unused clips: 15980529 (duplicate), 15980531 (Shiva mural: unsuitable for a hero), 16026800, 16026801 (too short).
 
 Not done in Phase 2: Google Map embed (needs address), Playwright/axe/Lighthouse (Phase 6), shadcn/ui and
 TanStack Query (added when the booking UI needs them), Instagram media proxying for video posts (thumbnail only).
@@ -50,17 +52,15 @@ Every item below must be replaced with the studio's real media. `npm run check:p
 
 | Slot (id) | Where it shows | Replace with |
 |---|---|---|
-| `hero-video` (+ poster) | Home hero | Studio hero video (portrait, <=15 s, <=3 MB) via site setting `hero.video_url` / `hero.poster_url` |
+| `hero-video` (+ poster) | Home hero | Studio hero video (portrait 720p, 10-15 s, <3 MB) via site setting `hero.video_url` / `hero.poster_url` |
 | `bridal-1` | Home bridal card, bridal pages (cover), gallery | Cover image on each bridal service |
-| `bridal-2`, `bridal-3`, `reception-1` | Gallery | Real gallery items (admin gallery manager) |
+| `bridal-2`, `bridal-3`, `reception-1`, `makeup-application-1`, `bridal-hair-1` (also home features), `saree-draping-2`, `party-1` (also party card) | Gallery | Real gallery items (admin gallery manager) |
 | `party-1` | Home party card, services | Cover on party services |
 | `saree-draping-1` | Home saree card, services | Cover on saree-draping services |
 | `saree-draping-2` | Gallery | Real gallery items |
-| `saree-pleats-1` | Classes (card + detail), home features | Cover on each class |
-| `makeup-application-1` | Home features, gallery | Studio photo |
+| `saree-pleats-1` | Classes (card + detail) | Cover on each class |
 | `makeup-application-2` | Gallery | Real gallery items |
-| `bridal-hair-1` | Home features, gallery | Studio photo |
-| `makeup-studio-1` | About page | Studio photo / artist portrait |
+| `makeup-studio-1` | About page | Studio photo / artist portrait (current sample is a bride portrait, not a studio) |
 | `before-1` / `after-1` | Home before/after slider | Real gallery item with a before photo (client consent) |
 Also: DB media rows flagged `is_placeholder` (from `seed_placeholders`) must be deleted; check with
 `python -m app.db.check_launch`.

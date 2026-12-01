@@ -13,7 +13,8 @@
     "placeholders:search": "node scripts/fetch-placeholders.mjs search",
     "placeholders:fetch": "node scripts/fetch-placeholders.mjs fetch",
     "test": "vitest run",
-    "brand": "node scripts/generate-brand-assets.mjs"
+    "brand": "node scripts/generate-brand-assets.mjs",
+    "placeholders:process": "node scripts/process-incoming-placeholders.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",

@@ -20,3 +20,6 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 apps/web/scripts/.placeholder-candidates/
+
+# raw stock downloads (large originals); processed outputs are committed
+apps/web/public/placeholders/incoming/

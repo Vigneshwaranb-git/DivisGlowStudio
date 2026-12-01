@@ -38,11 +38,28 @@ describe("slots prefer real media over samples", () => {
   });
 });
 
-describe("with no media supplied and no files fetched yet", () => {
-  it("returns empty/null instead of throwing, so the site still builds", () => {
-    expect(heroSlot({})).toBeNull();
-    expect(beforeAfterSlots([])).toEqual([]);
-    expect(serviceCover({ cover_url: null, category: "bridal", name: "X" })).toBeNull();
-    expect(galleryItemsOrSamples([])).toEqual([]);
+describe("with no real media supplied, sample media fills the slots and is always flagged", () => {
+  it("hero, before/after, covers and gallery fall back to flagged placeholders", () => {
+    const hero = heroSlot({});
+    expect(hero?.isPlaceholder).toBe(true);
+    expect(hero?.src).toBe("/placeholders/hero-video.mp4");
+    expect(hero?.poster?.isPlaceholder).toBe(true);
+
+    const [pair] = beforeAfterSlots([]);
+    expect(pair.before.isPlaceholder && pair.after.isPlaceholder).toBe(true);
+    expect(pair.before.src).not.toBe(pair.after.src); // two different photos
+
+    const cover = serviceCover({ cover_url: null, category: "bridal", name: "X" });
+    expect(cover).toMatchObject({ isPlaceholder: true, src: "/placeholders/bridal-1.jpg" });
+    expect(cover?.blurDataURL).toMatch(/^data:image\/webp;base64,/);
+    expect(cover?.credit).toMatch(/Pexels/);
+
+    const grid = galleryItemsOrSamples([]);
+    expect(grid.length).toBeGreaterThan(5);
+    expect(grid.every((g) => g.media.isPlaceholder && g.caption === "Sample image")).toBe(true);
+  });
+
+  it("unknown categories simply have no cover", () => {
+    expect(serviceCover({ cover_url: null, category: "nonexistent", name: "X" })).toBeNull();
   });
 });
