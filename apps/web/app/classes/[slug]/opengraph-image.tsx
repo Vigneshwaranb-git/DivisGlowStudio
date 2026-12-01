@@ -9,7 +9,8 @@ export const revalidate = 3600;
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const c = await getClass(slug);
+  const r = await getClass(slug);
+  const c = r.state === "ok" ? r.data : null;
   const next = c?.batches[0];
   return ogImage({
     eyebrow: "Class",

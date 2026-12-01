@@ -5,6 +5,7 @@ import { JsonLd, breadcrumbLd } from "@/components/json-ld";
 import { MediaImage } from "@/components/media-image";
 import { getService, getServices } from "@/lib/api";
 import { formatRupees, paragraphs, priceFrom } from "@/lib/format";
+import { Unavailable } from "@/components/unavailable";
 import { site } from "@/lib/site";
 import { serviceCover } from "@/lib/slots";
 
@@ -18,8 +19,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const s = await getService(slug);
-  if (!s) return {};
+  const r = await getService(slug);
+  if (r.state !== "ok") return {};
+  const s = r.data;
   return {
     title: s.seo_title ?? `${s.name} Bridal Package`,
     description: s.seo_description ?? s.short_desc ?? undefined,
@@ -29,8 +31,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PackagePage({ params }: Props) {
   const { slug } = await params;
-  const s = await getService(slug);
-  if (!s) notFound();
+  const r = await getService(slug);
+  if (r.state === "missing") notFound();
+  if (r.state === "down") return <Unavailable what="this package" />;
+  const s = r.data;
   const price = priceFrom(s.base_price_paise, s.price_label ?? "From");
 
   const serviceLd = {

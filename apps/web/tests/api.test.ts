@@ -1,4 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const noStore = vi.fn();
+vi.mock("next/cache", () => ({ unstable_noStore: noStore }));
+
+beforeEach(() => noStore.mockClear());
 
 async function load(phase?: string) {
   vi.resetModules();
@@ -24,10 +29,45 @@ describe("apiGet", () => {
     expect(init.next).toEqual({ revalidate: 300, tags: ["services"] });
   });
 
-  it("THROWS at runtime so ISR keeps the last good page", async () => {
+  it("FAILS SOFT at runtime: returns the fallback instead of throwing (no more 500s)", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("boom", { status: 500 })));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { getServices, getClasses, getTestimonials, getFaqs, getSettings, getInstagram, getGallery } = await load();
+    expect(await getServices()).toEqual([]);
+    expect(await getClasses()).toEqual([]);
+    expect(await getTestimonials()).toEqual([]);
+    expect(await getFaqs()).toEqual([]);
+    expect(await getSettings()).toEqual({});
+    expect(await getInstagram()).toEqual({ username: null, items: [] });
+    expect((await getGallery()).items).toEqual([]);
+  });
+
+  it("survives a network failure (API down) the same way", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed"); }));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { getServices, getSettings } = await load();
+    expect(await getServices()).toEqual([]);
+    expect(await getSettings()).toEqual({});
+  });
+
+  it("opts the degraded render out of caching so the broken page is not stored", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("x", { status: 503 })));
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const { getServices } = await load();
-    await expect(getServices()).rejects.toThrow(/500/);
+    await getServices();
+    expect(noStore).toHaveBeenCalled();
+  });
+
+  it("does NOT call noStore for healthy responses or during the build", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("[]", { status: 200 })));
+    const ok = await load();
+    await ok.getServices();
+    expect(noStore).not.toHaveBeenCalled();
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("down"); }));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const build = await load("phase-production-build");
+    await build.getServices();
+    expect(noStore).not.toHaveBeenCalled(); // keeps pages static/ISR at build time
   });
 
   it("uses the fallback during `next build` when the API is unreachable", async () => {
@@ -38,12 +78,17 @@ describe("apiGet", () => {
     expect(await getInstagram()).toEqual({ username: null, items: [] });
   });
 
-  it("maps 404 to null for detail lookups and encodes the slug", async () => {
+  it("distinguishes missing (404) from down for detail lookups, and encodes the slug", async () => {
     const fetchMock = vi.fn(async () => new Response("{}", { status: 404 }));
     vi.stubGlobal("fetch", fetchMock);
     const { getService } = await load();
-    expect(await getService("a/b?x")).toBeNull();
+    expect(await getService("a/b?x")).toEqual({ state: "missing" });
     expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toContain("/services/a%2Fb%3Fx");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("x", { status: 502 })));
+    expect(await (await load()).getService("a")).toEqual({ state: "down" });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ slug: "a" }), { status: 200 })));
+    expect(await (await load()).getService("a")).toEqual({ state: "ok", data: { slug: "a" } });
   });
 
   it("settings failures never break the site chrome", async () => {

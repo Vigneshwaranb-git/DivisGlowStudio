@@ -5,6 +5,7 @@ import { JsonLd, breadcrumbLd } from "@/components/json-ld";
 import { MediaImage } from "@/components/media-image";
 import { getClass, getClasses } from "@/lib/api";
 import { formatDateTime, paragraphs, priceFrom } from "@/lib/format";
+import { Unavailable } from "@/components/unavailable";
 import { site } from "@/lib/site";
 import { classCover } from "@/lib/slots";
 
@@ -18,8 +19,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const c = await getClass(slug);
-  if (!c) return {};
+  const r = await getClass(slug);
+  if (r.state !== "ok") return {};
+  const c = r.data;
   return {
     title: c.seo_title ?? c.name,
     description: c.seo_description ?? c.summary ?? undefined,
@@ -29,8 +31,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ClassPage({ params }: Props) {
   const { slug } = await params;
-  const c = await getClass(slug);
-  if (!c) notFound();
+  const r = await getClass(slug);
+  if (r.state === "missing") notFound();
+  if (r.state === "down") return <Unavailable what="this class" />;
+  const c = r.data;
 
   const courseLd = {
     "@context": "https://schema.org",

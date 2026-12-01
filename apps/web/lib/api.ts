@@ -1,3 +1,4 @@
+import { unstable_noStore as noStore } from "next/cache";
 import { API_BASE, isBuildPhase } from "./env";
 import type {
   ClassItem,
@@ -16,62 +17,65 @@ export type Tag = (typeof TAGS)[number];
 /** ISR safety net if no webhook arrives (seconds). */
 export const REVALIDATE_SECONDS = 300;
 
-type Opts<T> = { tag: Tag; fallback: T };
-
 /**
- * Server-side GET with ISR.
- * - During `next build` an unreachable API yields the fallback (so CI can build without a backend).
- * - At runtime a failure THROWS, so ISR keeps serving the last good page instead of replacing it
- *   with an empty one.
+ * Public fetches FAIL SOFT. If the API is down the page still renders (empty sections / friendly
+ * message) instead of a 500. At runtime we also opt this render out of caching, so the degraded page is
+ * never stored as the ISR copy and the next request tries the API again.
  */
-export async function apiGet<T>(path: string, { tag, fallback }: Opts<T>): Promise<T> {
-  try {
-    const res = await fetch(`${API_BASE}${path}`, {
-      next: { revalidate: REVALIDATE_SECONDS, tags: [tag] },
-    });
-    if (!res.ok) throw new Error(`API ${path} responded ${res.status}`);
-    return (await res.json()) as T;
-  } catch (err) {
-    if (isBuildPhase) return fallback;
-    throw err;
+function degrade(path: string, err: unknown): void {
+  console.error(`[api] ${path} unavailable, rendering without it:`, err instanceof Error ? err.message : err);
+  if (!isBuildPhase) {
+    try {
+      noStore();
+    } catch {
+      /* not in a rendering context (e.g. unit tests) */
+    }
   }
 }
 
-/** Like apiGet but maps 404 to null (unknown slug). */
-export async function apiGetOrNull<T>(path: string, tag: Tag): Promise<T | null> {
+async function getJson<T>(path: string, tag: Tag): Promise<{ ok: true; status: number; data: T } | { ok: false; status: number }> {
+  const res = await fetch(`${API_BASE}${path}`, { next: { revalidate: REVALIDATE_SECONDS, tags: [tag] } });
+  if (!res.ok) return { ok: false, status: res.status };
+  return { ok: true, status: res.status, data: (await res.json()) as T };
+}
+
+export async function apiGet<T>(path: string, { tag, fallback }: { tag: Tag; fallback: T }): Promise<T> {
   try {
-    const res = await fetch(`${API_BASE}${path}`, {
-      next: { revalidate: REVALIDATE_SECONDS, tags: [tag] },
-    });
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`API ${path} responded ${res.status}`);
-    return (await res.json()) as T;
+    const r = await getJson<T>(path, tag);
+    if (r.ok) return r.data;
+    degrade(path, `HTTP ${r.status}`);
   } catch (err) {
-    if (isBuildPhase) return null;
-    throw err;
+    degrade(path, err);
   }
+  return fallback;
+}
+
+export type Lookup<T> = { state: "ok"; data: T } | { state: "missing" } | { state: "down" };
+
+/** Detail lookup: distinguishes "doesn't exist" (404) from "can't reach the API right now". */
+export async function apiLookup<T>(path: string, tag: Tag): Promise<Lookup<T>> {
+  try {
+    const r = await getJson<T>(path, tag);
+    if (r.ok) return { state: "ok", data: r.data };
+    if (r.status === 404) return { state: "missing" };
+    degrade(path, `HTTP ${r.status}`);
+  } catch (err) {
+    degrade(path, err);
+  }
+  return { state: "down" };
 }
 
 export const getServices = () => apiGet<Service[]>("/services", { tag: "services", fallback: [] });
-export const getService = (slug: string) =>
-  apiGetOrNull<Service>(`/services/${encodeURIComponent(slug)}`, "services");
+export const getService = (slug: string) => apiLookup<Service>(`/services/${encodeURIComponent(slug)}`, "services");
 export const getClasses = () => apiGet<ClassItem[]>("/classes", { tag: "classes", fallback: [] });
-export const getClass = (slug: string) =>
-  apiGetOrNull<ClassItem>(`/classes/${encodeURIComponent(slug)}`, "classes");
+export const getClass = (slug: string) => apiLookup<ClassItem>(`/classes/${encodeURIComponent(slug)}`, "classes");
 export const getTestimonials = () =>
   apiGet<Testimonial[]>("/testimonials", { tag: "testimonials", fallback: [] });
 export const getFaqs = () => apiGet<Faq[]>("/faqs", { tag: "faqs", fallback: [] });
 export const getSettings = () =>
   apiGet<SiteSettings>("/settings/public", { tag: "settings", fallback: {} });
-/** For site chrome (header/footer): never let a settings failure take every page down. */
-export async function getSettingsSafe(): Promise<SiteSettings> {
-  try {
-    return await getSettings();
-  } catch (err) {
-    console.error("settings unavailable, rendering without them:", err);
-    return {};
-  }
-}
+/** Kept for callers that want the explicit name; settings already fail soft. */
+export const getSettingsSafe = getSettings;
 export const getInstagram = (limit = 6) =>
   apiGet<InstagramFeed>(`/instagram?limit=${limit}`, {
     tag: "instagram",
@@ -95,7 +99,7 @@ export async function getAllGalleryItems() {
   for (let page = 2; items.length < first.total && page <= 20; page++) {
     const res = await apiGet<GalleryPage>(`/gallery?page_size=100&page=${page}`, {
       tag: "gallery",
-      fallback: first,
+      fallback: { ...first, items: [] },
     });
     if (!res.items.length) break;
     items.push(...res.items);

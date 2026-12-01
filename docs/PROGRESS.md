@@ -1,5 +1,15 @@
 # Progress
 
+## LAUNCH BLOCKERS
+- [ ] **Razorpay live test-mode smoke test + webhook registration** (owner of the Razorpay account to do; deferred by
+  the studio). Add `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` (test keys, `rzp_test_*`) and `RAZORPAY_WEBHOOK_SECRET` to `.env`,
+  register `<public-api-url>/api/v1/webhooks/razorpay` in the Razorpay dashboard (events `payment.captured`,
+  `payment.failed`, `refund.processed`), then run `python -m app.tools.razorpay_smoke --base-url <url>` and pay once by hand
+  with the test card. Steps: `docs/RAZORPAY_TESTING.md`. Until this passes, payments are verified only against test fakes.
+  Before go-live repeat with live keys and a real small payment + refund.
+- [ ] Replace every placeholder image/video (see "Placeholders to replace before launch" below); verify photographer credits.
+- [ ] All `[TBD]` business content (prices, address, phone, hours, policies, FAQs) entered via the admin.
+
 ## Phase 0-1: Setup and foundation (done)
 Note: Phase 2 was started before media upload was finished; media was completed afterwards (below).
 - Monorepo, Docker Compose, CI (GitHub Actions), brand tokens and fonts
