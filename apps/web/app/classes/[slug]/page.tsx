@@ -2,38 +2,49 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Button, Card, PageHero, Section } from "@/components/ui";
 import { JsonLd, breadcrumbLd } from "@/components/json-ld";
-import { classes, formatPrice } from "@/lib/content";
+import { MediaImage } from "@/components/media-image";
+import { getClass, getClasses } from "@/lib/api";
+import { formatDateTime, paragraphs, priceFrom } from "@/lib/format";
 import { site } from "@/lib/site";
+import { classCover } from "@/lib/slots";
+
+export const revalidate = 300;
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return classes.map((c) => ({ slug: c.slug }));
+export async function generateStaticParams() {
+  return (await getClasses()).map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const c = classes.find((x) => x.slug === slug);
+  const c = await getClass(slug);
   if (!c) return {};
-  return { title: c.name, description: c.summary, alternates: { canonical: `/classes/${c.slug}` } };
+  return {
+    title: c.seo_title ?? c.name,
+    description: c.seo_description ?? c.summary ?? undefined,
+    alternates: { canonical: `/classes/${c.slug}` },
+  };
 }
 
 export default async function ClassPage({ params }: Props) {
   const { slug } = await params;
-  const c = classes.find((x) => x.slug === slug);
+  const c = await getClass(slug);
   if (!c) notFound();
 
   const courseLd = {
     "@context": "https://schema.org",
     "@type": "Course",
     name: c.name,
-    description: c.summary,
+    description: c.summary ?? undefined,
     provider: { "@type": "Organization", name: site.name, url: site.url },
     ...(c.batches.length && {
       hasCourseInstance: c.batches.map((b) => ({
         "@type": "CourseInstance",
         courseMode: "onsite",
-        startDate: b.startsAt,
+        startDate: b.starts_at,
+        endDate: b.ends_at,
+        ...(b.venue && { location: { "@type": "Place", name: b.venue } }),
       })),
     }),
   };
@@ -41,24 +52,32 @@ export default async function ClassPage({ params }: Props) {
   return (
     <>
       <JsonLd data={courseLd} />
-      <JsonLd
-        data={breadcrumbLd([
-          { name: "Home", path: "/" },
-          { name: "Classes", path: "/classes" },
-          { name: c.name, path: `/classes/${c.slug}` },
-        ])}
-      />
-      <PageHero eyebrow="Class" title={c.name} intro={c.summary} />
+      <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, { name: "Classes", path: "/classes" }, { name: c.name, path: `/classes/${c.slug}` }])} />
+      <PageHero eyebrow="Class" title={c.name} intro={c.summary ?? undefined} />
       <Section>
-        <div className="mx-auto max-w-3xl space-y-8">
-          <p className="text-lg">{c.description}</p>
-          {c.syllabus.length > 0 && (
+        <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2">
+          <MediaImage media={classCover(c)} fill priority sizes="(min-width: 768px) 50vw, 100vw" wrapperClassName="aspect-[4/3] rounded-3xl" />
+          <div className="space-y-6">
+            {paragraphs(c.description_md).map((p) => <p key={p} className="text-lg">{p}</p>)}
+            <p className="font-serif text-3xl text-plum">{priceFrom(c.fee_paise, "Fee")}</p>
+            {c.duration_text && <p className="text-sm">Duration: {c.duration_text}</p>}
+            {c.gives_certificate && <p className="text-sm font-semibold text-success">Certificate provided</p>}
+          </div>
+        </div>
+
+        <div className="mx-auto mt-12 max-w-5xl space-y-10">
+          {!!c.syllabus?.length && (
             <div>
               <h2 className="text-2xl text-plum">Syllabus</h2>
               <ol className="mt-3 list-decimal space-y-1 pl-6">{c.syllabus.map((s) => <li key={s}>{s}</li>)}</ol>
             </div>
           )}
-          {formatPrice(c.feePaise, "Fee") && <p className="font-serif text-3xl text-plum">{formatPrice(c.feePaise, "Fee")}</p>}
+          {!!c.what_to_bring?.length && (
+            <div>
+              <h2 className="text-2xl text-plum">What to bring</h2>
+              <ul className="mt-3 list-disc space-y-1 pl-6">{c.what_to_bring.map((s) => <li key={s}>{s}</li>)}</ul>
+            </div>
+          )}
           <div>
             <h2 className="text-2xl text-plum">Upcoming batches</h2>
             {c.batches.length === 0 ? (
@@ -66,17 +85,20 @@ export default async function ClassPage({ params }: Props) {
             ) : (
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 {c.batches.map((b) => (
-                  <Card key={b.startsAt}>
-                    <p className="font-semibold">
-                      {new Date(b.startsAt).toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Kolkata" })}
+                  <Card key={b.id}>
+                    <p className="font-semibold">{formatDateTime(b.starts_at)}</p>
+                    {b.venue && <p className="text-sm text-ink-muted">{b.venue}</p>}
+                    <p className={`mt-1 text-sm font-semibold ${b.seats_left > 0 ? "text-success" : "text-danger"}`}>
+                      {b.seats_left > 0 ? `${b.seats_left} seats left` : "Full: join the waitlist"}
                     </p>
-                    <p className="text-sm text-success">{b.seatsLeft > 0 ? `${b.seatsLeft} seats left` : "Full: join waitlist"}</p>
+                    <div className="mt-4">
+                      <Button href={`/book?batch=${b.id}`}>{b.seats_left > 0 ? "Enrol" : "Join waitlist"}</Button>
+                    </div>
                   </Card>
                 ))}
               </div>
             )}
           </div>
-          <Button href="/book">{c.batches.length ? "Enrol" : "Join waitlist"}</Button>
         </div>
       </Section>
     </>

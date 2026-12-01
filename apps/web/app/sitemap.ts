@@ -1,14 +1,41 @@
 import type { MetadataRoute } from "next";
-import { bridalPackages, classes } from "@/lib/content";
+import { getAllGalleryItems, getClasses, getServices } from "@/lib/api";
 import { site } from "@/lib/site";
 
-const paths = ["", "/bridal", "/services", "/classes", "/gallery", "/reviews", "/about", "/contact", "/faq"];
+export const revalidate = 3600;
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const all = [
-    ...paths,
-    ...bridalPackages.map((p) => `/bridal/${p.slug}`),
-    ...classes.map((c) => `/classes/${c.slug}`),
-  ];
-  return all.map((p) => ({ url: `${site.url}${p}`, lastModified: new Date() }));
+const STATIC = ["", "/bridal", "/services", "/classes", "/gallery", "/reviews", "/about", "/contact", "/faq"];
+const MAX_IMAGES_PER_URL = 1000; // sitemap protocol limit
+
+const abs = (u: string) => (u.startsWith("http") ? u : `${site.url}${u}`);
+
+/** Page sitemap + image sitemap (gallery images listed on /gallery, covers on their own pages). */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [services, classes, gallery] = await Promise.all([getServices(), getClasses(), getAllGalleryItems()]);
+
+  const galleryImages = gallery
+    .filter((g) => !g.media.is_placeholder) // never advertise sample images to search engines
+    .map((g) => abs(g.media.url))
+    .slice(0, MAX_IMAGES_PER_URL);
+
+  const entries: MetadataRoute.Sitemap = STATIC.map((p) => ({
+    url: `${site.url}${p}`,
+    ...(p === "/gallery" && galleryImages.length > 0 && { images: galleryImages }),
+  }));
+
+  for (const s of services.filter((s) => s.category === "bridal")) {
+    entries.push({
+      url: `${site.url}/bridal/${s.slug}`,
+      lastModified: s.updated_at ?? undefined,
+      ...(s.cover_url && { images: [abs(s.cover_url)] }),
+    });
+  }
+  for (const c of classes) {
+    entries.push({
+      url: `${site.url}/classes/${c.slug}`,
+      lastModified: c.updated_at ?? undefined,
+      ...(c.cover_url && { images: [abs(c.cover_url)] }),
+    });
+  }
+  return entries;
 }

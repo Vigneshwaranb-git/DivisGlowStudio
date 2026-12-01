@@ -2,58 +2,81 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Button, PageHero, Section } from "@/components/ui";
 import { JsonLd, breadcrumbLd } from "@/components/json-ld";
-import { bridalPackages, formatPrice } from "@/lib/content";
+import { MediaImage } from "@/components/media-image";
+import { getService, getServices } from "@/lib/api";
+import { formatRupees, paragraphs, priceFrom } from "@/lib/format";
 import { site } from "@/lib/site";
+import { serviceCover } from "@/lib/slots";
+
+export const revalidate = 300;
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return bridalPackages.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getServices()).filter((s) => s.category === "bridal").map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const p = bridalPackages.find((x) => x.slug === slug);
-  if (!p) return {};
-  return { title: `${p.name} Bridal Package`, description: p.short, alternates: { canonical: `/bridal/${p.slug}` } };
+  const s = await getService(slug);
+  if (!s) return {};
+  return {
+    title: s.seo_title ?? `${s.name} Bridal Package`,
+    description: s.seo_description ?? s.short_desc ?? undefined,
+    alternates: { canonical: `/bridal/${s.slug}` },
+  };
 }
 
 export default async function PackagePage({ params }: Props) {
   const { slug } = await params;
-  const p = bridalPackages.find((x) => x.slug === slug);
-  if (!p) notFound();
-  const price = formatPrice(p.pricePaise);
+  const s = await getService(slug);
+  if (!s) notFound();
+  const price = priceFrom(s.base_price_paise, s.price_label ?? "From");
 
   const serviceLd = {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: p.name,
-    description: p.short,
+    name: s.name,
+    description: s.short_desc ?? undefined,
     provider: { "@type": "BeautySalon", name: site.name, url: site.url },
     areaServed: "Salem, Tamil Nadu",
+    ...(s.base_price_paise != null && {
+      offers: { "@type": "Offer", priceCurrency: "INR", price: (s.base_price_paise / 100).toFixed(2) },
+    }),
   };
 
   return (
     <>
       <JsonLd data={serviceLd} />
-      <JsonLd
-        data={breadcrumbLd([
-          { name: "Home", path: "/" },
-          { name: "Bridal", path: "/bridal" },
-          { name: p.name, path: `/bridal/${p.slug}` },
-        ])}
-      />
-      <PageHero eyebrow="Bridal package" title={p.name} intro={p.short} />
+      <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, { name: "Bridal", path: "/bridal" }, { name: s.name, path: `/bridal/${s.slug}` }])} />
+      <PageHero eyebrow="Bridal package" title={s.name} intro={s.short_desc ?? undefined} />
       <Section>
-        <div className="mx-auto max-w-3xl space-y-6">
-          <p className="text-lg">{p.description}</p>
-          {price && <p className="font-serif text-3xl text-plum">{price}</p>}
-          {p.inclusions.length > 0 && (
-            <ul className="list-disc space-y-1 pl-6">
-              {p.inclusions.map((i) => <li key={i}>{i}</li>)}
-            </ul>
-          )}
-          <Button href="/book">Book a bridal trial</Button>
+        <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2">
+          <MediaImage media={serviceCover(s)} fill priority sizes="(min-width: 768px) 50vw, 100vw" wrapperClassName="aspect-[4/5] rounded-3xl" />
+          <div className="space-y-6">
+            {paragraphs(s.description_md).map((p) => <p key={p} className="text-lg">{p}</p>)}
+            {price && <p className="font-serif text-3xl text-plum">{price}</p>}
+            {s.duration_minutes && <p className="text-sm text-ink-muted">Approx. {Math.round(s.duration_minutes / 60 * 10) / 10} hours</p>}
+            {!!s.inclusions?.length && (
+              <div>
+                <h2 className="text-2xl text-plum">What&apos;s included</h2>
+                <ul className="mt-2 list-disc space-y-1 pl-6">{s.inclusions.map((i) => <li key={i}>{i}</li>)}</ul>
+              </div>
+            )}
+            {s.addons.length > 0 && (
+              <div>
+                <h2 className="text-2xl text-plum">Add-ons</h2>
+                <ul className="mt-2 space-y-1">
+                  {s.addons.map((a) => (
+                    <li key={a.id} className="flex justify-between gap-4 border-b border-gold-light/60 py-1">
+                      <span>{a.name}</span><span className="font-semibold">{formatRupees(a.price_paise)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <Button href={`/book?service=${encodeURIComponent(s.slug)}`}>{s.booking_mode === "request" ? "Request your date" : "Book now"}</Button>
+          </div>
         </div>
       </Section>
     </>

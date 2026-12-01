@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Button, PageHero, Section } from "@/components/ui";
-import { whatsappLink } from "@/lib/site";
+import { getSettingsSafe } from "@/lib/api";
+import { whatsappHref } from "@/lib/settings";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Book Your Date",
@@ -8,8 +11,8 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function BookPage() {
-  const wa = whatsappLink("Hi! I'd like to book. My event date is: ");
+export default async function BookPage() {
+  const wa = whatsappHref(await getSettingsSafe(), "Hi! I'd like to book. My event date is: ");
   return (
     <>
       <PageHero eyebrow="Booking" title="Reserve your date" intro="Online booking and payment opens soon." />

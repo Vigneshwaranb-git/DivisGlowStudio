@@ -37,6 +37,7 @@ async def store_image(
         height=processed.height,
         alt_text=alt_text,
         variants=variants,
+        blur_data_url=processed.blur_data_url,
         status="published",
     )
 

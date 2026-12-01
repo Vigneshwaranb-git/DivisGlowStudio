@@ -32,6 +32,8 @@ class MediaRef(BaseModel):
     width: int | None
     height: int | None
     alt_text: str | None
+    blur_data_url: str | None
+    is_placeholder: bool
     variants: dict[str, dict[str, Any]] | None
 
 
@@ -48,6 +50,8 @@ def media_ref(m: Media) -> MediaRef:
         width=m.width,
         height=m.height,
         alt_text=m.alt_text,
+        blur_data_url=m.blur_data_url,
+        is_placeholder=m.is_placeholder,
         variants=variants,
     )
 
@@ -89,6 +93,7 @@ class FaqOut(BaseModel):
 @router.get("/gallery", response_model=GalleryPage)
 async def gallery(
     category: str | None = Query(default=None, max_length=40),
+    before_only: bool = False,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=24, ge=1, le=100),
     session: AsyncSession = Depends(get_session),
@@ -96,6 +101,8 @@ async def gallery(
     where = [GalleryItem.is_published.is_(True), Media.status == "published"]
     if category:
         where.append(GalleryItem.category == category)
+    if before_only:  # items that have a before/after pair
+        where.append(GalleryItem.before_media_id.is_not(None))
     base = select(GalleryItem).join(Media, Media.id == GalleryItem.media_id).where(*where)
     total = int(
         await session.scalar(

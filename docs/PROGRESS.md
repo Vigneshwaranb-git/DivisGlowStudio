@@ -15,20 +15,55 @@ Note: Phase 2 was started before media upload was finished; media was completed 
   - `GET /api/v1/admin/media` (list) and `DELETE /api/v1/admin/media/{id}` (removes the row and all variants).
   - Tests: 43 passing, covering image processing, presign limits and upload flow with an in-memory fake storage. DB tests use a separate `*_test` database.
 
-## Phase 2: Marketing site (done, except items needing real content)
-Done: home, bridal list + detail, services, classes list + detail, gallery, reviews, about,
-contact, FAQ, policy pages, booking placeholder, JSON-LD (BeautySalon, Service, Course,
-FAQPage, BreadcrumbList), per-page metadata. Content comes from `apps/web/lib/content.ts`;
-sections hide when data is empty.
+## Phase 2: Marketing site (code complete; sample media pending)
+Done:
+- Public read API (spec 7.1): `/services`, `/classes` (upcoming batches + seats left), `/gallery`
+  (filter, `before_only`), `/testimonials`, `/faqs`, `/settings/public` (whitelisted keys only), `/instagram`.
+- Web pages read these endpoints with ISR (tagged fetches, 5 min safety net). A runtime API failure keeps the
+  last good page; `next build` without an API still succeeds (empty fallback).
+- On-demand revalidation (spec 5.1): `POST /api/revalidate` (secret + tag allowlist) and the backend
+  `revalidate()` notifier. Admin mutations must call it (wired for Instagram; Phase 4 wires the rest).
+- Share images (`next/og`) for home, bridal and class pages; image sitemap (real gallery images only).
+- Instagram: handle `divis_glow_studio` is the default (footer, contact, mobile bar, JSON-LD `sameAs`;
+  override via `business.social.instagram`). Worker (Celery + beat) syncs the latest 12 posts every 6 h, copies
+  media to our storage, refreshes the long-lived token daily when <20 days from expiry (stored encrypted),
+  `GET /api/v1/instagram`, admin hand-pick fallback (`/api/v1/admin/instagram`). Home shows 6 posts.
+- Media model: `is_placeholder` + `blur_data_url`; launch check `python -m app.db.check_launch`.
+- Placeholder tooling: `apps/web/scripts/fetch-placeholders.mjs` (official Pexels/Unsplash APIs, real credits)
+  and `check-placeholders.mjs` (fails production builds / `launch-check` CI job while samples are referenced).
+- Sample-image badge (hidden when `NEXT_PUBLIC_APP_ENV=production`), hero video with pause control,
+  before/after slider, masonry gallery + lightbox, service/package cards, all using `next/image` (AVIF/WebP + blur).
+- Tests: API 84 + web 36.
 
-Not yet done in Phase 2:
-- Hero video, before/after slider, masonry gallery + lightbox (need real media)
-- Instagram feed, Google Map embed (need real handle/address)
-- shadcn/ui, TanStack Query (add when API-driven UI arrives); ISR via API (Phase 3/4)
-- Playwright/axe/Lighthouse checks (set up with Phase 6 QA)
+Blocked on you:
+- **Stock photos/video are NOT downloaded yet.** Add `PEXELS_API_KEY` (and optionally `UNSPLASH_ACCESS_KEY`)
+  to `.env`, then run `npm run placeholders:search -w apps/web`, review the contact sheets, write
+  `apps/web/scripts/placeholder-picks.json`, then `npm run placeholders:fetch -w apps/web`.
+  Until then those slots render neutral tiles. Later you will supply the studio's own files instead.
 
-Also done: `POST /api/v1/enquiries` (validation, honeypot, Turnstile, rate limit, tests) and the
-contact form (React Hook Form + Zod).
+Not done in Phase 2: Google Map embed (needs address), Playwright/axe/Lighthouse (Phase 6), shadcn/ui and
+TanStack Query (added when the booking UI needs them), Instagram media proxying for video posts (thumbnail only).
+
+## Placeholders to replace before launch
+Every item below must be replaced with the studio's real media. `npm run check:placeholders` lists the exact
+`lib/slots.ts` lines; delete those fallbacks once real media is configured. Production builds FAIL while any remain.
+
+| Slot (id) | Where it shows | Replace with |
+|---|---|---|
+| `hero-video` (+ poster) | Home hero | Studio hero video (portrait, <=15 s, <=3 MB) via site setting `hero.video_url` / `hero.poster_url` |
+| `bridal-1` | Home bridal card, bridal pages (cover), gallery | Cover image on each bridal service |
+| `bridal-2`, `bridal-3`, `reception-1` | Gallery | Real gallery items (admin gallery manager) |
+| `party-1` | Home party card, services | Cover on party services |
+| `saree-draping-1` | Home saree card, services | Cover on saree-draping services |
+| `saree-draping-2` | Gallery | Real gallery items |
+| `saree-pleats-1` | Classes (card + detail), home features | Cover on each class |
+| `makeup-application-1` | Home features, gallery | Studio photo |
+| `makeup-application-2` | Gallery | Real gallery items |
+| `bridal-hair-1` | Home features, gallery | Studio photo |
+| `makeup-studio-1` | About page | Studio photo / artist portrait |
+| `before-1` / `after-1` | Home before/after slider | Real gallery item with a before photo (client consent) |
+Also: DB media rows flagged `is_placeholder` (from `seed_placeholders`) must be deleted; check with
+`python -m app.db.check_launch`.
 
 ## Known gaps and deferred items
 - **Double-booking constraint (spec section 6) is NOT in place yet. It is due in Phase 3.** The schema has
@@ -38,7 +73,8 @@ contact form (React Hook Form + Zod).
 - Image processing runs inside the request (`asyncio.to_thread`). Move to the Celery/RQ worker in Phase 5.
 - Customer reference-photo upload (public presign, `POST /uploads/presign`) lands with the booking wizard.
 - Storage needs real `S3_*` env vars (Cloudflare R2). Not exercised against a live bucket yet.
-- Paused Phase 3 work (pricing, availability, booking, Razorpay) is saved in `git stash` ("phase3-wip"), uncommitted.
+- Paused Phase 3 work (pricing, availability, booking, Razorpay) is on the pushed branch `phase3-wip` (untested).
+  Its migration `0002_booking_support` must be renumbered to `0004` when merged (main now has 0002 Instagram, 0003 media flags).
 
 ## Next
 Phase 3: availability, booking wizard, slot holds, Razorpay + webhooks.

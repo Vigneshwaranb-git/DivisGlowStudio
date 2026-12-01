@@ -1,0 +1,50 @@
+"""Launch check: fail if any placeholder media is still in the database.
+
+Usage: python -m app.db.check_launch      (exit code 1 = not ready to launch)
+Run it against the production database before go-live, and in the release pipeline.
+"""
+
+import asyncio
+import sys
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.models import GalleryItem, InstagramPost, Media, Service, Testimonial
+from app.db.session import SessionLocal
+
+
+async def find_placeholders(session: AsyncSession) -> list[tuple[str, str]]:
+    """(media id, where it is used) for every placeholder Media row."""
+    rows = list(await session.scalars(select(Media).where(Media.is_placeholder.is_(True))))
+    found: list[tuple[str, str]] = []
+    for m in rows:
+        uses = []
+        for label, model, col in (
+            ("gallery", GalleryItem, GalleryItem.media_id),
+            ("gallery(before)", GalleryItem, GalleryItem.before_media_id),
+            ("instagram", InstagramPost, InstagramPost.media_id),
+            ("testimonial", Testimonial, Testimonial.media_id),
+            ("service cover", Service, Service.cover_media_id),
+        ):
+            n = await session.scalar(select(func.count()).select_from(model).where(col == m.id))
+            if n:
+                uses.append(f"{label} x{n}")
+        found.append((str(m.id), ", ".join(uses) or "unused"))
+    return found
+
+
+async def main() -> int:
+    async with SessionLocal() as session:
+        found = await find_placeholders(session)
+    if not found:
+        print("OK: no placeholder media in the database")
+        return 0
+    print(f"FAIL: {len(found)} placeholder media row(s) must be replaced before launch:")
+    for media_id, usage in found:
+        print(f"  - {media_id}: {usage}")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(asyncio.run(main()))

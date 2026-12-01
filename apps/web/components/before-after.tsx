@@ -1,0 +1,68 @@
+"use client";
+
+import { useId, useState } from "react";
+import { MediaImage } from "./media-image";
+import type { BeforeAfter } from "@/lib/slots";
+
+/** Drag (or use arrow keys on) the slider to reveal the "after" look. Native range input = free a11y. */
+export function BeforeAfterSlider({ looks }: { looks: BeforeAfter[] }) {
+  const [index, setIndex] = useState(0);
+  const [pos, setPos] = useState(50);
+  const id = useId();
+  const look = looks[index];
+  if (!look) return null;
+  const sample = look.before.isPlaceholder || look.after.isPlaceholder;
+
+  return (
+    <div className="mx-auto max-w-md">
+      <div className="relative aspect-[4/5] select-none overflow-hidden rounded-3xl shadow-lg shadow-plum/10">
+        <MediaImage media={look.before} fill sizes="(min-width: 768px) 448px, 100vw" wrapperClassName="absolute inset-0" badgeText="Sample: before" />
+        <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${pos}%)` }}>
+          <MediaImage media={look.after} fill sizes="(min-width: 768px) 448px, 100vw" wrapperClassName="absolute inset-0" badgeText="Sample: after" />
+        </div>
+        <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-ink/70 px-3 py-1 text-xs font-semibold text-ivory">
+          Before{sample ? " (sample)" : ""}
+        </span>
+        <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink/70 px-3 py-1 text-xs font-semibold text-ivory">
+          After{sample ? " (sample)" : ""}
+        </span>
+        <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-ivory shadow" style={{ left: `${pos}%` }} aria-hidden>
+          <span className="absolute left-1/2 top-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ivory bg-plum/80 text-ivory">
+            ⇆
+          </span>
+        </div>
+        <label htmlFor={id} className="sr-only">
+          Reveal the after look. Move the slider left or right.
+        </label>
+        <input
+          id={id}
+          type="range"
+          min={0}
+          max={100}
+          value={pos}
+          onChange={(e) => setPos(Number(e.target.value))}
+          aria-valuetext={`${100 - pos}% of the after look shown`}
+          className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+        />
+      </div>
+      {looks.length > 1 && (
+        <div className="mt-4 flex justify-center gap-2" role="group" aria-label="Choose a look">
+          {looks.map((l, i) => (
+            <button
+              key={l.label + i}
+              type="button"
+              aria-pressed={i === index}
+              onClick={() => {
+                setIndex(i);
+                setPos(50);
+              }}
+              className={`min-h-11 rounded-full px-4 text-sm font-semibold ${i === index ? "bg-plum text-ivory" : "bg-blush text-plum"}`}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
-import { PageHero, Section, Card, Button } from "@/components/ui";
-import { classes, formatPrice } from "@/lib/content";
+import { Button, Card, PageHero, Section } from "@/components/ui";
+import { MediaImage } from "@/components/media-image";
+import { getClasses } from "@/lib/api";
+import { formatDate, priceFrom } from "@/lib/format";
+import { classCover } from "@/lib/slots";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Saree Pleating & Draping Classes in Salem",
@@ -8,25 +13,38 @@ export const metadata: Metadata = {
   alternates: { canonical: "/classes" },
 };
 
-export default function ClassesPage() {
+export default async function ClassesPage() {
+  const classes = await getClasses();
   return (
     <>
       <PageHero eyebrow="Classes" title="Learn saree artistry" intro="Saree pleating and draping classes in Salem." />
       <Section>
-        <div className="grid gap-6 md:grid-cols-2">
-          {classes.map((c) => (
-            <Card key={c.slug}>
-              <h2 className="text-2xl text-plum">{c.name}</h2>
-              <p className="mt-2 text-ink-muted">{c.summary}</p>
-              {c.duration && <p className="mt-3 text-sm">Duration: {c.duration}</p>}
-              {formatPrice(c.feePaise, "Fee") && <p className="text-sm font-semibold">{formatPrice(c.feePaise, "Fee")}</p>}
-              <p className="mt-3 text-sm text-ink-muted">
-                {c.batches.length ? `${c.batches.length} upcoming batch(es)` : "Next batch dates coming soon."}
-              </p>
-              <div className="mt-5"><Button href={`/classes/${c.slug}`}>View details</Button></div>
-            </Card>
-          ))}
-        </div>
+        {classes.length === 0 ? (
+          <p className="text-center text-ink-muted">New classes will be announced soon.</p>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2">
+            {classes.map((c) => {
+              const next = c.batches[0];
+              return (
+                <Card key={c.id} className="overflow-hidden p-0">
+                  <MediaImage media={classCover(c)} fill sizes="(min-width: 768px) 50vw, 100vw" wrapperClassName="aspect-[16/9]" />
+                  <div className="p-6">
+                    <h2 className="text-2xl text-plum">{c.name}</h2>
+                    {c.summary && <p className="mt-2 text-ink-muted">{c.summary}</p>}
+                    {c.duration_text && <p className="mt-3 text-sm">Duration: {c.duration_text}</p>}
+                    <p className="text-sm font-semibold">{priceFrom(c.fee_paise, "Fee")}</p>
+                    <p className="mt-3 text-sm text-ink-muted">
+                      {next
+                        ? `Next batch: ${formatDate(next.starts_at)} (${next.seats_left > 0 ? `${next.seats_left} seats left` : "full"})`
+                        : "Next batch dates coming soon."}
+                    </p>
+                    <div className="mt-5"><Button href={`/classes/${c.slug}`}>View details</Button></div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        )}
       </Section>
     </>
   );

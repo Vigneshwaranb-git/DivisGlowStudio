@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { whatsappLink } from "@/lib/site";
+import { instagramUrl, phoneNumber, whatsappHref } from "@/lib/settings";
+import type { SiteSettings } from "@/lib/types";
 
 const base = "flex min-h-11 flex-1 items-center justify-center text-sm font-semibold";
 
-/** Mobile bottom bar (Call · WhatsApp · Book). Call/WhatsApp render only once numbers are configured. */
-export function FloatingActions() {
-  const wa = whatsappLink("Hi! I'd like to know more about your services.");
-  const tel = process.env.NEXT_PUBLIC_PHONE_NUMBER;
+/** Mobile bottom bar: Call, WhatsApp, Instagram, Book. Call/WhatsApp appear once numbers are set. */
+export function FloatingActions({ settings }: { settings: SiteSettings }) {
+  const wa = whatsappHref(settings, "Hi! I'd like to know more about your services.");
+  const tel = phoneNumber(settings);
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 flex divide-x divide-gold/30 bg-plum text-ivory md:hidden">
       {tel && (
@@ -19,6 +20,9 @@ export function FloatingActions() {
           WhatsApp
         </a>
       )}
+      <a href={instagramUrl(settings)} className={base} target="_blank" rel="noopener noreferrer">
+        Instagram
+      </a>
       <Link href="/book" className={`${base} bg-gold text-plum-dark`}>
         Book
       </Link>

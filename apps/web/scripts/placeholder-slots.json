@@ -1,0 +1,21 @@
+[
+  { "id": "hero-video", "kind": "video", "query": "indian bride", "orientation": "portrait", "usedIn": ["Home hero (portrait video)"] },
+
+  { "id": "bridal-1", "query": "indian bridal makeup", "orientation": "portrait", "gallery": "bridal", "usedIn": ["Home bridal card", "Bridal pages", "Gallery"] },
+  { "id": "bridal-2", "query": "indian bride portrait jewellery", "orientation": "portrait", "gallery": "bridal", "usedIn": ["Gallery"] },
+  { "id": "bridal-3", "query": "south indian bride", "orientation": "portrait", "gallery": "bridal", "usedIn": ["Gallery"] },
+  { "id": "reception-1", "query": "indian bride red saree", "orientation": "portrait", "gallery": "reception", "usedIn": ["Gallery"] },
+  { "id": "party-1", "query": "glam party makeup portrait", "orientation": "portrait", "gallery": "party", "usedIn": ["Home party card", "Gallery"] },
+
+  { "id": "saree-draping-1", "query": "woman wearing saree", "orientation": "portrait", "gallery": "saree-draping", "usedIn": ["Home saree card", "Services", "Gallery"] },
+  { "id": "saree-draping-2", "query": "silk saree draping", "orientation": "portrait", "gallery": "saree-draping", "usedIn": ["Gallery"] },
+  { "id": "saree-pleats-1", "query": "saree pleats close up", "orientation": "landscape", "gallery": "saree-draping", "usedIn": ["Classes (card + detail)", "Gallery"] },
+
+  { "id": "makeup-application-1", "query": "makeup artist applying makeup", "orientation": "landscape", "gallery": "behind-the-scenes", "usedIn": ["Home features", "Gallery"] },
+  { "id": "makeup-application-2", "query": "bride getting makeup done", "orientation": "landscape", "gallery": "behind-the-scenes", "usedIn": ["Gallery"] },
+  { "id": "bridal-hair-1", "query": "bridal hairstyle jasmine flowers", "orientation": "portrait", "gallery": "bridal", "usedIn": ["Home features", "Gallery"] },
+  { "id": "makeup-studio-1", "query": "makeup studio interior", "orientation": "landscape", "gallery": "behind-the-scenes", "usedIn": ["About page", "Gallery"] },
+
+  { "id": "before-1", "query": "woman natural face no makeup portrait", "orientation": "portrait", "usedIn": ["Home before/after slider (BEFORE)"] },
+  { "id": "after-1", "query": "bridal makeup portrait close up", "orientation": "portrait", "usedIn": ["Home before/after slider (AFTER)"] }
+]

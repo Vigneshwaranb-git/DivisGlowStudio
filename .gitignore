@@ -19,3 +19,4 @@ test-results/
 .vercel/
 *.tsbuildinfo
 next-env.d.ts
+apps/web/scripts/.placeholder-candidates/

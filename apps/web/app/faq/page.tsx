@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { PageHero, Section } from "@/components/ui";
 import { JsonLd, faqLd } from "@/components/json-ld";
-import { faqs } from "@/lib/content";
+import { getFaqs } from "@/lib/api";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "FAQs",
@@ -9,11 +11,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/faq" },
 };
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const faqs = await getFaqs();
   const groups = [...new Set(faqs.map((f) => f.group))];
   return (
     <>
-      {faqs.length > 0 && <JsonLd data={faqLd(faqs)} />}
+      {faqs.length > 0 && <JsonLd data={faqLd(faqs.map((f) => ({ q: f.question, a: f.answer_md })))} />}
       <PageHero eyebrow="FAQ" title="Questions, answered" />
       <Section>
         {faqs.length === 0 ? (
@@ -25,9 +28,9 @@ export default function FaqPage() {
                 <h2 className="mb-4 text-2xl text-plum">{g}</h2>
                 <div className="space-y-3">
                   {faqs.filter((f) => f.group === g).map((f) => (
-                    <details key={f.q} className="rounded-2xl bg-white p-5">
-                      <summary className="cursor-pointer font-semibold text-plum">{f.q}</summary>
-                      <p className="mt-3 text-ink-muted">{f.a}</p>
+                    <details key={f.id} className="rounded-2xl bg-white p-5">
+                      <summary className="cursor-pointer font-semibold text-plum">{f.question}</summary>
+                      <p className="mt-3 text-ink-muted">{f.answer_md}</p>
                     </details>
                   ))}
                 </div>

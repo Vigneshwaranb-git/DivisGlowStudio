@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope, Noto_Sans_Tamil } from "next/font/google";
 import "./globals.css";
+import { AnnouncementBar } from "@/components/announcement-bar";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { FloatingActions } from "@/components/floating-actions";
+import { getSettingsSafe } from "@/lib/api";
 import { site } from "@/lib/site";
 
 const cormorant = Cormorant_Garamond({
@@ -31,11 +33,13 @@ export const metadata: Metadata = {
   description:
     "Bridal makeup, party makeup, saree draping and saree pleating classes in Salem, Tamil Nadu.",
   openGraph: { siteName: site.name, locale: "en_IN", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#4A1C3B" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getSettingsSafe();
   return (
     <html lang="en-IN" className={`${cormorant.variable} ${manrope.variable} ${notoTamil.variable}`}>
       <body className="pb-16 md:pb-0">
@@ -45,10 +49,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
+        <AnnouncementBar settings={settings} />
         <Header />
         <main id="main">{children}</main>
-        <Footer />
-        <FloatingActions />
+        <Footer settings={settings} />
+        <FloatingActions settings={settings} />
       </body>
     </html>
   );

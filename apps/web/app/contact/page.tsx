@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import { Instagram } from "lucide-react";
 import { Button, PageHero, Section } from "@/components/ui";
 import { EnquiryForm } from "@/components/enquiry-form";
-import { whatsappLink } from "@/lib/site";
+import { getSettingsSafe } from "@/lib/api";
+import { formatAddress, instagramHandle, instagramUrl, phoneNumber, whatsappHref } from "@/lib/settings";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Contact & Enquiries",
@@ -9,9 +13,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
-  const wa = whatsappLink("Hi! I have an enquiry about your services.");
-  const tel = process.env.NEXT_PUBLIC_PHONE_NUMBER;
+export default async function ContactPage() {
+  const settings = await getSettingsSafe();
+  const wa = whatsappHref(settings, "Hi! I have an enquiry about your services.");
+  const tel = phoneNumber(settings);
+  const address = formatAddress(settings.business?.address);
+  const mapUrl = settings.business?.map_url;
   return (
     <>
       <PageHero eyebrow="Contact" title="Let's plan your look" />
@@ -24,7 +31,21 @@ export default function ContactPage() {
               {tel && <Button href={`tel:${tel}`} variant="outline" external>Call</Button>}
               <Button href="/book" variant="gold">Book online</Button>
             </div>
-            {!wa && !tel && <p className="text-sm text-ink-muted">Phone and WhatsApp details coming soon.</p>}
+            <a
+              href={instagramUrl(settings)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 font-semibold text-plum hover:text-plum-dark"
+            >
+              <Instagram className="size-5 text-gold" aria-hidden /> Message us on Instagram: @{instagramHandle(settings)}
+            </a>
+            {address && <p className="text-sm">{address}</p>}
+            {mapUrl && (
+              <a className="text-sm font-semibold text-plum underline underline-offset-2" href={mapUrl} target="_blank" rel="noopener noreferrer">
+                Open in Google Maps
+              </a>
+            )}
+            {!wa && !tel && !address && <p className="text-sm text-ink-muted">Phone, WhatsApp and address details coming soon.</p>}
           </div>
           <EnquiryForm />
         </div>

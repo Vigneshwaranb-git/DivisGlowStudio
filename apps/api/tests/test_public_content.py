@@ -270,3 +270,20 @@ async def test_revalidate_never_raises_and_noops_without_config(monkeypatch):
 
     assert await revalidate("services", transport=httpx.MockTransport(boom)) is False
     assert await revalidate("not-a-tag", transport=httpx.MockTransport(boom)) is False
+
+
+async def test_gallery_before_only_returns_only_pairs(client, db):
+    async with db() as s:
+        a = await add_media(s, "after")
+        b = await add_media(s, "before")
+        c = await add_media(s, "plain")
+        s.add_all([
+            GalleryItem(media_id=a.id, before_media_id=b.id, category="bridal", caption="pair"),
+            GalleryItem(media_id=c.id, category="bridal", caption="single"),
+        ])
+        await s.commit()
+    body = (await client.get("/api/v1/gallery", params={"before_only": "true"})).json()
+    assert [i["caption"] for i in body["items"]] == ["pair"]
+    assert body["total"] == 1
+    assert body["items"][0]["before"]["url"].endswith("before.webp")
+    assert (await client.get("/api/v1/gallery")).json()["total"] == 2

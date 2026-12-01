@@ -3,6 +3,7 @@
 Pure functions on bytes (CPU-bound; call via asyncio.to_thread from request handlers).
 """
 
+import base64
 import io
 from dataclasses import dataclass
 
@@ -32,6 +33,7 @@ class ProcessedImage:
     width: int  # of the largest variant
     height: int
     variants: list[Variant]
+    blur_data_url: str  # tiny inline preview for next/image placeholder="blur"
 
 
 def _open(data: bytes) -> Image.Image:
@@ -65,11 +67,20 @@ def _watermark(img: Image.Image) -> Image.Image:
     return Image.alpha_composite(base, layer)
 
 
+def _blur_data_url(img: Image.Image) -> str:
+    tiny = img.convert("RGB")
+    tiny.thumbnail((16, 16), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    tiny.save(buf, format="WEBP", quality=40)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
 def process_image(data: bytes, *, watermark: bool = False, quality: int = 82) -> ProcessedImage:
     """Return WebP variants (never upscaled). EXIF/GPS and other metadata are dropped."""
     img = _open(data)
     img = ImageOps.exif_transpose(img)  # bake in orientation, then metadata is discarded below
     img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+    blur = _blur_data_url(img)
     if watermark:
         img = _watermark(img)
 
@@ -84,4 +95,6 @@ def process_image(data: bytes, *, watermark: bool = False, quality: int = 82) ->
         resized.save(buf, format="WEBP", quality=quality, method=4)
         variants.append(Variant(width=resized.width, height=resized.height, data=buf.getvalue()))
     largest = variants[-1]
-    return ProcessedImage(width=largest.width, height=largest.height, variants=variants)
+    return ProcessedImage(
+        width=largest.width, height=largest.height, variants=variants, blur_data_url=blur
+    )

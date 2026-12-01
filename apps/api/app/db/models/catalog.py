@@ -45,6 +45,9 @@ class Media(Base, IdMixin, TimestampMixin):
     blurhash: Mapped[str | None] = mapped_column(String(100))
     variants: Mapped[dict | None] = mapped_column(JsonB)
     status: Mapped[str] = mapped_column(String(10), default="published")  # agent uploads: draft
+    blur_data_url: Mapped[str | None] = mapped_column(Text)
+    # Stock/sample imagery shown until the studio supplies its own. Must be gone before launch.
+    is_placeholder: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
 
 
 class ServiceCategory(Base, IdMixin, TimestampMixin):
