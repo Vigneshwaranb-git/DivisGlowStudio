@@ -6,6 +6,8 @@ Pure functions on bytes (CPU-bound; call via asyncio.to_thread from request hand
 import base64
 import io
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
 
@@ -14,7 +16,10 @@ Image.MAX_IMAGE_PIXELS = 60_000_000
 
 VARIANT_WIDTHS = (480, 960, 1600)
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
-WATERMARK_TEXT = "Divi's Glow Studio"
+WATERMARK_TEXT = "Divi's Glow Studio"  # fallback if the brand PNG is missing
+WATERMARK_PATH = Path(__file__).resolve().parents[1] / "assets" / "watermark.png"
+WATERMARK_WIDTH_RATIO = 0.15  # of the image width
+WATERMARK_OPACITY = 0.70
 
 
 class ImageRejectedError(ValueError):
@@ -49,8 +54,40 @@ def _open(data: bytes) -> Image.Image:
     return img
 
 
+@lru_cache(maxsize=1)
+def _load_mark() -> Image.Image | None:
+    try:
+        return Image.open(WATERMARK_PATH).convert("RGBA")
+    except (FileNotFoundError, OSError):
+        return None
+
+
+def _prepare_mark(target_width: int) -> Image.Image | None:
+    """Brand watermark scaled to ~15% of the photo width, at 70% opacity."""
+    mark = _load_mark()
+    if mark is None:
+        return None
+    w = max(24, round(target_width * WATERMARK_WIDTH_RATIO))
+    h = max(1, round(mark.height * w / mark.width))
+    mark = mark.resize((w, h), Image.Resampling.LANCZOS)
+    alpha = mark.getchannel("A").point(lambda a: round(a * WATERMARK_OPACITY))
+    mark.putalpha(alpha)
+    return mark
+
+
 def _watermark(img: Image.Image) -> Image.Image:
     base = img.convert("RGBA")
+    mark = _prepare_mark(base.width)
+    if mark is not None:
+        margin = max(8, base.width // 60)
+        layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
+        pos = (base.width - mark.width - margin, base.height - mark.height - margin)
+        layer.paste(mark, pos, mark)
+        return Image.alpha_composite(base, layer)
+    return _text_watermark(base)
+
+
+def _text_watermark(base: Image.Image) -> Image.Image:
     layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
     size = max(14, base.width // 28)

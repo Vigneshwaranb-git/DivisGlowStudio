@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Instagram } from "lucide-react";
+import logoLight from "@/public/brand/logo-light.png";
 import { site } from "@/lib/site";
 import { formatAddress, instagramHandle, instagramUrl, phoneNumber, socialLinks } from "@/lib/settings";
 import type { SiteSettings } from "@/lib/types";
@@ -19,7 +21,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
     <footer className="bg-plum text-ivory">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-4">
         <div>
-          <p className="font-serif text-2xl font-bold">{site.name}</p>
+          <Image src={logoLight} alt={site.name} sizes="192px" className="h-auto w-48" />
           <p className="mt-2 text-sm text-gold-light">{site.tagline}</p>
           <p className="mt-4 text-sm">{address || site.city}</p>
           {phone && (

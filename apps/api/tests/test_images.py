@@ -83,3 +83,24 @@ def test_rejects_decompression_bomb():
     Image.new("1", (20000, 20000)).save(buf, format="PNG")  # tiny file, 400M pixels
     with pytest.raises(ImageRejectedError):
         process_image(buf.getvalue())
+
+
+def test_brand_watermark_is_15_percent_wide_bottom_right_at_70_percent():
+    from app.services.images import WATERMARK_OPACITY, WATERMARK_PATH, _prepare_mark
+
+    assert WATERMARK_PATH.exists(), "run scripts/generate-brand-assets.mjs"
+    assert WATERMARK_OPACITY == 0.70
+    mark = _prepare_mark(1600)
+    assert abs(mark.width - 240) <= 1  # 15% of 1600
+    assert mark.getchannel("A").getextrema()[1] <= round(255 * 0.70)  # never more opaque than 70%
+
+    src = make_jpeg((1600, 1000), color=(225, 225, 225))  # light ground so the plum strokes show
+    plain = decode(process_image(src).variants[-1].data).convert("RGB")
+    marked = decode(process_image(src, watermark=True).variants[-1].data).convert("RGB")
+    from PIL import ImageChops
+
+    bbox = ImageChops.difference(plain, marked).convert("L").point(lambda v: 255 if v > 30 else 0).getbbox()
+    left, top, right, bottom = bbox
+    assert right > 1600 * 0.9 and bottom > 1000 * 0.9  # bottom-right corner
+    assert left > 1600 * 0.8 and top > 1000 * 0.8
+    assert 0.13 <= (right - left) / 1600 <= 0.16

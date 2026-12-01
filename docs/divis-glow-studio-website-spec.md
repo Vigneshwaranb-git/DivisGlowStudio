@@ -532,7 +532,7 @@ TZ=Asia/Kolkata
 ---
 
 ## 16. Content Checklist (collect from the owner)
-- [ ] Logo (to be designed per §2.5)
+- [x] Logo (received; see docs/PROGRESS.md for follow-ups)
 - [ ] 30–60 best photos (high-res, originals) + 5–10 short videos; with clients' consent to publish
 - [ ] Before/after pairs (3+)
 - [ ] Package names, inclusions, prices, add-ons, advance %

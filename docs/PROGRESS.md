@@ -65,6 +65,18 @@ Every item below must be replaced with the studio's real media. `npm run check:p
 Also: DB media rows flagged `is_placeholder` (from `seed_placeholders`) must be deleted; check with
 `python -m app.db.check_launch`.
 
+## Brand assets (done)
+- Originals live in `brand-source/` (never edited). `npm run brand -w apps/web` (`scripts/generate-brand-assets.mjs`)
+  derives the web assets: `public/brand/logo-header.png` (plum + gold, transparent), `logo-light.png` (ivory + gold,
+  footer/dark sections), `app/icon.png`, `app/apple-icon.png` (180), `app/favicon.ico`, `public/icon-192/512.png`,
+  `app/manifest.ts` (theme #4A1C3B) and the API watermark `apps/api/app/assets/watermark.png`.
+- The supplied PNGs are opaque squares, so the background is removed with colour-to-alpha and gold is pinned to
+  the brand `#C9A35B`. Default photo watermark: bottom-right, ~15% of photo width, 70% opacity.
+- **Please confirm with the designer:** `logo-main.png` reads "Divis" (no apostrophe) while `watermark.png` reads
+  "Divi's"; and `logo-main-dark.png` looks corrupted (ghost "Divis" plus a stray white scribble, in a white frame),
+  so the footer uses a reversed (ivory) version generated from `logo-main.png`. Re-export clean transparent
+  PNG/SVG logos and the script will pick them up.
+
 ## Known gaps and deferred items
 - **Double-booking constraint (spec section 6) is NOT in place yet. It is due in Phase 3.** The schema has
   only lookup indexes. Phase 3 adds the locked-transaction capacity checks (and class seat limits)
@@ -82,5 +94,5 @@ Phase 3: availability, booking wizard, slot holds, Razorpay + webhooks.
 ## Open [TBD] items (block launch)
 Package names/contents/prices, add-ons, advance %, class syllabus/fee/dates/venue, address, phone,
 WhatsApp number (`NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_PHONE_NUMBER`), hours, stats,
-testimonials, FAQs, about story, cancellation/privacy/terms text, logo, photos/videos, domain,
+testimonials, FAQs, about story, cancellation/privacy/terms text, photos/videos, domain,
 WhatsApp provider, Tamil at launch or later, GST details.
