@@ -72,16 +72,16 @@ h1, h2, h3 {
   .reveal[data-reveal="armed"][data-variant="zoom"] { transform: scale(0.92); }
 
   @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.1); } }
-  .kenburns { animation: kenburns 26s ease-in-out infinite alternate; }
+  .kenburns { animation: kenburns 14s ease-in-out infinite alternate; }
 
   @keyframes hero-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
-  .hero-rise { animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0s); }
+  .hero-rise { animation: hero-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0s); }
 
   @keyframes rule-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  .rule-grow { animation: rule-grow 0.8s 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .rule-grow { animation: rule-grow 0.5s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
   @keyframes cue { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(8px); opacity: 1; } }
-  .scroll-cue { animation: cue 1.8s ease-in-out infinite; }
+  .scroll-cue { animation: cue 1.3s ease-in-out infinite; }
 
   @keyframes marquee { to { transform: translateX(-50%); } }
   .marquee-track { animation: marquee 42s linear infinite; }
