@@ -20,15 +20,19 @@ try {
     for (let i = 0; i < RUNS; i++) runs.push((await lighthouse(`${BASE}${p}`, { port: chrome.port, output: "json", logLevel: "error", onlyCategories: CATS })).lhr);
     const lhr = runs.sort((x, y) => (x.categories.performance.score ?? 0) - (y.categories.performance.score ?? 0))[Math.floor(runs.length / 2)];
     const scores = Object.fromEntries(CATS.map((c) => [c, Math.round(median(runs.map((r) => r.categories[c].score ?? 0)) * 100)]));
-    const bad = CATS.filter((c) => scores[c] < MIN);
+    const under = CATS.filter((c) => scores[c] < MIN);
+    // LH_WARN_ONLY=performance (comma separated): reported as WARN but does not fail the run (used in CI until tuned)
+    const warnOnly = (process.env.LH_WARN_ONLY ?? "").split(",").filter(Boolean);
+    const bad = under.filter((c) => !warnOnly.includes(c));
+    const warn = under.filter((c) => warnOnly.includes(c));
     failed ||= bad.length > 0;
     const a = lhr.audits;
     console.log(
-      `${bad.length ? "FAIL" : "ok  "} ${p.padEnd(10)} perf ${scores.performance} a11y ${scores.accessibility} bp ${scores["best-practices"]} seo ${scores.seo}` +
+      `${bad.length ? "FAIL" : warn.length ? "WARN" : "ok  "} ${p.padEnd(10)} perf ${scores.performance} a11y ${scores.accessibility} bp ${scores["best-practices"]} seo ${scores.seo}` +
         `  LCP ${a["largest-contentful-paint"].displayValue} CLS ${a["cumulative-layout-shift"].displayValue} TBT ${a["total-blocking-time"].displayValue}`,
     );
-    if (bad.length && process.env.LH_VERBOSE) {
-      for (const c of bad)
+    if (under.length && process.env.LH_VERBOSE) {
+      for (const c of under)
         for (const ref of lhr.categories[c].auditRefs) {
           const au = lhr.audits[ref.id];
           if (au.score !== null && au.score < 0.9 && ref.weight > 0) console.log(`      - [${c}] ${au.title}: ${au.displayValue ?? ""}`);

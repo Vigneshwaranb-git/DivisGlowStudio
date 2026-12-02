@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // Spec section 17: book end to end on a phone. Uses the demo "request" package (bridal = request-and-approve),
 // which needs no payment, so it runs without Razorpay. Each run creates one pending request in the demo database.
-test("book a bridal date (request mode) end to end", async ({ page }, info) => {
+test("book a bridal date (request mode) end to end", async ({ page }) => {
   test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/book", { waitUntil: "load" });

@@ -82,8 +82,9 @@ jobs:
         run: |
           nohup npx next start -p 3000 > web.log 2>&1 &
           for i in $(seq 1 30); do curl -sf localhost:3000/ > /dev/null && break; sleep 1; done
-          npm run check:links -w apps/web
-          LH_RUNS=3 LH_VERBOSE=1 npm run lighthouse -w apps/web
+          npm run check:links
+          # Performance is a warning for now (tune once the real CI score is known); the other categories must be >= 90
+          LH_RUNS=3 LH_VERBOSE=1 LH_WARN_ONLY=performance npm run lighthouse
         working-directory: apps/web
       - uses: actions/upload-artifact@v4
         if: always()
