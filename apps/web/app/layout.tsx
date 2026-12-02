@@ -5,6 +5,8 @@ import { AnnouncementBar } from "@/components/announcement-bar";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { FloatingActions } from "@/components/floating-actions";
+import { Analytics } from "@/components/analytics";
+import { ConsentBanner } from "@/components/consent-banner";
 import { ScrollUI } from "@/components/scroll-ui";
 import { SiteChrome } from "@/components/site-chrome";
 import { TopBar } from "@/components/top-bar";
@@ -56,13 +58,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           banner={
             <>
               <ScrollUI />
+              <Analytics />
               <TopBar settings={settings} />
               <AnnouncementBar settings={settings} />
             </>
           }
           header={<Header />}
           footer={<Footer settings={settings} />}
-          actions={<FloatingActions settings={settings} />}
+          actions={
+            <>
+              <FloatingActions settings={settings} />
+              <ConsentBanner />
+            </>
+          }
         >
           {children}
         </SiteChrome>

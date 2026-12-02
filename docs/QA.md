@@ -21,7 +21,7 @@ horizontal scrolling, no broken images. Screenshots are saved to `docs/screensho
 2. **Build after seeding.** Marketing pages are prerendered (ISR), so a build made against an empty database bakes in
    an empty home page (no packages, classes, reviews or Instagram):
    ```bash
-   NEXT_DIST_DIR=.next-e2e npm run build -w apps/web
+   NEXT_PUBLIC_GA_MEASUREMENT_ID=G-E2ETEST01 NEXT_PUBLIC_META_PIXEL_ID=1234567890 NEXT_DIST_DIR=.next-e2e npm run build -w apps/web
    ```
 3. Run the tests:
    ```bash
@@ -35,6 +35,9 @@ horizontal scrolling, no broken images. Screenshots are saved to `docs/screensho
 still renders (no 500) and the home page keeps its hero and calls to action.
 
 ## Notes
+- The two ids above are fake and test-only: they switch the cookie banner and analytics loader on so `e2e/consent.spec.ts` can
+  test them. Vendor scripts are stubbed in the test, so nothing leaves the machine. Public-page tests run as a visitor who already
+  declined cookies (`e2e/.auth/consent-declined.json`, created by global-setup), so the banner never covers buttons.
 
 - Do not run `alembic downgrade` against the dev database: it deletes the demo data. Re-run `npm run seed:demo`
   (and the owner command above) if that happens.

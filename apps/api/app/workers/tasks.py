@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
+from app.services import analytics
 from app.services import instagram as ig
 from app.services.notify import core as notify_core
 from app.services.revalidate import revalidate
@@ -90,3 +91,12 @@ def notify_dispatch() -> dict:
 @celery_app.task(name="notify.daily")
 def notify_daily() -> dict:
     return asyncio.run(run_notify_daily())
+
+
+@celery_app.task(name="analytics.capi", bind=True, max_retries=5)
+def capi_send(self, events: list[dict]) -> int:
+    """Send conversion events to Meta, retrying with backoff (a booking never waits for this)."""
+    try:
+        return asyncio.run(analytics.deliver(events))
+    except Exception as exc:  # noqa: BLE001
+        raise self.retry(exc=exc, countdown=min(60 * 2**self.request.retries, 3600)) from exc

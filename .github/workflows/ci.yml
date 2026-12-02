@@ -59,6 +59,9 @@ jobs:
       NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       NEXT_DIST_DIR: .next-e2e
+      # fake, test-only analytics ids: turn the consent banner and loader on (vendor scripts are stubbed in the e2e)
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: G-E2ETEST01
+      NEXT_PUBLIC_META_PIXEL_ID: "1234567890"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -1,3 +1,4 @@
+import { TrackView } from "@/components/track-view";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Button, PageHero, Section } from "@/components/ui";
@@ -51,6 +52,7 @@ export default async function PackagePage({ params }: Props) {
 
   return (
     <>
+      <TrackView event="view_package" params={{ item_id: s.id, item_name: s.name, value: s.base_price_paise != null ? s.base_price_paise / 100 : undefined }} />
       <JsonLd data={serviceLd} />
       <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, { name: "Bridal", path: "/bridal" }, { name: s.name, path: `/bridal/${s.slug}` }])} />
       <PageHero eyebrow="Bridal package" title={s.name} intro={s.short_desc ?? undefined} />

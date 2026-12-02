@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     notify_email_provider: str = "console"  # console | resend
     notify_whatsapp_provider: str = "console"  # console | meta
     notify_max_attempts: int = 5
+    # Server-side marketing events (Meta Conversions API). Inert until the Pixel id + token are set.
+    analytics_capi_provider: str = "console"  # console | meta
+    meta_pixel_id: str = ""
+    meta_capi_token: str = ""
+    meta_capi_test_event_code: str = ""  # Events Manager > Test events; empty in production
+    meta_api_version: str = "v21.0"
     email_from: str = "Divi's Glow Studio <hello@example.com>"
     owner_email: str = ""  # falls back to site setting business.email
     owner_whatsapp: str = ""  # falls back to site setting business.whatsapp

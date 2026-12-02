@@ -99,6 +99,7 @@ class Booking(Base, IdMixin, TimestampMixin):
     coupon_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("coupons.id"))
     hold_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     source: Mapped[str | None] = mapped_column(String(60))  # web/whatsapp/voice/admin + UTM
+    tracking: Mapped[dict | None] = mapped_column(JsonB)  # attribution (schemas/tracking.py)
 
 
 class BookingAddon(Base):

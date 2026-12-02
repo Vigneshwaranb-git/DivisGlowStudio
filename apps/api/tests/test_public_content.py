@@ -110,7 +110,7 @@ async def test_classes_show_upcoming_batches_with_correct_seats_left(client, db)
         s.add_all(
             [
                 booking(c[0], soon, "confirmed"),
-                booking(c[1], soon, "held", hold=NOW + timedelta(minutes=5)),  # counts
+                booking(c[1], soon, "held", hold=NOW + timedelta(hours=1)),  # counts (long enough to outlive a slow full-suite run)
                 booking(c[2], soon, "held", hold=NOW - timedelta(minutes=5)),  # expired: no
                 booking(c[3], soon, "cancelled"),  # no
                 booking(c[4], soon, "pending_approval"),  # counts

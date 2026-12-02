@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.db.models import Booking, Class, ClassBatch, Customer, Enquiry, Service
+from app.services import analytics
 from app.services.availability import IST
 from app.services.notify.core import money, notify
 
@@ -83,6 +84,7 @@ async def on_payment_confirmed(session: AsyncSession, b: Booking) -> None:
     cust, ctx = await booking_ctx(session, b)
     await notify(session, "payment_confirmed", ctx, customer=cust, booking_id=b.id)
     await notify(session, "owner_payment_received", ctx, booking_id=b.id)
+    analytics.queue_purchase(session, b, cust)
 
 
 async def on_booking_cancelled(session: AsyncSession, b: Booking, reason: str | None) -> None:
@@ -118,6 +120,7 @@ async def on_enquiry_created(session: AsyncSession, e: Enquiry) -> None:
         "admin_url": f"{site}/admin/enquiries",
     }
     await notify(session, "owner_new_enquiry", ctx, suffix=str(e.id))
+    analytics.queue_lead(session, e)
     if (
         e.email
     ):  # the enquiry form has no WhatsApp consent, so the acknowledgement goes by email only

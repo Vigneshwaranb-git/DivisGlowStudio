@@ -15,7 +15,7 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   globalSetup: "./e2e/global-setup.ts",
-  use: { baseURL: "http://localhost:3200", trace: "off" },
+  use: { baseURL: "http://localhost:3200", trace: "off", storageState: "e2e/.auth/consent-declined.json" },
   projects: [
     { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },

@@ -254,7 +254,8 @@ async def create_booking(session: AsyncSession, data: BookingIn) -> Booking:
     booking.event_type = data.event_type
     booking.venue_address = data.venue_address
     booking.notes = data.notes
-    booking.source = data.source
+    booking.source = data.source or (data.tracking.source_label() if data.tracking else None)
+    booking.tracking = data.tracking.for_storage() if data.tracking else None
     booking.coupon_id = coupon.id if coupon else None
     booking.subtotal_paise = totals.subtotal_paise
     booking.discount_paise = totals.discount_paise

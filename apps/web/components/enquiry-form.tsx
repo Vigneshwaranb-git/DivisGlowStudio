@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+import { getTracking } from "@/lib/attribution";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -44,6 +46,7 @@ export function EnquiryForm() {
 
   async function onSubmit(v: FormOut) {
     setState("idle");
+    const eventId = crypto.randomUUID(); // shared with the server-side Lead event so Meta counts it once
     try {
       const res = await fetch(`${API}/enquiries`, {
         method: "POST",
@@ -56,10 +59,12 @@ export function EnquiryForm() {
           message: v.message || null,
           website: v.website || null,
           turnstile_token: token,
+          tracking: getTracking(eventId),
         }),
       });
       if (res.status === 429) throw new Error("Too many attempts. Please wait a minute and try again.");
       if (!res.ok) throw new Error("Something went wrong. Please try again or message us on WhatsApp.");
+      track("enquiry_submitted", { item_name: v.service_interest || undefined }, eventId);
       reset();
       setState("sent");
     } catch (e) {

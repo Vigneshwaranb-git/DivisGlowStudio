@@ -4,6 +4,8 @@ from datetime import date
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from app.schemas.tracking import Tracking
+
 _PHONE_RE = re.compile(r"^[6-9]\d{9}$")
 
 
@@ -20,12 +22,18 @@ def normalize_phone(raw: str) -> str:
 
 
 class EnquiryIn(BaseModel):
+    @field_validator("tracking", mode="before")
+    @classmethod
+    def lenient_tracking(cls, v: object) -> Tracking | None:
+        return Tracking.lenient(v) if isinstance(v, dict) else None
+
     name: str = Field(min_length=2, max_length=160)
     phone: str
     email: EmailStr | None = None
     service_interest: str | None = Field(default=None, max_length=120)
     event_date: date | None = None
     message: str | None = Field(default=None, max_length=2000)
+    tracking: Tracking | None = None
     turnstile_token: str | None = None
     website: str | None = None  # honeypot: real users never fill this
 

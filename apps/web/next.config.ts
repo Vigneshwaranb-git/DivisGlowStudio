@@ -12,14 +12,17 @@ function origin(raw: string | undefined): string {
 const isDev = process.env.NODE_ENV !== "production";
 const apiOrigin = origin(process.env.NEXT_PUBLIC_API_URL);
 const cdnOrigin = origin(process.env.MEDIA_CDN_URL);
+const analytics = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID;
+const gaScript = " https://www.googletagmanager.com";
+const metaScript = " https://connect.facebook.net";
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://checkout.razorpay.com https://challenges.cloudflare.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://checkout.razorpay.com https://challenges.cloudflare.com${analytics ? gaScript + metaScript : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${cdnOrigin} https://*.razorpay.com`.trim(),
+  `img-src 'self' data: blob: ${cdnOrigin} https://*.razorpay.com${analytics ? " https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://www.facebook.com" : ""}`.trim(),
   `media-src 'self' blob: ${cdnOrigin}`.trim(),
   "font-src 'self' data:",
-  `connect-src 'self' ${apiOrigin} https://*.razorpay.com https://challenges.cloudflare.com`.replace(/\s+/g, " "),
+  `connect-src 'self' ${apiOrigin} https://*.razorpay.com https://challenges.cloudflare.com${analytics ? " https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net" : ""}`.replace(/\s+/g, " "),
   "frame-src https://api.razorpay.com https://checkout.razorpay.com https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",

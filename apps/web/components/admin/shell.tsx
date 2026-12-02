@@ -11,6 +11,7 @@ const NAV: { href: string; label: string; owner?: boolean }[] = [
   { href: "/admin/calendar", label: "Calendar" },
   { href: "/admin/enquiries", label: "Enquiries" },
   { href: "/admin/notifications", label: "Notifications" },
+  { href: "/admin/reports", label: "Reports" },
   { href: "/admin/gallery", label: "Gallery" },
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/faqs", label: "FAQs" },

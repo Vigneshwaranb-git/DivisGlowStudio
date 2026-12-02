@@ -1,3 +1,4 @@
+import { TrackView } from "@/components/track-view";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Button, Card, PageHero, Section } from "@/components/ui";
@@ -55,6 +56,7 @@ export default async function ClassPage({ params }: Props) {
 
   return (
     <>
+      <TrackView event="view_package" params={{ item_id: c.id, item_name: c.name, item_type: "class" }} />
       <JsonLd data={courseLd} />
       <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, { name: "Classes", path: "/classes" }, { name: c.name, path: `/classes/${c.slug}` }])} />
       <PageHero eyebrow="Class" title={c.name} intro={c.summary ?? undefined} />

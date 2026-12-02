@@ -1,3 +1,4 @@
+import { CookieSettingsButton } from "./cookie-settings-button";
 import Image from "next/image";
 import Link from "next/link";
 import { Instagram } from "lucide-react";
@@ -73,6 +74,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             {policies.map((p) => (
               <li key={p.href}><Link href={p.href}>{p.label}</Link></li>
             ))}
+            <CookieSettingsButton />
           </ul>
         </nav>
       </div>

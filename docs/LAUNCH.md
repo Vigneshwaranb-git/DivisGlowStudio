@@ -13,6 +13,7 @@ Items marked (studio) need the studio owner; the rest are engineering.
 - [ ] Real testimonials (with permission), FAQs (10-15), About story, verifiable stats only.
 - [ ] Domain bought; DNS on Cloudflare.
 - [ ] Razorpay: KYC done, live keys issued. Test-mode smoke test passed first (`docs/RAZORPAY_TESTING.md`).
+- [ ] GA4 property, Meta Pixel + Conversions API token set (`docs/ANALYTICS.md`); privacy policy names the analytics tools.
 - [ ] WhatsApp provider + Resend account + the 12 templates approved (`docs/NOTIFICATIONS.md`).
 
 ## B. Production setup (engineering)
@@ -63,6 +64,6 @@ Run these against **staging** (Razorpay test mode), then repeat the money ones o
 - [ ] After 24 h: check Sentry, failed notifications in Admin > Notifications, and the first real bookings end to end.
 
 ## Known gaps (decide before or after launch)
-- Analytics (GA4, Meta Pixel + Conversions API, consent banner) from spec section 15 are not built yet.
+- Analytics is built (Phase 7) but needs your GA4 / Meta ids and the privacy-policy wording: see `docs/ANALYTICS.md`.
 - Tamil language, location landing pages, blog (spec "Phase 2 post-launch").
 - Optional 2FA (TOTP) for the owner login; Turnstile is wired but needs real keys.

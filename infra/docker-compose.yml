@@ -53,6 +53,8 @@ services:
         NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
         NEXT_PUBLIC_SITE_URL: http://localhost:3000
         NEXT_PUBLIC_APP_ENV: development
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
+        NEXT_PUBLIC_META_PIXEL_ID: ${NEXT_PUBLIC_META_PIXEL_ID:-}
     environment:
       API_INTERNAL_URL: http://api:8000/api/v1
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:-dev-only-revalidate-secret}

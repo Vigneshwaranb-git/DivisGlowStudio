@@ -22,6 +22,8 @@ import {
 } from "@/lib/booking-api";
 import { formatDateTime, formatRupees } from "@/lib/format";
 import { previewTotals } from "@/lib/pricing";
+import { track } from "@/lib/analytics";
+import { getTracking } from "@/lib/attribution";
 import { openCheckout } from "@/lib/razorpay";
 import { site } from "@/lib/site";
 import type { Batch, ClassItem, Service } from "@/lib/types";
@@ -151,6 +153,7 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
   const isRequest = service?.booking_mode === "request";
 
   function pick(sel: Selection) {
+    track("begin_booking", sel.kind === "service" ? { item_id: sel.service.id, item_name: sel.service.name, item_type: "service" } : { item_id: sel.klass.id, item_name: sel.klass.name, item_type: "class" });
     setSelection(sel);
     setDate(null);
     setSlot(null);
@@ -177,6 +180,7 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
   }
 
   async function pay(ref: string, phone: string, d: Details) {
+    track("add_payment_info", { transaction_id: ref, item_name: title });
     const order = await createPaymentOrder(ref, phone);
     await openCheckout({
       key: order.key_id,
@@ -199,7 +203,6 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
     if (!selection || !details || !preview) return;
     setBusy(true);
     setError(null);
-    const utm = ["utm_source", "utm_campaign"].map((k) => params.get(k)).filter(Boolean).join("/");
     const body: BookingRequest = {
       booking_type: selection.kind,
       ...(selection.kind === "service"
@@ -211,7 +214,7 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
       venue_address: details.venue_address || undefined,
       people_count: selection.kind === "service" ? details.people_count : 1,
       notes: details.notes || undefined,
-      source: utm ? `web:${utm}`.slice(0, 60) : "web",
+      tracking: getTracking(),
       accept_policies: true,
       turnstile_token: token,
     };
@@ -319,7 +322,10 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
       {step === 1 && service && (
         <section aria-labelledby="s2">
           <h2 id="s2" className="mb-4 text-2xl text-plum">{service.booking_unit === "slot" ? "Pick a date and time" : "Pick your date"}</h2>
-          <DatePicker year={ym.y} month={ym.m} days={days} selected={date} canGoBack={canGoBack} onSelect={(d) => setDate(d)} onMonthChange={(y, m) => setYm({ y, m })} />
+          <DatePicker year={ym.y} month={ym.m} days={days} selected={date} canGoBack={canGoBack} onSelect={(d) => {
+            setDate(d);
+            track("select_date", { date: d });
+          }} onMonthChange={(y, m) => setYm({ y, m })} />
           {service.booking_unit === "slot" && date && (
             <div className="mt-6">
               <h3 className="mb-2 font-semibold">Available times</h3>

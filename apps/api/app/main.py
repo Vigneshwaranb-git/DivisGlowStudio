@@ -18,6 +18,7 @@ from app.routers.admin import instagram as admin_instagram
 from app.routers.admin import media as admin_media
 from app.routers.admin import notifications as admin_notifications
 from app.routers.admin import refunds as admin_refunds
+from app.routers.admin import reports as admin_reports
 from app.routers.admin import users as admin_users
 from app.routers.public import availability, bookings, catalog, content, enquiries, instagram
 from app.routers.webhooks import razorpay
@@ -70,6 +71,7 @@ app.include_router(admin_catalog.router, prefix="/api/v1")
 app.include_router(admin_content.router, prefix="/api/v1")
 app.include_router(admin_users.router, prefix="/api/v1")
 app.include_router(admin_refunds.router, prefix="/api/v1")
+app.include_router(admin_reports.router, prefix="/api/v1")
 app.include_router(admin_notifications.router, prefix="/api/v1")
 app.include_router(enquiries.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")

@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 from app.schemas.enquiry import normalize_phone
+from app.schemas.tracking import Tracking
 
 
 class CustomerIn(BaseModel):
@@ -38,8 +39,15 @@ class BookingIn(BaseModel):
     people_count: int = Field(default=1, ge=1, le=50)
     notes: str | None = Field(default=None, max_length=1000)
     source: str | None = Field(default=None, max_length=60)
+    tracking: Tracking | None = None
     accept_policies: Literal[True]
     turnstile_token: str | None = None
+
+    @field_validator("tracking", mode="before")
+    @classmethod
+    def lenient_tracking(cls, v: object) -> Tracking | None:
+        # never block a booking on bad tracking
+        return Tracking.lenient(v) if isinstance(v, dict) else None
 
     @field_validator("start_at")
     @classmethod

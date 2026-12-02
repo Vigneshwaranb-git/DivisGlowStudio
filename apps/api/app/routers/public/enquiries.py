@@ -30,6 +30,7 @@ async def create_enquiry(
         service_interest=body.service_interest,
         event_date=body.event_date,
         message=body.message,
+        tracking=body.tracking.for_storage() if body.tracking else None,
         status="new",
     )
     session.add(enquiry)

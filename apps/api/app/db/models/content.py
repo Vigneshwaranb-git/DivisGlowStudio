@@ -76,6 +76,7 @@ class Enquiry(Base, IdMixin, TimestampMixin):
     message: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(12), default="new")
     booking_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("bookings.id"))
+    tracking: Mapped[dict | None] = mapped_column(JsonB)  # attribution (schemas/tracking.py)
 
 
 class Notification(Base, IdMixin, TimestampMixin):

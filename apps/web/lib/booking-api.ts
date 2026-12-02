@@ -75,6 +75,7 @@ export type BookingRequest = {
   people_count: number;
   notes?: string;
   source?: string;
+  tracking?: Record<string, unknown>;
   accept_policies: true;
   turnstile_token?: string | null;
 };

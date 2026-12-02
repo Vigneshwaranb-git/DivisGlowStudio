@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, type BookingStatus, createPaymentOrder, downloadCalendar, getBooking, verifyPayment } from "@/lib/booking-api";
 import { formatDate, formatDateTime, formatRupees } from "@/lib/format";
+import { track } from "@/lib/analytics";
 import { openCheckout } from "@/lib/razorpay";
 import { site } from "@/lib/site";
 
@@ -51,6 +52,21 @@ export function BookingStatusView({ reference }: { reference: string }) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Conversion: reported once per booking, with the same event id the server uses for the Conversions API
+  useEffect(() => {
+    if (!booking || booking.status !== "confirmed") return;
+    try {
+      const key = `dgs:tracked:${booking.ref_code}`;
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1");
+    } catch {
+      /* private mode: may report twice, GA and Meta deduplicate by id */
+    }
+    const params = { transaction_id: booking.ref_code, value: booking.paid_paise / 100, currency: "INR", item_type: booking.booking_type };
+    track("booking_confirmed", params, `booking_confirmed:${booking.ref_code}`);
+    if (booking.booking_type === "class") track("class_enrol", params);
+  }, [booking]);
 
   // Poll while payment is still being confirmed
   useEffect(() => {

@@ -7,6 +7,8 @@
   `payment.failed`, `refund.processed`), then run `python -m app.tools.razorpay_smoke --base-url <url>` and pay once by hand
   with the test card. Steps: `docs/RAZORPAY_TESTING.md`. Until this passes, payments are verified only against test fakes.
   Before go-live repeat with live keys and a real small payment + refund.
+- [ ] **Analytics ids** (studio): GA4 Measurement ID, Meta Pixel ID, Meta Conversions API token; add the analytics tools and
+  retention period to the privacy policy. Steps in `docs/ANALYTICS.md`. Verify in Events Manager > Test events before launch.
 - [ ] **WhatsApp provider + Resend account + approved templates** (deferred by the studio). Notifications run on the dev
   console provider until then (nothing is actually sent). Needed: a Resend account with a verified sending domain, a
   WhatsApp Cloud API number (or BSP such as Interakt/Gupshup), and the 12 templates in `docs/NOTIFICATIONS.md` approved by
@@ -181,7 +183,18 @@ bulk gallery upload, notifications (Phase 5), Playwright end-to-end tests, a vis
   home 115 kB first load). The CI job measures on normal hardware; **read its Lighthouse output after the first run**
   and tune from there (candidates: hero poster size, font subsetting, defer below-the-fold client components).
   Accessibility, best practices (96) and SEO (92-100) already meet the target.
-- Still open from spec 15/12: analytics (GA4, Meta Pixel + CAPI, consent banner), optional owner 2FA, real Turnstile keys.
+- Still open from spec 12: optional owner 2FA, real Turnstile keys. (Analytics: done in Phase 7.)
+
+## Phase 7: Analytics (code complete; needs the studio's GA4 and Meta ids)
+- Cookie consent banner (opt-in, Accept/Reject equal, footer "Cookie settings"), GA4 + Meta Pixel loaded only after consent,
+  the 9 spec events, UTM/referrer capture stored on bookings and enquiries (migration 0006), server-side Meta Conversions API
+  (`Purchase` on payment, `Lead` on enquiry, hashed identifiers, same `event_id` as the Pixel, consent-gated, console provider
+  by default), admin Reports page (bookings/revenue by source + funnel), CSP extended automatically when ids are set.
+- Details, privacy decisions and the setup steps for the studio: `docs/ANALYTICS.md`.
+- Tests: 23 backend (hashing, consent gating, after-commit queueing/rollback, provider request shape, reports), 11 unit
+  (consent, attribution, event layer), 8 browser (nothing loads before consent, banner a11y, reject/accept, CSP, campaign
+  travels with an enquiry).
+- Inert until configured: with no ids the banner, scripts and server events do nothing.
 
 ## Razorpay (test mode): verification still pending
 `.env` was not found on this machine, so nothing has been run against real Razorpay yet. Steps and a one-command
