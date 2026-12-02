@@ -30,3 +30,6 @@ apps/web/test-results/
 apps/web/playwright-report/
 apps/web/.next-e2e/
 apps/web/.next-apidown/
+
+# Celery beat runtime state
+celerybeat-schedule*
