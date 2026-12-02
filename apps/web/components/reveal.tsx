@@ -12,10 +12,12 @@ export function Reveal({
   children,
   delay = 0,
   className,
+  variant = "up",
 }: {
   children: React.ReactNode;
   delay?: number;
   className?: string;
+  variant?: "up" | "left" | "right" | "zoom";
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -37,7 +39,7 @@ export function Reveal({
   }, []);
 
   return (
-    <div ref={ref} className={className ? `reveal ${className}` : "reveal"} style={delay ? { transitionDelay: `${delay}s` } : undefined}>
+    <div ref={ref} data-variant={variant} className={className ? `reveal ${className}` : "reveal"} style={delay ? { transitionDelay: `${delay}s` } : undefined}>
       {children}
     </div>
   );

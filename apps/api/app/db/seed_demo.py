@@ -118,6 +118,30 @@ async def main() -> None:
                         media_id=media_id,
                     )
                 )
+        # Demo contact details + stats so the contact buttons and count-up are visible locally.
+        # Obviously fake numbers (all zeros). Real values are entered in the admin by the studio.
+        biz = await s.get(SiteSetting, "business")
+        demo_contact: dict[str, object] = {
+            "phone": "+91 00000 00000",
+            "whatsapp": "910000000000",
+            "email": "demo@example.com",
+        }
+        if biz is None:
+            s.add(SiteSetting(key="business", value=demo_contact))
+        else:
+            current = biz.value if isinstance(biz.value, dict) else {}
+            biz.value = {**demo_contact, **current}  # never overrides values already entered
+        if not await s.get(SiteSetting, "stats"):
+            s.add(
+                SiteSetting(
+                    key="stats",
+                    value=[
+                        {"label": "[DEMO] Sample stat", "value": "1,000+"},
+                        {"label": "[DEMO] Sample stat", "value": "12+"},
+                        {"label": "[DEMO] Sample stat", "value": "100%"},
+                    ],
+                )
+            )
         if not await s.get(SiteSetting, "announcement"):
             s.add(SiteSetting(key="announcement", value={"text": "[DEMO] Announcement banner"}))
         await s.commit()

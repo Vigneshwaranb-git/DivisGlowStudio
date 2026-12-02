@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { MediaImage } from "./media-image";
 import type { BeforeAfter } from "@/lib/slots";
 
@@ -9,12 +9,42 @@ export function BeforeAfterSlider({ looks }: { looks: BeforeAfter[] }) {
   const [index, setIndex] = useState(0);
   const [pos, setPos] = useState(50);
   const id = useId();
+  const wrap = useRef<HTMLDivElement>(null);
+  const touched = useRef(false);
+
+  // One gentle sweep when the slider first scrolls into view, so visitors see it is draggable (skipped for reduced motion)
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const tick = (now: number) => {
+          if (touched.current) return;
+          const p = Math.min(1, (now - t0) / 2600);
+          setPos(50 + 24 * Math.sin(p * Math.PI * 2));
+          if (p < 1) raf = requestAnimationFrame(tick);
+          else setPos(50);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, []);
   const look = looks[index];
   if (!look) return null;
   const sample = look.before.isPlaceholder || look.after.isPlaceholder;
 
   return (
-    <div className="mx-auto max-w-md">
+    <div ref={wrap} onPointerDown={() => (touched.current = true)} onKeyDown={() => (touched.current = true)} className="mx-auto max-w-md">
       <div className="relative aspect-[4/5] select-none overflow-hidden rounded-3xl shadow-lg shadow-plum/10">
         <MediaImage media={look.before} fill sizes="(min-width: 768px) 448px, 100vw" wrapperClassName="absolute inset-0" badgeText="Sample: before" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${pos}%)` }}>

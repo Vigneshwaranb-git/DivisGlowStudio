@@ -5,7 +5,9 @@ import { AnnouncementBar } from "@/components/announcement-bar";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { FloatingActions } from "@/components/floating-actions";
+import { ScrollUI } from "@/components/scroll-ui";
 import { SiteChrome } from "@/components/site-chrome";
+import { TopBar } from "@/components/top-bar";
 import { getSettingsSafe } from "@/lib/api";
 import { site } from "@/lib/site";
 
@@ -51,7 +53,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to content
         </a>
         <SiteChrome
-          banner={<AnnouncementBar settings={settings} />}
+          banner={
+            <>
+              <ScrollUI />
+              <TopBar settings={settings} />
+              <AnnouncementBar settings={settings} />
+            </>
+          }
           header={<Header />}
           footer={<Footer settings={settings} />}
           actions={<FloatingActions settings={settings} />}

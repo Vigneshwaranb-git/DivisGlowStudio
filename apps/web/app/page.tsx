@@ -1,7 +1,9 @@
 import { Star } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/before-after";
 import { Hero } from "@/components/hero";
+import { CountUp } from "@/components/count-up";
 import { InstagramFeed } from "@/components/instagram-feed";
+import { Marquee } from "@/components/marquee";
 import { JsonLd, faqLd, localBusinessLd } from "@/components/json-ld";
 import { MediaImage } from "@/components/media-image";
 import { Reveal } from "@/components/reveal";
@@ -9,7 +11,7 @@ import { ServiceCard } from "@/components/service-card";
 import { Button, Card, Section } from "@/components/ui";
 import { getClasses, getFaqs, getGallery, getInstagram, getServices, getSettings, getTestimonials } from "@/lib/api";
 import { formatDate, priceFrom } from "@/lib/format";
-import { whatsappHref } from "@/lib/settings";
+import { instagramUrl, phoneNumber, whatsappHref } from "@/lib/settings";
 import { site } from "@/lib/site";
 import { beforeAfterSlots, featureImages, heroSlot, serviceCover } from "@/lib/slots";
 import type { Service } from "@/lib/types";
@@ -47,6 +49,7 @@ export default async function HomePage() {
   const looks = beforeAfterSlots(pairs.items);
   const features = featureImages();
   const wa = whatsappHref(settings, "Hi! I'd like to check bridal date availability.");
+  const tel = phoneNumber(settings);
 
   const signature = [
     { title: "Bridal Makeup", short: "From engagement to reception, every look planned with you.", href: "/bridal", price: priceFrom(minPrice(bridal)), image: serviceCover({ cover_url: null, category: "bridal", name: "Bridal makeup" }) },
@@ -62,7 +65,10 @@ export default async function HomePage() {
         video={heroSlot(settings)}
         headline={settings.hero?.headline ?? "Bridal makeup & saree artistry in Salem"}
         subheadline={settings.hero?.subheadline ?? site.tagline}
+        whatsapp={wa}
       />
+
+      <Marquee label="What we do" items={["Bridal makeup", "Party & occasion", "Saree draping", "Saree pleating classes"]} />
 
       {!!settings.stats?.length && (
         <div className="border-y border-gold-light/60 bg-white">
@@ -70,7 +76,9 @@ export default async function HomePage() {
             {settings.stats.map((s) => (
               <div key={s.label}>
                 <dt className="text-sm text-ink-muted">{s.label}</dt>
-                <dd className="font-serif text-3xl font-bold text-plum">{s.value}</dd>
+                <dd className="font-sans text-3xl font-bold text-plum">
+                  <CountUp value={s.value} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -108,7 +116,9 @@ export default async function HomePage() {
       {looks.length > 0 && (
         <Section eyebrow="The difference" title="Before & after" intro="Drag the slider to see the transformation.">
           <Reveal>
-            <BeforeAfterSlider looks={looks} />
+            <Reveal variant="zoom">
+              <BeforeAfterSlider looks={looks} />
+            </Reveal>
           </Reveal>
         </Section>
       )}
@@ -210,6 +220,8 @@ export default async function HomePage() {
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Button href="/book" variant="gold">Book Now</Button>
             {wa && <Button href={wa} external variant="outline"><span className="text-ivory">WhatsApp us</span></Button>}
+            {tel && <Button href={`tel:${tel}`} variant="outline"><span className="text-ivory">Call us</span></Button>}
+            <Button href={instagramUrl(settings)} external variant="outline"><span className="text-ivory">Message on Instagram</span></Button>
           </div>
         </div>
       </section>

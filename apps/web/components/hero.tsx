@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { Pause, Play } from "lucide-react";
+import { ChevronDown, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MediaImage, SampleBadge } from "./media-image";
 import type { VideoView } from "@/lib/placeholders";
 
+const d = (s: string) => ({ "--d": s }) as React.CSSProperties;
+
 type Props = {
   video: VideoView | null;
+  whatsapp?: string | null;
   headline: string;
   subheadline: string;
 };
@@ -16,7 +19,7 @@ type Props = {
  * Full-bleed hero. The optimised poster image is the LCP element; the muted video fades in on
  * top once it is playing. Respects prefers-reduced-motion and has a pause control (WCAG 2.2.2).
  */
-export function Hero({ video, headline, subheadline }: Props) {
+export function Hero({ video, headline, subheadline, whatsapp }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -50,7 +53,7 @@ export function Hero({ video, headline, subheadline }: Props) {
   return (
     <section className={`relative isolate overflow-hidden ${hasMedia ? "min-h-[88svh] bg-plum-dark text-ivory" : "bg-blush/50"}`}>
       {video?.poster && (
-        <MediaImage media={video.poster} fill priority sizes="100vw" className="object-[center_25%]" wrapperClassName="absolute inset-0 -z-20" />
+        <MediaImage media={video.poster} fill priority sizes="100vw" className="kenburns object-[center_25%]" wrapperClassName="absolute inset-0 -z-20" />
       )}
       {video && (
         <video
@@ -69,14 +72,14 @@ export function Hero({ video, headline, subheadline }: Props) {
       {hasMedia && <div className="absolute inset-0 -z-[5] bg-gradient-to-t from-plum-dark/85 via-plum-dark/45 to-plum-dark/25" aria-hidden />}
 
       <div className={`mx-auto flex max-w-6xl flex-col items-center px-4 text-center ${hasMedia ? "min-h-[88svh] justify-end pb-20 pt-32" : "py-24 md:py-36"}`}>
-        <p className={`text-sm font-semibold uppercase tracking-widest ${hasMedia ? "text-gold-light" : "text-plum/70"}`}>
+        <p style={d("0.1s")} className={`hero-rise text-sm font-semibold uppercase tracking-widest ${hasMedia ? "text-gold-light" : "text-plum/70"}`}>
           Salem, Tamil Nadu
         </p>
-        <h1 className={`mx-auto mt-4 max-w-4xl text-4xl md:text-6xl ${hasMedia ? "text-ivory" : "text-plum"}`}>{headline}</h1>
-        <div className="mx-auto mt-6 h-px w-20 bg-gold" aria-hidden />
-        <p className={`mx-auto mt-6 max-w-xl text-lg ${hasMedia ? "text-ivory/90" : "text-ink-muted"}`}>{subheadline}</p>
-        <div className="mt-10 flex flex-wrap justify-center gap-4">
-          <Link href="/book" className="inline-flex min-h-11 items-center rounded-full bg-gold px-8 text-sm font-semibold text-plum-dark transition hover:bg-gold-light">
+        <h1 style={d("0.25s")} className={`hero-rise mx-auto mt-4 max-w-4xl text-4xl md:text-6xl ${hasMedia ? "text-ivory" : "text-plum"}`}>{headline}</h1>
+        <div className="rule-grow mx-auto mt-6 h-px w-20 bg-gold" aria-hidden />
+        <p style={d("0.5s")} className={`hero-rise mx-auto mt-6 max-w-xl text-lg ${hasMedia ? "text-ivory/90" : "text-ink-muted"}`}>{subheadline}</p>
+        <div style={d("0.7s")} className="hero-rise mt-10 flex flex-wrap justify-center gap-4">
+          <Link href="/book" className="btn-shine inline-flex min-h-11 items-center rounded-full bg-gold px-8 text-sm font-semibold text-plum-dark transition hover:bg-gold-light">
             Book Bridal Trial
           </Link>
           <Link
@@ -86,7 +89,26 @@ export function Hero({ video, headline, subheadline }: Props) {
             Join a Class
           </Link>
         </div>
+        {whatsapp && (
+          <p style={d("0.95s")} className={`hero-rise mt-6 text-sm ${hasMedia ? "text-ivory/85" : "text-ink-muted"}`}>
+            Prefer to chat?{" "}
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4 hover:text-gold-light">
+              WhatsApp us<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
+        )}
       </div>
+
+      {hasMedia && (
+        <button
+          type="button"
+          aria-label="Scroll down"
+          onClick={() => window.scrollBy({ top: window.innerHeight * 0.85, behavior: "smooth" })}
+          className="scroll-cue absolute bottom-5 left-1/2 hidden size-11 -translate-x-1/2 items-center justify-center rounded-full text-ivory/80 hover:text-ivory md:inline-flex"
+        >
+          <ChevronDown className="size-7" aria-hidden />
+        </button>
+      )}
 
       {video && (
         <button

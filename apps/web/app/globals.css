@@ -64,3 +64,52 @@ h1, h2, h3 {
     transform: none;
   }
 }
+
+/* ---- Motion (all off under prefers-reduced-motion; content is fully visible without it) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal[data-reveal="armed"][data-variant="left"] { transform: translateX(-40px); }
+  .reveal[data-reveal="armed"][data-variant="right"] { transform: translateX(40px); }
+  .reveal[data-reveal="armed"][data-variant="zoom"] { transform: scale(0.92); }
+
+  @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.1); } }
+  .kenburns { animation: kenburns 26s ease-in-out infinite alternate; }
+
+  @keyframes hero-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  .hero-rise { animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0s); }
+
+  @keyframes rule-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .rule-grow { animation: rule-grow 0.8s 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+  @keyframes cue { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(8px); opacity: 1; } }
+  .scroll-cue { animation: cue 1.8s ease-in-out infinite; }
+
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  .marquee-track { animation: marquee 42s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+
+  .btn-shine { position: relative; overflow: hidden; }
+  .btn-shine::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+    transform: translateX(-120%);
+  }
+  .btn-shine:hover::after { transform: translateX(120%); transition: transform 0.7s ease; }
+
+  @keyframes ring { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.9); opacity: 0; } }
+  .pulse-ring::before {
+    content: ""; position: absolute; inset: 0; border-radius: 9999px; z-index: -1;
+    background: var(--color-gold); animation: ring 2.2s ease-out infinite;
+  }
+
+  .site-header-inner, .site-logo { transition: height 0.3s ease; }
+  .nav-link {
+    background-image: linear-gradient(var(--color-gold), var(--color-gold));
+    background-repeat: no-repeat; background-position: 0 100%; background-size: 0 2px;
+    padding-bottom: 2px; transition: background-size 0.3s ease, color 0.2s;
+  }
+  .nav-link:hover { background-size: 100% 2px; }
+}
+/* header shrinks a little once the page is scrolled (set by components/scroll-ui.tsx) */
+html[data-scrolled="true"] .site-header-inner { height: 4rem; }
+html[data-scrolled="true"] .site-logo { height: 2.75rem; }
+html[data-scrolled="true"] .site-header { box-shadow: 0 6px 20px -12px rgb(46 17 38 / 0.35); }

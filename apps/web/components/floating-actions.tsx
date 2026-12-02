@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactDock } from "./contact-dock";
 import { instagramUrl, phoneNumber, whatsappHref } from "@/lib/settings";
 import type { SiteSettings } from "@/lib/types";
 
@@ -9,6 +10,8 @@ export function FloatingActions({ settings }: { settings: SiteSettings }) {
   const wa = whatsappHref(settings, "Hi! I'd like to know more about your services.");
   const tel = phoneNumber(settings);
   return (
+    <>
+    <ContactDock whatsapp={wa} tel={tel} />
     <div className="fixed inset-x-0 bottom-0 z-50 flex divide-x divide-gold/30 bg-plum text-ivory md:hidden">
       {tel && (
         <a href={`tel:${tel}`} className={base}>
@@ -27,5 +30,6 @@ export function FloatingActions({ settings }: { settings: SiteSettings }) {
         Book
       </Link>
     </div>
+    </>
   );
 }

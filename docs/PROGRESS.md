@@ -169,6 +169,13 @@ bulk gallery upload, notifications (Phase 5), Playwright end-to-end tests, a vis
   (mobile 390px + desktop 1280px); API-down check 12 passed; link check: no broken links.
 - **Lighthouse in CI:** Performance below 90 is a WARNING for now (`LH_WARN_ONLY=performance`); Accessibility, Best
   Practices and SEO must still be >= 90. Make performance a hard gate again once tuned against the real CI score.
+- **Motion and reachability pass (after the first review):** hero Ken Burns + staggered text + drawing gold rule + scroll
+  cue, reveal variants, services ticker, stat count-up, card lift, header shrink, nav underline, scroll-progress bar,
+  before/after self-demo sweep; desktop top bar (phone/email/Instagram), floating contact dock (WhatsApp pulse, Call,
+  Enquire, back to top), WhatsApp/Call/Instagram buttons in the hero and closing banner. All motion is CSS or
+  IntersectionObserver, off under reduced motion, and phone/WhatsApp/email only appear once the studio enters them.
+  Local demo data adds fake all-zero contact details and `[DEMO]` stats (`seed_demo`, idempotent). Retested: smoke 26,
+  axe 20, booking 2, API ruff + mypy.
 - **Performance: NOT yet verified at >= 90.** On this laptop (Lighthouse CPU benchmark 420-850, reference ~1000) mobile
   performance measured 58-77 with TBT 1-1.6 s, while LCP is 0.8-3.9 s and CLS 0. JS is already lean (shared 103 kB,
   home 115 kB first load). The CI job measures on normal hardware; **read its Lighthouse output after the first run**

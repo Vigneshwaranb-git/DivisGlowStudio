@@ -15,7 +15,7 @@ const variants = {
 };
 
 export function Button({ href, children, variant = "primary", external }: ButtonProps) {
-  const cls = `inline-flex min-h-11 items-center justify-center rounded-full px-7 py-2.5 text-sm font-semibold transition ${variants[variant]}`;
+  const cls = `inline-flex min-h-11 items-center justify-center rounded-full px-7 py-2.5 text-sm font-semibold transition ${variant === "outline" ? "" : "btn-shine "}${variants[variant]}`;
   return external ? (
     <a href={href} className={cls} target="_blank" rel="noopener noreferrer">
       {children}
