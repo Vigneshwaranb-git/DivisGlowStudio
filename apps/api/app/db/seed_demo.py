@@ -10,7 +10,17 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 
-from app.db.models import Class, ClassBatch, Faq, Service, ServiceCategory, SiteSetting, Testimonial
+from app.db.models import (
+    Class,
+    ClassBatch,
+    Faq,
+    GalleryItem,
+    InstagramPost,
+    Service,
+    ServiceCategory,
+    SiteSetting,
+    Testimonial,
+)
 from app.db.session import SessionLocal
 
 
@@ -92,6 +102,22 @@ async def main() -> None:
                     answer_md="[DEMO] Sample answer.",
                 )
             )
+        # Demo Instagram grid: hand-picked ("manual") posts reusing the sample gallery photos.
+        # Needs `seed_placeholders` first (`seed-demo` runs both). Links go to the profile only.
+        has_demo_posts = select(InstagramPost.id).where(InstagramPost.caption.like("[DEMO]%"))
+        if not await s.scalar(has_demo_posts):
+            pics = select(GalleryItem.media_id).order_by(GalleryItem.sort_order).limit(6)
+            for n, media_id in enumerate((await s.scalars(pics)).all()):
+                s.add(
+                    InstagramPost(
+                        source="manual",
+                        media_type="IMAGE",
+                        caption=f"[DEMO] Sample post {n + 1}",
+                        permalink="https://www.instagram.com/divis_glow_studio/",
+                        posted_at=datetime.now(UTC) - timedelta(days=n),
+                        media_id=media_id,
+                    )
+                )
         if not await s.get(SiteSetting, "announcement"):
             s.add(SiteSetting(key="announcement", value={"text": "[DEMO] Announcement banner"}))
         await s.commit()

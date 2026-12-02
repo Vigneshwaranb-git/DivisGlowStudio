@@ -52,7 +52,7 @@ export default async function HomePage() {
     { title: "Bridal Makeup", short: "From engagement to reception, every look planned with you.", href: "/bridal", price: priceFrom(minPrice(bridal)), image: serviceCover({ cover_url: null, category: "bridal", name: "Bridal makeup" }) },
     { title: "Party & Occasion", short: "Makeup for bridesmaids, family and functions.", href: "/services#party", price: priceFrom(minPrice(party)), image: serviceCover({ cover_url: null, category: "party", name: "Party makeup" }) },
     { title: "Saree Draping", short: "Saree draping and pleating for your event.", href: "/services#saree-draping", price: priceFrom(minPrice(saree)), image: serviceCover({ cover_url: null, category: "saree-draping", name: "Saree draping" }) },
-    { title: "Classes", short: "Learn saree pleating and draping hands-on.", href: "/classes", price: classes.length ? priceFrom(Math.min(...classes.map((c) => c.fee_paise)), "Fee") : null, image: serviceCover({ cover_url: null, category: "saree-draping", name: "Classes" }) },
+    { title: "Classes", short: "Learn saree pleating and draping hands-on.", href: "/classes", price: classes.length ? priceFrom(Math.min(...classes.map((c) => c.fee_paise)), "Fee") : null, image: serviceCover({ cover_url: null, category: "classes", name: "Classes" }) },
   ];
 
   return (
@@ -177,7 +177,7 @@ export default async function HomePage() {
           {HOW_IT_WORKS.map((s, i) => (
             <li key={s.title}>
               <Reveal delay={i * 0.08}>
-                <span className="font-serif text-4xl text-gold">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-sans text-4xl font-semibold tabular-nums text-gold">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="mt-1 text-xl text-plum">{s.title}</h3>
                 <p className="mt-1 text-sm text-ink-muted">{s.text}</p>
               </Reveal>

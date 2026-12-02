@@ -32,9 +32,11 @@ export function MediaImage({ media, sizes, priority, fill, className = "", wrapp
     // No media yet: neutral tile, so layout never collapses.
     return <div className={`bg-blush/60 ${wrapperClassName}`} aria-hidden />;
   }
+  // `relative` and `absolute` fight in CSS order; callers that position the wrapper themselves win
+  const positioned = /(^|\s)(absolute|fixed|sticky)(\s|$)/.test(wrapperClassName);
   const blur = media.blurDataURL ? ({ placeholder: "blur", blurDataURL: media.blurDataURL } as const) : {};
   return (
-    <div className={`relative overflow-hidden ${wrapperClassName}`}>
+    <div className={`${positioned ? "" : "relative "}overflow-hidden ${wrapperClassName}`}>
       {fill ? (
         <Image src={media.src} alt={media.alt} fill sizes={sizes} priority={priority} className={`object-cover ${className}`} {...blur} />
       ) : (

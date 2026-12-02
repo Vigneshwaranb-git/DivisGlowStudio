@@ -115,7 +115,7 @@ export function BookingsPanel() {
           {[["Needs approval", summary.pending_approvals], ["Confirmed, next 7 days", summary.upcoming_confirmed_7d], ["New enquiries", summary.new_enquiries], ["Received this month", formatRupees(summary.revenue_paise)]].map(([k, v]) => (
             <div key={String(k)} className="rounded-2xl border border-gold-light bg-white p-4">
               <dt className="text-sm text-ink-muted">{k}</dt>
-              <dd className="font-serif text-2xl font-bold text-plum">{v}</dd>
+              <dd className="font-sans text-2xl font-bold tabular-nums text-plum">{v}</dd>
             </div>
           ))}
         </dl>

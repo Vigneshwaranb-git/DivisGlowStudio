@@ -43,6 +43,7 @@ const COVER_BY_CATEGORY: Record<string, string> = {
   bridal: "bridal-1",
   party: "party-1",
   "saree-draping": "saree-draping-1",
+  classes: "saree-draping-2",
 };
 
 export function serviceCover(s: Pick<Service, "cover_url" | "category" | "name">): MediaView | null {

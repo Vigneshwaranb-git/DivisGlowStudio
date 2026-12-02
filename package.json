@@ -11,6 +11,7 @@
     "lint:web": "npm run lint -w apps/web",
     "typecheck:web": "npm run typecheck -w apps/web",
     "test:web": "npm run test -w apps/web",
-    "check:placeholders": "npm run check:placeholders -w apps/web"
+    "check:placeholders": "npm run check:placeholders -w apps/web",
+    "seed:demo": "docker compose -f infra/docker-compose.yml run --rm api sh -c \"python -m app.db.seed_placeholders && python -m app.db.seed_demo\""
   }
 }

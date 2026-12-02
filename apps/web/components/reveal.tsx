@@ -1,7 +1,13 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef } from "react";
 
+/**
+ * Fade-up on scroll. Progressive by design: the server renders the content fully visible, and nothing is hidden
+ * unless JavaScript runs, the visitor has NOT asked for reduced motion, and the block starts below the fold.
+ * (The old framer-motion version rendered `opacity: 0` into the HTML, which React never undoes on hydration, so
+ * visitors with reduced motion saw blank sections.) The styles live in globals.css (`.reveal`).
+ */
 export function Reveal({
   children,
   delay = 0,
@@ -11,17 +17,28 @@ export function Reveal({
   delay?: number;
   className?: string;
 }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!("IntersectionObserver" in window) || el.getBoundingClientRect().top < window.innerHeight) return;
+    el.dataset.reveal = "armed";
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        el.dataset.reveal = "in";
+        io.disconnect();
+      },
+      { rootMargin: "0px 0px -60px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, delay, ease: "easeOut" }}
-    >
+    <div ref={ref} className={className ? `reveal ${className}` : "reveal"} style={delay ? { transitionDelay: `${delay}s` } : undefined}>
       {children}
-    </motion.div>
+    </div>
   );
 }
