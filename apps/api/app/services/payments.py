@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.db.models import Booking, Payment
 from app.services.booking import has_capacity
+from app.services.notify import triggers
 
 log = logging.getLogger(__name__)
 ORDERS_URL = "https://api.razorpay.com/v1/orders"
@@ -146,6 +147,7 @@ async def handle_webhook_event(session: AsyncSession, event: dict) -> str:
             return "paid_slot_lost"
         booking.status = "confirmed"
         booking.hold_expires_at = None
+        await triggers.on_payment_confirmed(session, booking)
         return "confirmed"
     if booking.status == "cancelled":
         note = "PAID WHILE CANCELLED: refund required"

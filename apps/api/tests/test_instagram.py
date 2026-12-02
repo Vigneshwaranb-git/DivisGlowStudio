@@ -305,7 +305,7 @@ def test_beat_schedule_syncs_every_6_hours_and_checks_token_daily():
     assert sync.hour == {0, 6, 12, 18} and sync.minute == {0}
     refresh = sched["instagram-token-refresh"]["schedule"]
     assert refresh.hour == {3} and refresh.minute == {30}
-    assert {v["task"] for v in sched.values()} == {"instagram.sync", "instagram.refresh_token"}
+    assert {"instagram.sync", "instagram.refresh_token"} <= {v["task"] for v in sched.values()}
     assert celery_app.conf.timezone == "Asia/Kolkata"
 
 

@@ -14,6 +14,8 @@ celery_app.conf.update(
     task_ignore_result=True,
     broker_connection_retry_on_startup=True,
     beat_schedule={
+        "notify-dispatch": {"task": "notify.dispatch", "schedule": crontab()},
+        "notify-daily": {"task": "notify.daily", "schedule": crontab(minute=0, hour=8)},
         # Latest 12 posts, every 6 hours (spec 4.1 item 8).
         "instagram-sync": {"task": "instagram.sync", "schedule": crontab(minute=0, hour="*/6")},
         # Cheap daily check; only calls Instagram when the token is within 20 days of expiry.

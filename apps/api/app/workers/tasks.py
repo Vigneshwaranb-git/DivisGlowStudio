@@ -8,6 +8,7 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
 from app.services import instagram as ig
+from app.services.notify import core as notify_core
 from app.services.revalidate import revalidate
 from app.services.storage import S3Storage, StorageNotConfiguredError
 from app.workers.celery_app import celery_app
@@ -60,3 +61,32 @@ def instagram_sync() -> dict:
 @celery_app.task(name="instagram.refresh_token")
 def instagram_refresh_token() -> str:
     return asyncio.run(run_instagram_token_refresh())
+
+
+async def run_notify_dispatch() -> dict:
+    engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
+    try:
+        async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+            stats = await notify_core.dispatch_due(session)
+    finally:
+        await engine.dispose()
+    return {"sent": stats.sent, "retried": stats.retried, "failed": stats.failed}
+
+
+async def run_notify_daily() -> dict:
+    engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
+    try:
+        async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+            return await notify_core.schedule_daily(session)
+    finally:
+        await engine.dispose()
+
+
+@celery_app.task(name="notify.dispatch")
+def notify_dispatch() -> dict:
+    return asyncio.run(run_notify_dispatch())
+
+
+@celery_app.task(name="notify.daily")
+def notify_daily() -> dict:
+    return asyncio.run(run_notify_daily())

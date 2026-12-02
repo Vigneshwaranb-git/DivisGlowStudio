@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.db.models import AuditLog, Booking, Payment, User
 from app.services.booking import has_capacity
+from app.services.notify import triggers
 
 # action -> {from_status: to_status}
 ALLOWED: dict[str, dict[str, str]] = {
@@ -91,6 +92,10 @@ async def transition(
             "hold_until": str(booking.hold_expires_at),
         },
     )
+    if action == "approve":
+        await triggers.on_request_approved(session, booking)
+    elif action in ("reject", "cancel"):
+        await triggers.on_booking_cancelled(session, booking, reason)
     return booking
 
 
@@ -145,6 +150,7 @@ async def record_offline_payment(
             raise AdminActionError("slot_taken", "The hold expired and the slot was taken")
         booking.status = "confirmed"
         booking.hold_expires_at = None
+        await triggers.on_payment_confirmed(session, booking)
     audit(
         session,
         user,

@@ -7,6 +7,10 @@
   `payment.failed`, `refund.processed`), then run `python -m app.tools.razorpay_smoke --base-url <url>` and pay once by hand
   with the test card. Steps: `docs/RAZORPAY_TESTING.md`. Until this passes, payments are verified only against test fakes.
   Before go-live repeat with live keys and a real small payment + refund.
+- [ ] **WhatsApp provider + Resend account + approved templates** (deferred by the studio). Notifications run on the dev
+  console provider until then (nothing is actually sent). Needed: a Resend account with a verified sending domain, a
+  WhatsApp Cloud API number (or BSP such as Interakt/Gupshup), and the 12 templates in `docs/NOTIFICATIONS.md` approved by
+  Meta; then set the env vars and switch the providers. Also decide the owner's WhatsApp/email for alerts.
 - [ ] Replace every placeholder image/video (see "Placeholders to replace before launch" below); verify photographer credits.
 - [ ] All `[TBD]` business content (prices, address, phone, hours, policies, FAQs) entered via the admin.
 
@@ -129,6 +133,22 @@ API (245 tests in total) and web, all with audit logging and site refresh (ISR r
 Not done yet: enquiry-to-booking conversion UI, per-add-on edit UI (delete + re-add for now), reordering by drag,
 bulk gallery upload, notifications (Phase 5), Playwright end-to-end tests, a visual QA pass of the admin on a phone.
 
+## Phase 5: Notifications (code complete; dev provider only)
+- Outbox: every event queues `notifications` rows in the same transaction (dedupe key, so nothing is sent twice); the
+  worker sends them with retries (1m, 5m, 30m, 2h, 12h, then `failed` after 5 attempts) and logs each send.
+- Providers: console (default, no accounts needed), Resend (email), Meta WhatsApp Cloud API (templates only).
+- Templates: booking received, request approved, payment confirmed (email attaches .ics), reminders (bridal 7/2/1 days,
+  everything else 1 day), cancellation, refund, thank-you + review link, owner: new booking/payment/enquiry/daily summary.
+- WhatsApp goes to customers only with `whatsapp_opt_in`. Admin: Notifications screen (log, preview, retry, send now).
+- Template wording for Meta approval and the go-live checklist: `docs/NOTIFICATIONS.md`.
+
+## Visual QA (done)
+- Playwright smoke tests (`npm run e2e -w apps/web`): home, bridal, classes, gallery, contact, booking, admin login,
+  bookings, calendar, gallery at 390px and 1280px. Screenshots are in `docs/screenshots/`.
+  Checks: no 4xx/5xx, no JS errors, no horizontal overflow, no broken images.
+- `npm run e2e:api-down -w apps/web`: with the API unreachable, every public page renders (no 500).
+- QA runs on its own port and build folder so it never disturbs a running dev server.
+
 ## Razorpay (test mode): verification still pending
 `.env` was not found on this machine, so nothing has been run against real Razorpay yet. Steps and a one-command
 smoke test (`python -m app.tools.razorpay_smoke --base-url <ngrok url>`) are in `docs/RAZORPAY_TESTING.md`.
@@ -137,13 +157,13 @@ smoke test (`python -m app.tools.razorpay_smoke --base-url <ngrok url>`) are in 
 - Double-booking protection shipped in Phase 3 (row locks inside a transaction, concurrency tests). Still do not take
   real bookings until Razorpay LIVE keys, policies and prices are confirmed.
 - Videos are stored as uploaded. ffmpeg transcode, poster frame and blurhash come later (worker job).
-- Image processing runs inside the request (`asyncio.to_thread`). Move to the Celery/RQ worker in Phase 5.
+- Image processing runs inside the request (`asyncio.to_thread`). Move to the Celery/RQ worker (not done yet).
 - Customer reference-photo upload (public presign, `POST /uploads/presign`) is not built yet (optional wizard field).
 - Storage needs real `S3_*` env vars (Cloudflare R2). Not exercised against a live bucket yet.
 - Branch `phase3-wip` is superseded by Phase 3 on `main` (migration renumbered to `0004`); it can be deleted.
 
 ## Next
-Phase 3: availability, booking wizard, slot holds, Razorpay + webhooks.
+Phase 6 per spec section 18. Before launch: clear LAUNCH BLOCKERS above (incl. WhatsApp provider + Resend account + approved templates).
 
 ## Open [TBD] items (block launch)
 Package names/contents/prices, add-ons, advance %, class syllabus/fee/dates/venue, address, phone,

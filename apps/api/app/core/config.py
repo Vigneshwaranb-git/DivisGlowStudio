@@ -33,6 +33,18 @@ class Settings(BaseSettings):
     razorpay_key_id: str = ""
     razorpay_key_secret: str = ""
     razorpay_webhook_secret: str = ""
+    site_url: str = "http://localhost:3000"  # used for links in messages
+    notify_email_provider: str = "console"  # console | resend
+    notify_whatsapp_provider: str = "console"  # console | meta
+    notify_max_attempts: int = 5
+    email_from: str = "Divi's Glow Studio <hello@example.com>"
+    owner_email: str = ""  # falls back to site setting business.email
+    owner_whatsapp: str = ""  # falls back to site setting business.whatsapp
+    resend_api_key: str = ""
+    whatsapp_token: str = ""
+    whatsapp_phone_number_id: str = ""
+    whatsapp_api_version: str = "v21.0"
+    whatsapp_language: str = "en"
     agent_api_keys: str = ""
     sentry_dsn: str = ""
 

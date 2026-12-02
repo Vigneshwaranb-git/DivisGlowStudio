@@ -23,3 +23,10 @@ apps/web/scripts/.placeholder-candidates/
 
 # raw stock downloads (large originals); processed outputs are committed
 apps/web/public/placeholders/incoming/
+
+# playwright
+apps/web/e2e/.auth/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/.next-e2e/
+apps/web/.next-apidown/

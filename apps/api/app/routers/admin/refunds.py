@@ -19,6 +19,7 @@ from app.routers.admin.common import audit
 from app.routers.deps import owner_only
 from app.services import payments
 from app.services.booking_admin import _append_note
+from app.services.notify import triggers
 
 router = APIRouter(prefix="/admin/bookings", tags=["admin-refunds"])
 
@@ -112,6 +113,9 @@ async def refund_payment(
             "amount_paise": body.amount_paise,
             "provider": payment.provider,
         },
+    )
+    await triggers.on_refund_issued(
+        session, booking, body.amount_paise, payment.provider == "razorpay", key=str(refund.id)
     )
     await session.commit()
     return await _detail(session, booking_id)

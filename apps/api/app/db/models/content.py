@@ -89,6 +89,12 @@ class Notification(Base, IdMixin, TimestampMixin):
     provider_msg_id: Mapped[str | None] = mapped_column(String(120))
     error: Mapped[str | None] = mapped_column(Text)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # outbox: rows are queued in the same transaction as the event, then sent by the worker
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    payload: Mapped[dict | None] = mapped_column(JsonB)  # template context + rendered preview
+    dedupe_key: Mapped[str | None] = mapped_column(String(200), unique=True)
+    provider: Mapped[str | None] = mapped_column(String(40))
 
 
 class AuditLog(Base, IdMixin, TimestampMixin):

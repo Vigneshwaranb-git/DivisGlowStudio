@@ -6,6 +6,7 @@ from app.db.models import Enquiry
 from app.db.session import get_session
 from app.schemas.enquiry import EnquiryIn, EnquiryOut
 from app.services.captcha import verify_turnstile
+from app.services.notify import triggers
 
 router = APIRouter(tags=["public"])
 
@@ -32,5 +33,7 @@ async def create_enquiry(
         status="new",
     )
     session.add(enquiry)
+    await session.flush()
+    await triggers.on_enquiry_created(session, enquiry)
     await session.commit()
     return EnquiryOut(id=enquiry.id)

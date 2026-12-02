@@ -33,6 +33,7 @@ from app.services import payments
 from app.services.booking import BookingError, apply_coupon, create_booking
 from app.services.captcha import verify_turnstile
 from app.services.ics import booking_ics
+from app.services.notify import triggers
 from app.services.revalidate import revalidate
 
 router = APIRouter(tags=["public"])
@@ -62,6 +63,8 @@ async def post_booking(
         raise HTTPException(400, "Captcha verification failed")
     try:
         booking = await create_booking(session, body)
+        # messages are queued in the same transaction as the booking
+        await triggers.on_booking_created(session, booking)
         await session.commit()
     except BookingError as e:
         await session.rollback()

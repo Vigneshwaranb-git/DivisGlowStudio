@@ -19,6 +19,17 @@ class FakeSession:
     async def commit(self):
         pass
 
+    async def flush(self):
+        pass
+
+    async def get(self, *args, **kwargs):  # site settings lookup for the owner contacts
+        return None
+
+    async def execute(self, *args, **kwargs):  # outbox insert (notifications)
+        from types import SimpleNamespace
+
+        return SimpleNamespace(rowcount=1)
+
 
 @pytest.fixture
 def fake_session():
