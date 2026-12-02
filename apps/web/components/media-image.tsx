@@ -7,6 +7,7 @@ export function SampleBadge({ credit, text = "Sample image" }: { credit?: string
   if (isProduction) return null;
   return (
     <span
+      aria-hidden
       title={credit ? `Stock photo: ${credit}` : undefined}
       className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-ink/75 px-2 py-0.5 text-[11px] font-semibold text-ivory"
     >

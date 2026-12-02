@@ -19,7 +19,6 @@ export function InstagramFeed({ feed, settings, limit = 6 }: { feed: Feed; setti
               href={p.permalink}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`View on Instagram: ${p.caption?.slice(0, 80) ?? "post"} (opens in a new tab)`}
               className="group relative block overflow-hidden rounded-2xl"
             >
               <MediaImage
@@ -29,6 +28,7 @@ export function InstagramFeed({ feed, settings, limit = 6 }: { feed: Feed; setti
                 wrapperClassName="aspect-square"
                 className="transition duration-500 group-hover:scale-105"
               />
+              <span className="sr-only">View on Instagram (opens in a new tab)</span>
               {p.media_type === "VIDEO" && (
                 <span className="absolute right-2 top-2 rounded-full bg-ink/60 p-1.5 text-ivory">
                   <Play className="size-3.5" aria-hidden />

@@ -23,7 +23,7 @@ export default defineConfig({
   webServer: {
     command: "npx next start -p 3200",
     url: "http://localhost:3200",
-    env: { NEXT_DIST_DIR: ".next-e2e" },
+    env: { NEXT_DIST_DIR: ".next-e2e", NEXT_PUBLIC_API_URL: "http://localhost:8000/api/v1" },
     reuseExistingServer: false,
     timeout: 60_000,
   },

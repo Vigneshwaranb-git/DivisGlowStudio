@@ -1,10 +1,38 @@
 import type { NextConfig } from "next";
 
+// Content-Security-Policy (spec section 12). Next.js needs inline scripts/styles; everything else is an allow-list:
+// our API, the media CDN, Razorpay Checkout (script + iframe) and Cloudflare Turnstile.
+function origin(raw: string | undefined): string {
+  try {
+    return raw ? new URL(raw).origin : "";
+  } catch {
+    return "";
+  }
+}
+const isDev = process.env.NODE_ENV !== "production";
+const apiOrigin = origin(process.env.NEXT_PUBLIC_API_URL);
+const cdnOrigin = origin(process.env.MEDIA_CDN_URL);
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://checkout.razorpay.com https://challenges.cloudflare.com`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${cdnOrigin} https://*.razorpay.com`.trim(),
+  `media-src 'self' blob: ${cdnOrigin}`.trim(),
+  "font-src 'self' data:",
+  `connect-src 'self' ${apiOrigin} https://*.razorpay.com https://challenges.cloudflare.com`.replace(/\s+/g, " "),
+  "frame-src https://api.razorpay.com https://checkout.razorpay.com https://challenges.cloudflare.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Content-Security-Policy", value: csp },
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
 ];
 

@@ -20,15 +20,24 @@ export function Hero({ video, headline, subheadline }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
+  const [src, setSrc] = useState<string | undefined>(undefined);
+
+  // The poster is the LCP element, so the 2-3 MB video only starts once the page has loaded and the browser is
+  // idle. Skipped for reduced motion and Save-Data, where the poster stays.
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.pause();
-      return;
-    }
-    el.play().catch(() => {}); // autoplay can be blocked (low-power mode); the poster stays visible
-  }, []);
+    if (!video) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || conn?.saveData) return;
+    const start = () => setSrc(video.src);
+    const idle = () => (typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(start, { timeout: 3000 }) : setTimeout(start, 1500));
+    if (document.readyState === "complete") idle();
+    else window.addEventListener("load", idle, { once: true });
+    return () => window.removeEventListener("load", idle);
+  }, [video]);
+
+  useEffect(() => {
+    if (src) ref.current?.play().catch(() => {}); // autoplay can be blocked (low-power mode); the poster stays visible
+  }, [src]);
 
   function toggle() {
     const el = ref.current;
@@ -46,11 +55,11 @@ export function Hero({ video, headline, subheadline }: Props) {
       {video && (
         <video
           ref={ref}
-          src={video.src}
+          src={src}
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           aria-hidden
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}

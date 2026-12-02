@@ -12,6 +12,7 @@
   WhatsApp Cloud API number (or BSP such as Interakt/Gupshup), and the 12 templates in `docs/NOTIFICATIONS.md` approved by
   Meta; then set the env vars and switch the providers. Also decide the owner's WhatsApp/email for alerts.
 - [ ] Replace every placeholder image/video (see "Placeholders to replace before launch" below); verify photographer credits.
+- [ ] **Lighthouse mobile >= 90 on Performance** confirmed in CI (see Phase 6 notes), then tick `docs/LAUNCH.md` section C.
 - [ ] All `[TBD]` business content (prices, address, phone, hours, policies, FAQs) entered via the admin.
 
 ## Phase 0-1: Setup and foundation (done)
@@ -148,6 +149,27 @@ bulk gallery upload, notifications (Phase 5), Playwright end-to-end tests, a vis
   Checks: no 4xx/5xx, no JS errors, no horizontal overflow, no broken images.
 - `npm run e2e:api-down -w apps/web`: with the API unreachable, every public page renders (no 500).
 - QA runs on its own port and build folder so it never disturbs a running dev server.
+
+## Phase 6: QA and launch (code side done; launch runbook in docs/LAUNCH.md)
+- **Accessibility (axe, WCAG 2.2 AA):** automated on every public page at 390px and 1280px (`e2e/a11y.spec.ts`);
+  fixed: muted text contrast on blush/tinted backgrounds, step numerals, Instagram tile names, reveal-on-scroll that left
+  content hidden for reduced-motion visitors. Lighthouse accessibility is 98-100 on every page.
+- **Security headers:** added a Content-Security-Policy (our API, media CDN, Razorpay, Turnstile only). The e2e fails if
+  the CSP blocks anything. Add a new third-party origin to `next.config.ts` before using it.
+- **Real bugs found and fixed by QA:** policy pages (`/policies/*`) returned 404 at runtime (now three static pages);
+  `/book` was `noindex` (now indexable, it is the page Google Business Profile links to); hero poster and before/after
+  images had zero height; hero video no longer downloads until the page has loaded (poster first, skipped for
+  reduced-motion and Save-Data).
+- **Tests added:** booking flow end to end on mobile and desktop (request mode, no payment needed), reduced-motion and
+  reveal regression, axe, broken-link checker (`npm run check:links`), Lighthouse gate (`npm run lighthouse`, median of N).
+- **CI:** new `browser-qa` job (API + demo data -> build -> Playwright -> links -> Lighthouse), screenshots uploaded as
+  an artifact. Local `docker compose up -d --build` now runs the whole site (web image + cache warm-up).
+- **Performance: NOT yet verified at >= 90.** On this laptop (Lighthouse CPU benchmark 420-850, reference ~1000) mobile
+  performance measured 58-77 with TBT 1-1.6 s, while LCP is 0.8-3.9 s and CLS 0. JS is already lean (shared 103 kB,
+  home 115 kB first load). The CI job measures on normal hardware; **read its Lighthouse output after the first run**
+  and tune from there (candidates: hero poster size, font subsetting, defer below-the-fold client components).
+  Accessibility, best practices (96) and SEO (92-100) already meet the target.
+- Still open from spec 15/12: analytics (GA4, Meta Pixel + CAPI, consent banner), optional owner 2FA, real Turnstile keys.
 
 ## Razorpay (test mode): verification still pending
 `.env` was not found on this machine, so nothing has been run against real Razorpay yet. Steps and a one-command

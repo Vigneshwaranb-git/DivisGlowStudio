@@ -177,7 +177,7 @@ export default async function HomePage() {
           {HOW_IT_WORKS.map((s, i) => (
             <li key={s.title}>
               <Reveal delay={i * 0.08}>
-                <span className="font-sans text-4xl font-semibold tabular-nums text-gold">{String(i + 1).padStart(2, "0")}</span>
+                <span aria-hidden className="font-sans text-4xl font-semibold tabular-nums text-plum">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="mt-1 text-xl text-plum">{s.title}</h3>
                 <p className="mt-1 text-sm text-ink-muted">{s.text}</p>
               </Reveal>

@@ -259,7 +259,7 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
     <div className="mx-auto max-w-3xl">
       <ol className="mb-8 grid grid-cols-4 gap-2 text-center text-xs font-semibold" aria-label="Booking progress">
         {STEPS.map((s, i) => (
-          <li key={s} aria-current={i === step ? "step" : undefined} className={`rounded-full px-2 py-2 ${i === step ? "bg-plum text-ivory" : i < step ? "bg-blush text-plum" : "bg-ink/5 text-ink-muted"}`}>
+          <li key={s} aria-current={i === step ? "step" : undefined} className={`rounded-full px-2 py-2 ${i === step ? "bg-plum text-ivory" : i < step ? "bg-blush text-plum" : "bg-ink/5 text-ink"}`}>
             {i + 1}. {s}
           </li>
         ))}

@@ -9,7 +9,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Book Your Date",
   description: "Book bridal makeup, party makeup or a saree class at Divi's Glow Studio.",
-  robots: { index: false },
+  alternates: { canonical: "/book" },
 };
 
 export default async function BookPage() {

@@ -1,0 +1,41 @@
+// Lighthouse gate (spec 11/17): mobile emulation, every category must score >= 90 on each page.
+//   LH_BASE=http://localhost:3000 npm run lighthouse -w apps/web [-- /bridal /book]
+// Uses Playwright's Chromium (npx playwright install chromium). Exit code 1 if any score is under the budget.
+import { chromium } from "@playwright/test";
+import { launch } from "chrome-launcher";
+import lighthouse from "lighthouse";
+
+const BASE = (process.env.LH_BASE ?? "http://localhost:3000").replace(/\/$/, "");
+const MIN = Number(process.env.LH_MIN ?? 90);
+const pages = process.argv.slice(2).length ? process.argv.slice(2) : ["/", "/bridal", "/classes", "/gallery", "/contact", "/book"];
+const RUNS = Number(process.env.LH_RUNS ?? 1); // lab scores are noisy: use LH_RUNS=3 for the median
+const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+const CATS = ["performance", "accessibility", "best-practices", "seo"];
+
+const chrome = await launch({ chromePath: chromium.executablePath(), chromeFlags: ["--headless=new", "--no-sandbox"] });
+let failed = false;
+try {
+  for (const p of pages) {
+    const runs = [];
+    for (let i = 0; i < RUNS; i++) runs.push((await lighthouse(`${BASE}${p}`, { port: chrome.port, output: "json", logLevel: "error", onlyCategories: CATS })).lhr);
+    const lhr = runs.sort((x, y) => (x.categories.performance.score ?? 0) - (y.categories.performance.score ?? 0))[Math.floor(runs.length / 2)];
+    const scores = Object.fromEntries(CATS.map((c) => [c, Math.round(median(runs.map((r) => r.categories[c].score ?? 0)) * 100)]));
+    const bad = CATS.filter((c) => scores[c] < MIN);
+    failed ||= bad.length > 0;
+    const a = lhr.audits;
+    console.log(
+      `${bad.length ? "FAIL" : "ok  "} ${p.padEnd(10)} perf ${scores.performance} a11y ${scores.accessibility} bp ${scores["best-practices"]} seo ${scores.seo}` +
+        `  LCP ${a["largest-contentful-paint"].displayValue} CLS ${a["cumulative-layout-shift"].displayValue} TBT ${a["total-blocking-time"].displayValue}`,
+    );
+    if (bad.length && process.env.LH_VERBOSE) {
+      for (const c of bad)
+        for (const ref of lhr.categories[c].auditRefs) {
+          const au = lhr.audits[ref.id];
+          if (au.score !== null && au.score < 0.9 && ref.weight > 0) console.log(`      - [${c}] ${au.title}: ${au.displayValue ?? ""}`);
+        }
+    }
+  }
+} finally {
+  await chrome.kill();
+}
+process.exit(failed ? 1 : 0);

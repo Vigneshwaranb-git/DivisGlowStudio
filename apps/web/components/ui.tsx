@@ -43,7 +43,7 @@ export function Section({
   id?: string;
 }) {
   return (
-    <section id={id} className={tone === "blush" ? "bg-blush/50" : ""}>
+    <section id={id} className={tone === "blush" ? "bg-blush/50 [&_.text-ink-muted]:text-ink/85" : ""}>
       <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
         {(title || eyebrow) && (
           <Reveal className="mx-auto mb-12 max-w-2xl text-center">

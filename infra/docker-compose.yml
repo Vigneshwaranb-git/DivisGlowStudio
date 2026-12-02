@@ -22,7 +22,7 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://dgs:dgs@db:5432/dgs
       REDIS_URL: redis://redis:6379/0
-      CORS_ORIGINS: http://localhost:3000
+      CORS_ORIGINS: http://localhost:3000,http://localhost:3100,http://localhost:3200  # 3100/3200: Playwright QA
       FRONTEND_REVALIDATE_URL: http://web:3000/api/revalidate
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:-dev-only-revalidate-secret}
     ports: ["8000:8000"]
