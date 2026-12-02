@@ -16,10 +16,15 @@ services:
     ports: ["6379:6379"]
   api:
     build: ../apps/api
-    env_file: ../.env
+    env_file:
+      - path: ../.env
+        required: false
     environment:
       DATABASE_URL: postgresql+asyncpg://dgs:dgs@db:5432/dgs
       REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: http://localhost:3000
+      FRONTEND_REVALIDATE_URL: http://web:3000/api/revalidate
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-dev-only-revalidate-secret}
     ports: ["8000:8000"]
     depends_on:
       db: { condition: service_healthy }
@@ -28,7 +33,9 @@ services:
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
   worker:
     build: ../apps/api
-    env_file: ../.env
+    env_file:
+      - path: ../.env
+        required: false
     environment:
       DATABASE_URL: postgresql+asyncpg://dgs:dgs@db:5432/dgs
       REDIS_URL: redis://redis:6379/0
@@ -38,5 +45,18 @@ services:
     volumes: ["../apps/api:/srv"]
     # -B embeds the beat scheduler: fine for dev. In production run worker and beat separately.
     command: celery -A app.workers.celery_app worker -B -l info
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+        NEXT_PUBLIC_SITE_URL: http://localhost:3000
+        NEXT_PUBLIC_APP_ENV: development
+    environment:
+      API_INTERNAL_URL: http://api:8000/api/v1
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-dev-only-revalidate-secret}
+    ports: ["3000:3000"]
+    depends_on: [api]
 volumes:
   pgdata:

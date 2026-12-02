@@ -30,3 +30,15 @@ API: `ruff check . && mypy app && pytest`  ·  Web: `npm run lint:web && npm run
 Phase 0–1 done: monorepo, CI, brand tokens, full DB schema + initial migration, API skeleton
 (health, admin auth), web shell (header, footer, mobile action bar, SEO files).
 Next: Phase 2 marketing pages. Business details marked `[TBD]` in the spec must be confirmed before launch.
+
+## Run the whole site locally in Docker
+
+```bash
+docker compose -f infra/docker-compose.yml up -d --build   # db, redis, api, worker and web
+npm run seed:demo                                          # fake [DEMO] content (safe to repeat)
+```
+
+Site: http://localhost:3000 · API docs: http://localhost:8000/docs · Admin: http://localhost:3000/admin
+(create the owner once with `python -m app.db.seed`, see below; `.env` is optional for local use).
+After changing web code, rebuild with `docker compose -f infra/docker-compose.yml up -d --build web`.
+Stop with `docker compose -f infra/docker-compose.yml down` (add `-v` to also delete the database).

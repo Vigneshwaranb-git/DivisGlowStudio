@@ -1,0 +1,16 @@
+**/node_modules
+**/.next
+**/.next-e2e
+**/.next-apidown
+**/test-results
+**/playwright-report
+**/__pycache__
+**/*.egg-info
+.git
+.env
+.env.*
+!.env.example
+brand-source
+docs/screenshots
+apps/web/e2e/.auth
+apps/web/public/placeholders/incoming
