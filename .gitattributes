@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# scripts with a shebang must keep LF endings (a CRLF shebang breaks the loader)
+*.mjs text eol=lf
+*.sh text eol=lf
