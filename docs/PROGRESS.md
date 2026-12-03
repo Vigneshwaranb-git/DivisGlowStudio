@@ -212,6 +212,21 @@ bulk gallery upload, notifications (Phase 5), Playwright end-to-end tests, a vis
   products, ...) left unpublished with a `[TBD]` answer for the owner. The launch check fails if a published FAQ has `[TBD]`.
 - Launch check now also fails on live area pages that still contain `[DEMO]`.
 
+## Phase 9: Launch hardening (code complete)
+- **Two-step sign-in (TOTP)**: any admin user can turn it on at Admin > Security (authenticator app + 8 one-time recovery
+  codes). Password alone then returns a 5-minute token, and `/login/2fa` finishes the sign-in. Codes cannot be replayed, the
+  secret is encrypted at rest, recovery codes are stored hashed, turning it off needs password + code, and the owner can
+  reset a locked-out teammate (Admin > Users). Standard library only (RFC 6238 test vectors pass). **The owner should turn it
+  on before launch.** Migration 0008.
+- **Enquiry to booking**: Admin > Enquiries > "Create booking" runs the normal booking rules (capacity, holds, request/instant
+  mode), carries the enquiry's source into reports and marks the enquiry converted.
+- **Gallery**: "Add many photos" (multi-select upload into a category) and move up/down buttons to reorder.
+- Login form now says "Too many attempts" instead of a raw 429.
+- **Not done (deliberately)**: moving image processing to the worker. It already runs off the web event loop and bulk uploads go
+  one photo at a time, so it is not a launch risk; revisit if uploads feel slow with real 10 MB photos.
+- Tests: 19 backend (RFC vectors, full 2FA flow, replay, recovery codes, owner reset, enquiry conversion, bulk/reorder),
+  browser tests for two-step sign-in and enquiry conversion.
+
 ## Razorpay (test mode): verification still pending
 `.env` was not found on this machine, so nothing has been run against real Razorpay yet. Steps and a one-command
 smoke test (`python -m app.tools.razorpay_smoke --base-url <ngrok url>`) are in `docs/RAZORPAY_TESTING.md`.

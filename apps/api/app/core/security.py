@@ -9,7 +9,7 @@ from argon2.exceptions import VerifyMismatchError
 from app.core.config import get_settings
 
 _hasher = PasswordHasher()
-TokenKind = Literal["access", "refresh"]
+TokenKind = Literal["access", "refresh", "mfa"]
 
 
 def hash_password(password: str) -> str:
@@ -25,11 +25,12 @@ def verify_password(password: str, hashed: str) -> bool:
 
 def create_token(subject: str, role: str, kind: TokenKind) -> str:
     s = get_settings()
-    delta = (
-        timedelta(minutes=s.access_token_minutes)
-        if kind == "access"
-        else timedelta(days=s.refresh_token_days)
-    )
+    if kind == "access":
+        delta = timedelta(minutes=s.access_token_minutes)
+    elif kind == "mfa":
+        delta = timedelta(minutes=5)  # time to type the authenticator code
+    else:
+        delta = timedelta(days=s.refresh_token_days)
     payload = {"sub": subject, "role": role, "kind": kind, "exp": datetime.now(UTC) + delta}
     return jwt.encode(payload, s.jwt_secret, algorithm=s.jwt_algorithm)
 

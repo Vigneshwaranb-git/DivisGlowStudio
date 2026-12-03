@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useDialogs } from "./dialogs";
 import { Pill, ResourceManager } from "./resource-manager";
-import { adminCall, send } from "@/lib/admin-api";
+import { adminCall, send, uploadMedia } from "@/lib/admin-api";
 import { formatDate, formatDateTime, formatRupees } from "@/lib/format";
 
 type R = { id: string } & Record<string, unknown>;
@@ -153,9 +153,86 @@ function Thumb({ url }: { url: string | null }) {
   return <img src={url} alt="" className="h-16 w-12 rounded object-cover" />;
 }
 type G = R & { url: string | null; before_url: string | null; category: string; caption: string | null; look_name: string | null; is_published: boolean; is_featured: boolean };
+/** Pick many photos at once: each is uploaded and processed, then they are added to the gallery in order. */
+function BulkUpload({ onDone }: { onDone: () => void }) {
+  const dialogs = useDialogs();
+  const [category, setCategory] = useState("bridal");
+  const [progress, setProgress] = useState<string | null>(null);
+
+  async function onFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (!files.length) return;
+    const ids: string[] = [];
+    const failed: string[] = [];
+    for (const [i, f] of files.entries()) {
+      setProgress(`Uploading ${i + 1} of ${files.length}…`);
+      try {
+        ids.push((await uploadMedia(f)).id);
+      } catch (err) {
+        failed.push(`${f.name}: ${(err as Error).message}`);
+      }
+    }
+    try {
+      for (let i = 0; i < ids.length; i += 50) await adminCall("/admin/gallery/bulk", send("POST", { category, media_ids: ids.slice(i, i + 50) }));
+    } catch (err) {
+      failed.push((err as Error).message);
+    }
+    setProgress(null);
+    await dialogs.confirm({
+      title: failed.length ? "Some photos were not added" : "Photos added",
+      message: `${ids.length} of ${files.length} added to "${category}".${failed.length ? ` Problems: ${failed.slice(0, 3).join("; ")}` : ""}`,
+      confirmLabel: "OK",
+    });
+    onDone();
+  }
+
+  return (
+    <div className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-gold-light bg-white p-4">
+      <div>
+        <label htmlFor="bulk-cat" className="block text-sm font-semibold">Add many photos to</label>
+        <select id="bulk-cat" value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1 min-h-11 rounded-xl border border-gold-light bg-white px-3">
+          {GALLERY_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+        </select>
+      </div>
+      <div>
+        <label htmlFor="bulk-files" className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-plum px-5 text-sm font-semibold text-ivory focus-within:outline focus-within:outline-2">
+          {progress ?? "Choose photos"}
+          <input id="bulk-files" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={!!progress} onChange={onFiles} className="sr-only" />
+        </label>
+      </div>
+      <p className="text-sm text-ink-muted">Each photo is resized, stripped of location data and watermarked. You can then reorder them below.</p>
+    </div>
+  );
+}
+
 export function GalleryScreen() {
+  const dialogs = useDialogs();
+  const [version, setVersion] = useState(0);
+  async function move(g: G, dir: -1 | 1, reload: () => Promise<void>) {
+    try {
+      const list = await adminCall<G[]>("/admin/gallery");
+      const i = list.findIndex((x) => x.id === g.id);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      await adminCall("/admin/gallery/reorder", send("POST", { ids: list.map((x) => x.id) }));
+      await reload();
+    } catch (e) {
+      await dialogs.confirm({ title: "Could not reorder", message: (e as Error).message, confirmLabel: "OK" });
+    }
+  }
+  const arrow = "min-h-11 min-w-11 rounded-full border border-plum px-3 text-plum";
   return (
     <ResourceManager<G>
+      key={version}
+      rowActions={(g, reload) => (
+        <span className="inline-flex gap-1">
+          <button type="button" aria-label={`Move ${g.caption ?? g.category} photo earlier`} className={arrow} onClick={() => move(g, -1, reload)}>↑</button>
+          <button type="button" aria-label={`Move ${g.caption ?? g.category} photo later`} className={arrow} onClick={() => move(g, 1, reload)}>↓</button>
+        </span>
+      )}
+      headerExtra={<BulkUpload onDone={() => setVersion((v) => v + 1)} />}
       title="Gallery"
       noun="photo"
       path="/admin/gallery"
@@ -273,13 +350,31 @@ export const CouponsScreen = () => (
   />
 );
 
-type U = R & { name: string; email: string; role: string; is_active: boolean; last_login_at: string | null };
-export const UsersScreen = () => (
+type U = R & { two_factor?: boolean; name: string; email: string; role: string; is_active: boolean; last_login_at: string | null };
+export const UsersScreen = () => {
+  const dialogs = useDialogs();
+  return (
   <ResourceManager<U>
+    rowActions={(u, reload) =>
+      u.two_factor ? (
+        <button
+          type="button"
+          className="min-h-11 rounded-full border border-plum px-4 text-sm font-semibold text-plum"
+          onClick={async () => {
+            if (!(await dialogs.confirm({ title: "Reset two-step sign-in?", message: `${u.name} will be able to sign in with just their password until they set it up again. Only do this if they lost their phone and recovery codes.`, confirmLabel: "Reset", danger: true }))) return;
+            try { await adminCall(`/admin/users/${u.id}/2fa/reset`, send("POST")); await reload(); } catch (e) { await dialogs.confirm({ title: "Could not reset", message: (e as Error).message, confirmLabel: "OK" }); }
+          }}
+        >
+          Reset two-step
+        </button>
+      ) : null
+    }
     title="Users" noun="user" path="/admin/users" canDelete={false} defaults={{ role: "staff" }}
     columns={[
       { header: "Name", cell: (u) => <><strong>{u.name}</strong><br /><span className="text-ink-muted">{u.email}</span></> },
       { header: "Role", cell: (u) => u.role },
+      { header: "Two-step", cell: (u) => (u.two_factor ? "On" : "Off") },
+      { header: "Two-step", cell: (u) => (u.two_factor ? "On" : "Off") },
       { header: "Last sign-in", cell: (u) => (u.last_login_at ? formatDateTime(u.last_login_at) : "Never") },
       { header: "Status", cell: (u) => <Pill on={u.is_active} yes="Active" no="Deactivated" /> },
     ]}
@@ -297,11 +392,57 @@ export const UsersScreen = () => (
       return out;
     }}
   />
-);
+  );
+};
 
 type Enq = R & { name: string; phone: string; message: string | null; service_interest: string | null; event_date: string | null; status: string; created_at: string };
-export const EnquiriesScreen = () => (
+type PubService = { id: string; name: string; booking_mode: string };
+type PubClass = { name: string; batches: { id: string; starts_at: string; seats_left: number }[] };
+
+export const EnquiriesScreen = () => {
+  const dialogs = useDialogs();
+  async function createBooking(e: Enq, reload: () => Promise<void>) {
+    let services: PubService[] = [];
+    let classes: PubClass[] = [];
+    try {
+      [services, classes] = await Promise.all([adminCall<PubService[]>("/services"), adminCall<PubClass[]>("/classes")]);
+    } catch (err) {
+      await dialogs.confirm({ title: "Could not load services", message: (err as Error).message, confirmLabel: "OK" });
+      return;
+    }
+    const batches = classes.flatMap((c) => c.batches.map((b) => ({ value: b.id, label: `${c.name} · ${formatDateTime(b.starts_at)} (${b.seats_left} seats left)` })));
+    await dialogs.form({
+      title: `Create a booking for ${e.name}`,
+      description: "Uses the normal booking rules (availability, capacity). Choose a service and date, or a class batch.",
+      submitLabel: "Create booking",
+      initial: { booking_type: "service", event_date: e.event_date ?? "" },
+      fields: [
+        { name: "booking_type", label: "Type", type: "select", required: true, options: [{ value: "service", label: "Service (needs a date)" }, { value: "class", label: "Class (needs a batch)" }] },
+        { name: "service_id", label: "Service", type: "select", options: [{ value: "", label: "(not a service)" }, ...services.map((s) => ({ value: s.id, label: `${s.name}${s.booking_mode === "request" ? " (request)" : ""}` }))] },
+        { name: "event_date", label: "Event date", type: "date" },
+        { name: "class_batch_id", label: "Class batch", type: "select", options: [{ value: "", label: "(not a class)" }, ...batches] },
+        { name: "notes", label: "Notes (optional)", type: "textarea", help: "Empty = the enquiry message is used." },
+      ],
+      submit: async (v) => {
+        const body: Record<string, unknown> = { booking_type: v.booking_type };
+        if (v.booking_type === "service") { body.service_id = v.service_id || undefined; body.event_date = v.event_date || undefined; }
+        else body.class_batch_id = v.class_batch_id || undefined;
+        if (v.notes) body.notes = v.notes;
+        const r = await adminCall<{ ref_code: string; status: string }>(`/admin/enquiries/${e.id}/convert`, send("POST", body));
+        await dialogs.confirm({ title: "Booking created", message: `Reference ${r.ref_code} (${r.status.replaceAll("_", " ")}). Find it under Bookings.`, confirmLabel: "OK" });
+      },
+    });
+    await reload();
+  }
+  return (
   <ResourceManager<Enq>
+    rowActions={(e, reload) =>
+      e.status !== "converted" && e.status !== "closed" ? (
+        <button type="button" className="min-h-11 rounded-full bg-plum px-4 text-sm font-semibold text-ivory" onClick={() => createBooking(e, reload)}>
+          Create booking
+        </button>
+      ) : null
+    }
     title="Enquiries" noun="enquiry" path="/admin/enquiries" canDelete={false} canCreate={false} emptyText="No enquiries yet."
     columns={[
       { header: "From", cell: (e) => <><strong>{e.name}</strong><br /><a className="underline" href={`tel:${e.phone}`}>{e.phone}</a></> },
@@ -311,7 +452,8 @@ export const EnquiriesScreen = () => (
     ]}
     fields={() => [{ name: "status", label: "Status", type: "select", required: true, options: ["new", "contacted", "converted", "closed"].map((s) => ({ value: s, label: s })) }]}
   />
-);
+  );
+};
 
 // ---------------------------------------------------------------- site content
 export function SettingsScreen() {

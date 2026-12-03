@@ -38,6 +38,7 @@ Cloudflare R2 (media), Resend (email), Sentry + uptime monitor. Use Mumbai/Singa
   reminders (08:00), Instagram sync and token refresh.
 - [ ] Register the Razorpay webhook `https://<api>/api/v1/webhooks/razorpay`
   (events `payment.captured`, `payment.failed`, `refund.processed`, `refund.failed`) with the live secret.
+- [ ] **Owner two-step sign-in turned on** (Admin > Security) and the recovery codes stored safely (not on the same phone). Staff too, ideally.
 - [ ] HTTPS + HSTS everywhere. Security headers and a CSP are set by Next.js (`next.config.ts`) and FastAPI; if you add
   analytics or another third-party script, add its origin to the CSP first.
 - [ ] Backups: daily Postgres backups, **a restore test before launch and weekly after**, R2 object versioning on.

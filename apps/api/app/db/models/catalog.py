@@ -2,6 +2,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     DateTime,
@@ -26,6 +27,11 @@ class User(Base, IdMixin, TimestampMixin):
     role: Mapped[str] = mapped_column(String(10), default="staff")
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # two-factor sign-in (TOTP). The secret is stored encrypted; recovery codes only as hashes.
+    totp_secret_enc: Mapped[str | None] = mapped_column(String(255))
+    totp_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)
+    recovery_codes: Mapped[list | None] = mapped_column(JsonB)
 
 
 class Media(Base, IdMixin, TimestampMixin):

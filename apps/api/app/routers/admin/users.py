@@ -35,6 +35,7 @@ class UserOut(BaseModel):
     role: str
     is_active: bool
     last_login_at: datetime | None
+    two_factor: bool = False
 
 
 class UserIn(BaseModel):
@@ -72,6 +73,7 @@ def _out(u: User) -> UserOut:
         role=u.role,
         is_active=u.is_active,
         last_login_at=u.last_login_at,
+        two_factor=u.totp_enabled,
     )
 
 
@@ -148,5 +150,21 @@ async def update_user(
             for k, v in body.model_dump(exclude_unset=True).items()
         },
     )
+    await session.commit()
+    return _out(u)
+
+
+@router.post("/{user_id}/2fa/reset", response_model=UserOut)
+async def reset_two_factor(
+    user_id: uuid.UUID,
+    actor: User = Depends(owner_only),
+    session: AsyncSession = Depends(get_session),
+):
+    """For a teammate who lost their phone and recovery codes: they can set 2FA up again."""
+    u = await session.get(User, user_id)
+    if u is None:
+        raise HTTPException(404, "User not found")
+    u.totp_enabled, u.totp_secret_enc, u.totp_last_step, u.recovery_codes = False, None, None, None
+    audit(session, actor, "2fa.reset", "user", u.id, {"email": u.email})
     await session.commit()
     return _out(u)

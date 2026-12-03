@@ -6,11 +6,11 @@ public business details, so they are owner-only.
 
 import re
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -31,6 +31,10 @@ from app.db.session import get_session
 from app.routers.admin.common import HTTP_URL_RE, audit, changes
 from app.routers.deps import current_user, owner_only
 from app.routers.public.content import GALLERY_CATEGORIES
+from app.schemas.booking import BookingIn, CustomerIn
+from app.schemas.tracking import Tracking
+from app.services.booking import BookingError, create_booking
+from app.services.notify import triggers
 from app.services.revalidate import revalidate
 
 router = APIRouter(prefix="/admin", tags=["admin-content"])
@@ -249,6 +253,42 @@ async def create_gallery_item(
     await session.commit()
     await revalidate("gallery")
     return await _gallery_out(session, g)
+
+
+class GalleryBulkIn(BaseModel):
+    category: Literal[*GALLERY_CATEGORIES]  # type: ignore[valid-type]
+    media_ids: list[uuid.UUID] = Field(min_length=1, max_length=50)
+    is_published: bool = True
+
+
+@router.post("/gallery/bulk", response_model=list[GalleryOut], status_code=201)
+async def create_gallery_items_bulk(
+    body: GalleryBulkIn,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Add many uploaded photos at once, after the current last item, in the order given."""
+    if len(set(body.media_ids)) != len(body.media_ids):
+        raise HTTPException(422, "The same image is listed twice")
+    for mid in body.media_ids:
+        if not await session.get(Media, mid):
+            raise HTTPException(422, "Image not found in the media library")
+    last = await session.scalar(select(func.coalesce(func.max(GalleryItem.sort_order), 0)))
+    created = []
+    for i, mid in enumerate(body.media_ids, start=1):
+        g = GalleryItem(
+            media_id=mid,
+            category=body.category,
+            sort_order=int(last or 0) + i * 10,
+            is_published=body.is_published,
+        )
+        session.add(g)
+        created.append(g)
+    await session.flush()
+    audit(session, user, "gallery.bulk_create", "gallery_item", None, {"count": len(created)})
+    await session.commit()
+    await revalidate("gallery")
+    return [await _gallery_out(session, g) for g in created]
 
 
 @router.put("/gallery/{item_id}", response_model=GalleryOut)
@@ -485,6 +525,59 @@ async def list_enquiries(
         )
         for e in await session.scalars(q)
     ]
+
+
+class EnquiryConvertIn(BaseModel):
+    booking_type: Literal["service", "class"]
+    service_id: uuid.UUID | None = None
+    class_batch_id: uuid.UUID | None = None
+    event_date: date | None = None
+    start_at: datetime | None = None
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+@router.post("/enquiries/{enquiry_id}/convert", status_code=201)
+async def convert_enquiry(
+    enquiry_id: uuid.UUID,
+    body: EnquiryConvertIn,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Turn an enquiry into a booking using the normal booking rules (capacity, holds, modes)."""
+    e = await session.get(Enquiry, enquiry_id)
+    if e is None:
+        raise HTTPException(404, "Enquiry not found")
+    if e.booking_id:
+        raise HTTPException(409, "This enquiry already has a booking")
+    tracking = Tracking.lenient(e.tracking)
+    try:
+        data = BookingIn(
+            booking_type=body.booking_type,
+            service_id=body.service_id,
+            class_batch_id=body.class_batch_id,
+            event_date=body.event_date,
+            start_at=body.start_at,
+            customer=CustomerIn(name=e.name, phone=e.phone, email=e.email, whatsapp_opt_in=False),
+            notes=body.notes or (e.message or "")[:1000] or None,
+            source=None if tracking and tracking.source_label() else "enquiry",
+            tracking=e.tracking if isinstance(e.tracking, dict) else None,  # the schema cleans it
+            accept_policies=True,  # the studio books on the customer's behalf
+        )
+    except ValidationError as err:
+        detail = [{"loc": list(x["loc"]), "msg": x["msg"]} for x in err.errors()]
+        raise HTTPException(422, detail) from err
+    try:
+        booking = await create_booking(session, data)
+        await triggers.on_booking_created(session, booking)
+        e.status, e.booking_id = "converted", booking.id
+        audit(session, user, "enquiry.convert", "enquiry", e.id, {"booking": booking.ref_code})
+        await session.commit()
+    except BookingError as err:
+        await session.rollback()
+        raise HTTPException(err.http_status, {"code": err.code, "message": err.message}) from err
+    if booking.booking_type == "class":
+        await revalidate("classes")
+    return {"booking_id": str(booking.id), "ref_code": booking.ref_code, "status": booking.status}
 
 
 @router.patch("/enquiries/{enquiry_id}", response_model=EnquiryOut)

@@ -60,7 +60,10 @@ export type Summary = {
 const post = (body?: unknown): RequestInit => ({ method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
 export const send = (method: "POST" | "PUT" | "PATCH" | "DELETE", body?: unknown): RequestInit => ({ method, body: body === undefined ? undefined : JSON.stringify(body) });
 
-export const adminLogin = (email: string, password: string) => adminCall<{ name: string; role: string }>("/admin/auth/login", post({ email, password }));
+export type LoginResult = { mfa_required: boolean; mfa_token?: string | null; name?: string | null; role?: string | null };
+export const adminLogin = (email: string, password: string) => adminCall<LoginResult>("/admin/auth/login", post({ email, password }));
+export const adminLogin2fa = (mfa_token: string, code: string) =>
+  adminCall<{ name: string; role: string }>("/admin/auth/login/2fa", post({ mfa_token, code }));
 export const adminLogout = () => adminCall<void>("/admin/auth/logout", post());
 export const adminMe = () => adminCall<{ name: string; role: string }>("/admin/auth/me");
 export const adminSummary = () => adminCall<Summary>("/admin/reports/summary");
