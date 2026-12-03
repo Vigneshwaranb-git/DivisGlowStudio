@@ -11,6 +11,7 @@ from sqlalchemy import select
 
 from app.core.security import hash_password
 from app.db.models import ServiceCategory, SiteSetting, User
+from app.db.seed_faqs import seed_faqs
 from app.db.session import SessionLocal
 
 CATEGORIES = [
@@ -50,6 +51,7 @@ async def main() -> None:
             business.value = current
         if not await s.get(SiteSetting, "advance_percent_default"):
             s.add(SiteSetting(key="advance_percent_default", value=30))
+        await seed_faqs(s)  # starter FAQs: factual ones published, the rest drafts for the owner
         await s.commit()
 
 

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { PolicyPage } from "@/components/policy-page";
+import { getSettings } from "@/lib/api";
+import { cancellation } from "@/lib/policies";
 
-// Not indexed until the real policy text is published (launch blocker).
-export const metadata: Metadata = { title: "Cancellation & Refund Policy", robots: { index: false } };
+export const revalidate = 300;
+// Plain-language policy pages need no search ranking of their own
+export const metadata: Metadata = { title: cancellation.title, robots: { index: false } };
 
-export default function Page() {
-  return <PolicyPage title="Cancellation & Refund Policy" />;
+export default async function Page() {
+  return <PolicyPage policy={cancellation} settings={await getSettings()} />;
 }

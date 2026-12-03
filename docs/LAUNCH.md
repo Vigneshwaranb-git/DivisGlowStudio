@@ -9,7 +9,8 @@ Items marked (studio) need the studio owner; the rest are engineering.
   `npm run check:placeholders` with `NEXT_PUBLIC_APP_ENV=production`).
 - [ ] Packages, add-ons, prices, advance %, class details and batches entered (all `[TBD]` gone).
 - [ ] Business details in Settings: address, Google Maps link, phone, WhatsApp number, hours, email, service areas.
-- [ ] Policies reviewed and published (cancellation/refund, privacy, terms); GST details if applicable.
+- [ ] Policies: every `[TBD: ...]` in `lib/policies.ts` filled (production build fails until then) and the text reviewed by a lawyer; GST details if applicable.
+- [ ] Area pages for the towns you serve, with unique copy (`docs/LOCATIONS.md`); demo pages removed.
 - [ ] Real testimonials (with permission), FAQs (10-15), About story, verifiable stats only.
 - [ ] Domain bought; DNS on Cloudflare.
 - [ ] Razorpay: KYC done, live keys issued. Test-mode smoke test passed first (`docs/RAZORPAY_TESTING.md`).

@@ -53,16 +53,39 @@ export async function findReferences(root) {
   return refs;
 }
 
+/** Policy text that still needs the owner's decision: lines in lib/policies.ts with a TBD marker. */
+export async function findPolicyTbd(root) {
+  const file = path.join(root, "lib", "policies.ts");
+  if (!existsSync(file)) return [];
+  const MARK = "[" + "TBD";
+  const out = [];
+  const lines = (await readFile(file, "utf8")).split("\n");
+  lines.forEach((raw, i) => {
+    const line = raw.replace("\r", "");
+    const t = line.trim();
+    if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*")) return; // comments
+    let from = 0;
+    for (;;) {
+      const at = line.indexOf(MARK, from);
+      if (at === -1) break;
+      const end = line.indexOf("]", at);
+      out.push({ file: "lib/policies.ts", line: i + 1, ref: line.slice(at, end === -1 ? at + 60 : end + 1).slice(0, 60) });
+      from = end === -1 ? line.length : end + 1;
+    }
+  });
+  return out;
+}
+
 export function shouldEnforce(env = process.env, argv = process.argv) {
   return argv.includes("--enforce") || [env.APP_ENV, env.NEXT_PUBLIC_APP_ENV, env.VERCEL_ENV].includes("production");
 }
 
 async function main() {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  const refs = await findReferences(root);
+  const refs = [...(await findReferences(root)), ...(await findPolicyTbd(root))];
   const enforce = shouldEnforce();
   if (!refs.length) {
-    console.log("placeholder check: OK, no placeholder media is referenced");
+    console.log("placeholder check: OK, no placeholder media or unfinished policy text");
     return;
   }
   const list = refs.map((r) => `  ${r.file}:${r.line}  ${r.ref}`).join("\n");

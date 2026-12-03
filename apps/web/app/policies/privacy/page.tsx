@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { PolicyPage } from "@/components/policy-page";
+import { getSettings } from "@/lib/api";
+import { privacy } from "@/lib/policies";
 
-// Not indexed until the real policy text is published (launch blocker).
-export const metadata: Metadata = { title: "Privacy Policy", robots: { index: false } };
+export const revalidate = 300;
+// Plain-language policy pages need no search ranking of their own
+export const metadata: Metadata = { title: privacy.title, robots: { index: false } };
 
-export default function Page() {
-  return <PolicyPage title="Privacy Policy" />;
+export default async function Page() {
+  return <PolicyPage policy={privacy} settings={await getSettings()} />;
 }

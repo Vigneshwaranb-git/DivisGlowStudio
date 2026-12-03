@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { getAllGalleryItems, getClasses, getServices } from "@/lib/api";
+import { getAllGalleryItems, getClasses, getLocations, getServices } from "@/lib/api";
+import { locationPath } from "@/lib/locations";
 import { site } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -11,7 +12,7 @@ const abs = (u: string) => (u.startsWith("http") ? u : `${site.url}${u}`);
 
 /** Page sitemap + image sitemap (gallery images listed on /gallery, covers on their own pages). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [services, classes, gallery] = await Promise.all([getServices(), getClasses(), getAllGalleryItems()]);
+  const [services, classes, gallery, areas] = await Promise.all([getServices(), getClasses(), getAllGalleryItems(), getLocations()]);
 
   const galleryImages = gallery
     .filter((g) => !g.media.is_placeholder) // never advertise sample images to search engines
@@ -36,6 +37,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: c.updated_at ?? undefined,
       ...(c.cover_url && { images: [abs(c.cover_url)] }),
     });
+  }
+  for (const a of areas) {
+    entries.push({ url: `${site.url}${locationPath(a.slug)}`, lastModified: a.updated_at ?? undefined });
   }
   return entries;
 }

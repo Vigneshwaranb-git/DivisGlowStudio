@@ -5,7 +5,8 @@ import { Instagram } from "lucide-react";
 import logoLight from "@/public/brand/logo-light.png";
 import { site } from "@/lib/site";
 import { formatAddress, instagramHandle, instagramUrl, phoneNumber, socialLinks } from "@/lib/settings";
-import type { SiteSettings } from "@/lib/types";
+import { locationPath } from "@/lib/locations";
+import type { LocationSummary, SiteSettings } from "@/lib/types";
 
 const policies = [
   { href: "/policies/cancellation", label: "Cancellation & Refunds" },
@@ -13,7 +14,7 @@ const policies = [
   { href: "/policies/terms", label: "Terms" },
 ];
 
-export function Footer({ settings }: { settings: SiteSettings }) {
+export function Footer({ settings, areas = [] }: { settings: SiteSettings; areas?: LocationSummary[] }) {
   const address = formatAddress(settings.business?.address);
   const phone = phoneNumber(settings);
   const hours = settings.hours ?? [];
@@ -78,6 +79,20 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           </ul>
         </nav>
       </div>
+      {areas.length > 0 && (
+        <div className="mx-auto max-w-6xl px-4 pb-8">
+          <nav aria-label="Areas we serve" className="text-sm">
+            <p className="mb-3 font-semibold text-gold-light">Areas we serve</p>
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              {areas.map((a) => (
+                <li key={a.slug}>
+                  <Link href={locationPath(a.slug)}>Bridal makeup in {a.town}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      )}
       <div className="border-t border-gold/30 py-4 text-center text-xs text-gold-light">
         © {new Date().getFullYear()} {site.name}. All rights reserved.
       </div>

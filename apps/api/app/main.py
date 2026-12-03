@@ -15,12 +15,21 @@ from app.routers.admin import calendar as admin_calendar
 from app.routers.admin import catalog as admin_catalog
 from app.routers.admin import content as admin_content
 from app.routers.admin import instagram as admin_instagram
+from app.routers.admin import locations as admin_locations
 from app.routers.admin import media as admin_media
 from app.routers.admin import notifications as admin_notifications
 from app.routers.admin import refunds as admin_refunds
 from app.routers.admin import reports as admin_reports
 from app.routers.admin import users as admin_users
-from app.routers.public import availability, bookings, catalog, content, enquiries, instagram
+from app.routers.public import (
+    availability,
+    bookings,
+    catalog,
+    content,
+    enquiries,
+    instagram,
+)
+from app.routers.public import locations as public_locations
 from app.routers.webhooks import razorpay
 
 settings = get_settings()
@@ -72,11 +81,13 @@ app.include_router(admin_content.router, prefix="/api/v1")
 app.include_router(admin_users.router, prefix="/api/v1")
 app.include_router(admin_refunds.router, prefix="/api/v1")
 app.include_router(admin_reports.router, prefix="/api/v1")
+app.include_router(admin_locations.router, prefix="/api/v1")
 app.include_router(admin_notifications.router, prefix="/api/v1")
 app.include_router(enquiries.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(content.router, prefix="/api/v1")
 app.include_router(instagram.router, prefix="/api/v1")
+app.include_router(public_locations.router, prefix="/api/v1")
 app.include_router(availability.router, prefix="/api/v1")
 app.include_router(bookings.router, prefix="/api/v1")
 app.include_router(razorpay.router, prefix="/api/v1")

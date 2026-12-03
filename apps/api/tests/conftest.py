@@ -143,3 +143,18 @@ def spy(monkeypatch):
     for mod in (m_bookings, m_catalog, m_content):
         monkeypatch.setattr(mod, "revalidate", fake)
     return calls
+
+
+@pytest.fixture
+def spy_locations(monkeypatch):
+    """Record site refreshes triggered by the location admin router."""
+    calls: list[tuple[str, ...]] = []
+
+    async def fake(*tags, **kw):
+        calls.append(tuple(tags))
+        return True
+
+    import app.routers.admin.locations as m_locations
+
+    monkeypatch.setattr(m_locations, "revalidate", fake)
+    return calls

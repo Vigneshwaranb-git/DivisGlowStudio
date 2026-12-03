@@ -10,7 +10,7 @@ import { ConsentBanner } from "@/components/consent-banner";
 import { ScrollUI } from "@/components/scroll-ui";
 import { SiteChrome } from "@/components/site-chrome";
 import { TopBar } from "@/components/top-bar";
-import { getSettingsSafe } from "@/lib/api";
+import { getLocations, getSettingsSafe } from "@/lib/api";
 import { site } from "@/lib/site";
 
 const cormorant = Cormorant_Garamond({
@@ -45,6 +45,7 @@ export const viewport: Viewport = { themeColor: "#4A1C3B" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettingsSafe();
+  const areas = await getLocations();
   return (
     <html lang="en-IN" className={`${cormorant.variable} ${manrope.variable} ${notoTamil.variable}`}>
       <body className="md:pb-0">
@@ -64,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </>
           }
           header={<Header />}
-          footer={<Footer settings={settings} />}
+          footer={<Footer settings={settings} areas={areas} />}
           actions={
             <>
               <FloatingActions settings={settings} />

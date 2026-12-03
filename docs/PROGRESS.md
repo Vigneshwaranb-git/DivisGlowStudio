@@ -7,6 +7,9 @@
   `payment.failed`, `refund.processed`), then run `python -m app.tools.razorpay_smoke --base-url <url>` and pay once by hand
   with the test card. Steps: `docs/RAZORPAY_TESTING.md`. Until this passes, payments are verified only against test fakes.
   Before go-live repeat with live keys and a real small payment + refund.
+- [ ] **Area pages** (studio): decide which towns you serve and write unique copy for each (`docs/LOCATIONS.md`); demo pages are dev-only.
+- [ ] **Legal text** (studio + lawyer): fill every `[TBD: ...]` in `lib/policies.ts` (the production build fails until done) and
+  review the Privacy, Terms and Cancellation pages; complete the 9 draft FAQs in Admin > FAQs and publish them.
 - [ ] **Analytics ids** (studio): GA4 Measurement ID, Meta Pixel ID, Meta Conversions API token; add the analytics tools and
   retention period to the privacy policy. Steps in `docs/ANALYTICS.md`. Verify in Events Manager > Test events before launch.
 - [ ] **WhatsApp provider + Resend account + approved templates** (deferred by the studio). Notifications run on the dev
@@ -195,6 +198,19 @@ bulk gallery upload, notifications (Phase 5), Playwright end-to-end tests, a vis
   (consent, attribution, event layer), 8 browser (nothing loads before consent, banner a11y, reject/accept, CSP, campaign
   travels with an enquiry).
 - Inert until configured: with no ids the banner, scripts and server events do nothing.
+
+## Phase 8: Location pages, legal pages and starter FAQs (code complete; content is the studio's)
+- **Area pages** (`/bridal-makeup-<town>`): admin-managed (Admin > Area pages), published only when the text is long enough,
+  about the town and not a near-copy of another town's page; own title/description, canonical, `areaServed` + breadcrumb +
+  FAQ structured data, real bridal packages, contact buttons, cross-links, footer and sitemap entries. Details: `docs/LOCATIONS.md`.
+- **Privacy Policy, Terms of Service, Cancellation & Refund Policy**: complete drafts (DPDP Act 2023; match what the site really
+  collects and which providers process it) in `lib/policies.ts`. Decisions only the studio can make are highlighted
+  `[TBD: ...]` markers (refund percentages and windows, retention periods, grievance contact, GST, jurisdiction, hosting
+  providers). **A production build fails until every marker is filled in.** Have a lawyer review the text before launch.
+- **Starter FAQs** (`python -m app.db.seed_faqs`, also run by `app.db.seed`): 10 factual answers published (how booking works,
+  the 10-minute hold, Razorpay, booking status, confirmations, classes, privacy) and 9 draft questions (prices, travel, trial,
+  products, ...) left unpublished with a `[TBD]` answer for the owner. The launch check fails if a published FAQ has `[TBD]`.
+- Launch check now also fails on live area pages that still contain `[DEMO]`.
 
 ## Razorpay (test mode): verification still pending
 `.env` was not found on this machine, so nothing has been run against real Razorpay yet. Steps and a one-command

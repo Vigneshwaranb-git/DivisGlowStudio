@@ -61,6 +61,13 @@ const nextConfig: NextConfig = {
     remotePatterns: cdnPatterns(),
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
+  // /bridal-makeup-<town> is served by app/areas/[slug]; the old internal path redirects to the pretty one
+  async rewrites() {
+    return [{ source: "/bridal-makeup-:slug", destination: "/areas/:slug" }];
+  },
+  async redirects() {
+    return [{ source: "/areas/:slug", destination: "/bridal-makeup-:slug", permanent: true }];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

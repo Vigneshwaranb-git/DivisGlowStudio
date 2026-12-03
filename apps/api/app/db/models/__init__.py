@@ -17,6 +17,7 @@ from .content import (
     Enquiry,
     Faq,
     GalleryItem,
+    Location,
     Notification,
     SiteSetting,
     Testimonial,
@@ -24,6 +25,7 @@ from .content import (
 from .instagram import InstagramAccount, InstagramPost
 
 __all__ = [
+    "Location",
     "AuditLog",
     "AvailabilityRule",
     "Base",

@@ -83,6 +83,17 @@ export type Testimonial = {
   source: string | null;
   media: MediaRef | null;
 };
+export type LocationSummary = { slug: string; town: string; updated_at: string | null };
+export type LocationPage = LocationSummary & {
+  headline: string | null;
+  intro: string;
+  body: string;
+  travel_note: string | null;
+  faqs: { q: string; a: string }[];
+  seo_title: string | null;
+  seo_description: string | null;
+};
+
 export type Faq = { id: string; group: string; question: string; answer_md: string };
 
 export type InstagramPost = {

@@ -1,0 +1,177 @@
+"""Location landing pages (owner only: this is SEO-critical copy). Pages publish only when the content is good enough."""
+
+import uuid
+from datetime import datetime
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field, StringConstraints, field_validator
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.models import Location, User
+from app.db.session import get_session
+from app.routers.admin.common import SLUG_RE, audit
+from app.routers.deps import owner_only
+from app.services import locations as svc
+from app.services.revalidate import revalidate
+
+router = APIRouter(prefix="/admin", tags=["admin-locations"])
+
+LocationSlug = Annotated[str, StringConstraints(pattern=SLUG_RE, min_length=2, max_length=60)]
+
+
+class LocationIn(BaseModel):
+    slug: LocationSlug  # the page lives at /bridal-makeup-<slug>
+    town: str = Field(min_length=2, max_length=80)
+    headline: str | None = Field(default=None, max_length=160)
+    intro: str = Field(default="", max_length=600)
+    body: str = Field(default="", max_length=6000)
+    travel_note: str | None = Field(default=None, max_length=1000)
+    faqs_text: str | None = Field(default=None, max_length=3000)
+    seo_title: str | None = Field(default=None, max_length=60)
+    seo_description: str | None = Field(default=None, max_length=155)
+    is_published: bool = False
+    sort_order: int = Field(default=0, ge=0, le=999)
+
+    @field_validator("faqs_text")
+    @classmethod
+    def faqs_ok(cls, v: str | None) -> str | None:
+        svc.parse_faqs(v)  # raises ValueError -> 422 with the line number
+        return v
+
+
+class LocationOut(LocationIn):
+    id: uuid.UUID
+    faqs: list[dict[str, str]]
+    problems: list[str]  # what is still missing before this page can be published
+    updated_at: datetime | None
+
+
+def _out(loc: Location, others: list[tuple[str, str]]) -> LocationOut:
+    return LocationOut(
+        id=loc.id,
+        slug=loc.slug,
+        town=loc.town,
+        headline=loc.headline,
+        intro=loc.intro,
+        body=loc.body,
+        travel_note=loc.travel_note,
+        faqs_text=svc.faqs_to_text(loc.faqs),
+        faqs=loc.faqs or [],
+        seo_title=loc.seo_title,
+        seo_description=loc.seo_description,
+        is_published=loc.is_published,
+        sort_order=loc.sort_order,
+        problems=svc.content_problems(town=loc.town, intro=loc.intro, body=loc.body, others=others),
+        updated_at=loc.updated_at,
+    )
+
+
+async def _others(session: AsyncSession, exclude: uuid.UUID | None) -> list[tuple[str, str]]:
+    q = select(Location.town, Location.body).where(Location.is_published.is_(True))
+    if exclude:
+        q = q.where(Location.id != exclude)
+    return [(t, b) for t, b in await session.execute(q)]
+
+
+def _apply(loc: Location, body: LocationIn) -> None:
+    data = body.model_dump(exclude={"faqs_text"})
+    for k, v in data.items():
+        setattr(loc, k, v)
+    loc.faqs = svc.parse_faqs(body.faqs_text)
+
+
+async def _guard_publish(
+    session: AsyncSession, body: LocationIn, exclude: uuid.UUID | None
+) -> None:
+    if not body.is_published:
+        return
+    problems = svc.content_problems(
+        town=body.town, intro=body.intro, body=body.body, others=await _others(session, exclude)
+    )
+    if problems:
+        raise HTTPException(
+            422, {"code": "not_publishable", "message": "Can't publish yet: " + "; ".join(problems)}
+        )
+
+
+async def _commit(session: AsyncSession) -> None:
+    try:
+        await session.commit()
+    except IntegrityError as e:
+        await session.rollback()
+        raise HTTPException(409, "That slug is already in use") from e
+
+
+@router.get("/locations", response_model=list[LocationOut])
+async def list_locations(
+    _: User = Depends(owner_only), session: AsyncSession = Depends(get_session)
+) -> list[LocationOut]:
+    rows = list(
+        await session.scalars(select(Location).order_by(Location.sort_order, Location.town))
+    )
+    published = [(r.town, r.body) for r in rows if r.is_published]
+    return [_out(r, [p for p in published if p[0] != r.town]) for r in rows]
+
+
+@router.post("/locations", response_model=LocationOut, status_code=201)
+async def create_location(
+    body: LocationIn, user: User = Depends(owner_only), session: AsyncSession = Depends(get_session)
+) -> LocationOut:
+    await _guard_publish(session, body, None)
+    loc = Location()
+    _apply(loc, body)
+    session.add(loc)
+    try:
+        await session.flush()
+    except IntegrityError as e:
+        await session.rollback()
+        raise HTTPException(409, "That slug is already in use") from e
+    audit(session, user, "location.create", "location", loc.id, {"slug": loc.slug})
+    await _commit(session)
+    await session.refresh(loc)  # updated_at is generated by the database
+    await revalidate("locations")
+    return _out(loc, await _others(session, loc.id))
+
+
+@router.put("/locations/{location_id}", response_model=LocationOut)
+async def update_location(
+    location_id: uuid.UUID,
+    body: LocationIn,
+    user: User = Depends(owner_only),
+    session: AsyncSession = Depends(get_session),
+) -> LocationOut:
+    loc = await session.get(Location, location_id)
+    if loc is None:
+        raise HTTPException(404, "Location not found")
+    await _guard_publish(session, body, loc.id)
+    _apply(loc, body)
+    audit(
+        session,
+        user,
+        "location.update",
+        "location",
+        loc.id,
+        {"slug": loc.slug, "published": loc.is_published},
+    )
+    await _commit(session)
+    await session.refresh(loc)  # updated_at is generated by the database
+    await revalidate("locations")
+    return _out(loc, await _others(session, loc.id))
+
+
+@router.delete("/locations/{location_id}", status_code=204)
+async def delete_location(
+    location_id: uuid.UUID,
+    user: User = Depends(owner_only),
+    session: AsyncSession = Depends(get_session),
+) -> None:
+    loc = await session.get(Location, location_id)
+    if loc is None:
+        raise HTTPException(404, "Location not found")
+    audit(session, user, "location.delete", "location", loc.id, {"slug": loc.slug})
+    await session.delete(loc)
+    await session.commit()
+    await revalidate("locations")

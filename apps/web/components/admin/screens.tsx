@@ -204,6 +204,34 @@ export const ReviewsScreen = () => (
   />
 );
 
+type Loc = R & { slug: string; town: string; is_published: boolean; problems: string[]; intro: string; body: string };
+/** Town landing pages (/bridal-makeup-<slug>). The page can only be published once its text is long enough, about the town, and not a copy of another town's page. */
+export const LocationsScreen = () => (
+  <ResourceManager<Loc>
+    title="Area pages" noun="area page" path="/admin/locations" updateMethod="PUT" defaults={{ is_published: false, sort_order: 0 }}
+    columns={[
+      { header: "Town", cell: (l) => l.town },
+      { header: "Address", cell: (l) => `/bridal-makeup-${l.slug}` },
+      { header: "Status", cell: (l) => <Pill on={l.is_published} /> },
+      { header: "Needs", cell: (l) => (l.is_published || l.problems.length === 0 ? "Ready" : `${l.problems.length} thing(s) to fix`) },
+    ]}
+    fields={() => [
+      { name: "town", label: "Town", required: true, help: "e.g. Namakkal" },
+      { name: "slug", label: "Web address ending", required: true, help: "Lower-case letters, numbers and dashes. The page will be at /bridal-makeup-<this>." },
+      { name: "headline", label: "Page heading (optional)", help: "Leave empty for \"Bridal makeup artist in <town>\"." },
+      { name: "intro", label: "Short intro", type: "textarea", required: true, help: "At least 60 characters. Shown under the heading and used for search results." },
+      { name: "body", label: "Page text", type: "textarea", required: true, help: "Write 3 to 5 short paragraphs specifically for brides and families in this town (at least 400 characters). Separate paragraphs with a blank line. Copying another town's page and changing the name is rejected, because search engines ignore repeated pages." },
+      { name: "travel_note", label: "Travel and availability (optional)", type: "textarea", help: "How you reach this town, travel charges, how far ahead to book. Only what is true." },
+      { name: "faqs_text", label: "Questions for this town (optional)", type: "textarea", help: "One per line: Question | Answer. Up to 6." },
+      { name: "seo_title", label: "Search title (optional)", help: "Up to 60 characters. Empty = \"Bridal Makeup Artist in <town>\"." },
+      { name: "seo_description", label: "Search description (optional)", help: "Up to 155 characters. Empty = the intro." },
+      { name: "sort_order", label: "Order", type: "number", min: 0 },
+      { name: "is_published", label: "Live on the site", type: "checkbox" },
+    ]}
+    toPayload={(v) => ({ ...v, sort_order: Number(v.sort_order ?? 0) })}
+  />
+);
+
 type Faq = R & { group_name: string; question: string; is_published: boolean };
 export const FaqsScreen = () => (
   <ResourceManager<Faq>

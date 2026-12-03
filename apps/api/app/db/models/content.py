@@ -79,6 +79,24 @@ class Enquiry(Base, IdMixin, TimestampMixin):
     tracking: Mapped[dict | None] = mapped_column(JsonB)  # attribution (schemas/tracking.py)
 
 
+class Location(Base, IdMixin, TimestampMixin):
+    """Town landing page at /bridal-makeup-<slug>, written by the owner (services/locations.py)."""
+
+    __tablename__ = "locations"
+
+    slug: Mapped[str] = mapped_column(String(80), unique=True)
+    town: Mapped[str] = mapped_column(String(80))
+    headline: Mapped[str | None] = mapped_column(String(160))
+    intro: Mapped[str] = mapped_column(Text, default="")
+    body: Mapped[str] = mapped_column(Text, default="")
+    travel_note: Mapped[str | None] = mapped_column(Text)
+    faqs: Mapped[list | None] = mapped_column(JsonB)  # [{"q": ..., "a": ...}]
+    seo_title: Mapped[str | None] = mapped_column(String(70))
+    seo_description: Mapped[str | None] = mapped_column(String(170))
+    is_published: Mapped[bool] = mapped_column(Boolean, default=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class Notification(Base, IdMixin, TimestampMixin):
     __tablename__ = "notifications"
 
