@@ -24,5 +24,17 @@ class FakeStorage:
     async def size(self, key):
         return len(self.objects[key]) if key in self.objects else None
 
+    def presign_private_post(self, key, content_type, max_bytes, expires=900):
+        return {"url": "https://private.test/bucket", "fields": {"key": key, "Content-Type": content_type}}
+
+    def private_get_url(self, key, expires=600):
+        return f"https://private.test/{key}?sig=1&exp={expires}"
+
+    async def private_size(self, key):
+        return await self.size(key)
+
+    async def private_delete(self, key):
+        self.objects.pop(key, None)
+
     def public_url(self, key):
         return f"https://cdn.test/{key}"

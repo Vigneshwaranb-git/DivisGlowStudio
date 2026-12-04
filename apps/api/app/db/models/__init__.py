@@ -16,6 +16,7 @@ from .content import (
     AuditLog,
     BlogPost,
     Certificate,
+    ClassLesson,
     ContentTranslation,
     Enquiry,
     Faq,
@@ -30,6 +31,7 @@ from .instagram import InstagramAccount, InstagramPost
 __all__ = [
     "ApiKey",
     "BlogPost",
+    "ClassLesson",
     "ContentTranslation",
     "Location",
     "AuditLog",

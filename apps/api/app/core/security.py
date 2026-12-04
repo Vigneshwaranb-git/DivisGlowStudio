@@ -9,7 +9,7 @@ from argon2.exceptions import VerifyMismatchError
 from app.core.config import get_settings
 
 _hasher = PasswordHasher()
-TokenKind = Literal["access", "refresh", "mfa"]
+TokenKind = Literal["access", "refresh", "mfa", "student"]
 
 
 def hash_password(password: str) -> str:
@@ -27,6 +27,8 @@ def create_token(subject: str, role: str, kind: TokenKind) -> str:
     s = get_settings()
     if kind == "access":
         delta = timedelta(minutes=s.access_token_minutes)
+    elif kind == "student":
+        delta = timedelta(days=7)
     elif kind == "mfa":
         delta = timedelta(minutes=5)  # time to type the authenticator code
     else:

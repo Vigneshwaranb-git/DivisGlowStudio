@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // Spec section 17: axe checks on every public page. Fails on serious/critical WCAG 2.x A/AA issues.
-const PAGES = ["/", "/bridal", "/services", "/classes", "/gallery", "/reviews", "/faq", "/about", "/contact", "/book"];
+const PAGES = ["/", "/bridal", "/services", "/classes", "/gallery", "/reviews", "/faq", "/about", "/contact", "/book", "/learn", "/refer", "/blog"];
 
 for (const url of PAGES) {
   test(`axe: ${url}`, async ({ page }) => {

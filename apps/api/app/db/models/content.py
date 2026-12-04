@@ -145,6 +145,19 @@ class ContentTranslation(Base, IdMixin, TimestampMixin):
     fields: Mapped[dict] = mapped_column(JsonB)
 
 
+class ClassLesson(Base, IdMixin, TimestampMixin):
+    """A recorded lesson of a class, shown only to students enrolled in that class (private video)."""
+
+    __tablename__ = "class_lessons"
+
+    class_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("classes.id"), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str | None] = mapped_column(Text)
+    video_key: Mapped[str | None] = mapped_column(String(300))  # key in the private bucket
+    sort_order: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    is_published: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+
+
 class Notification(Base, IdMixin, TimestampMixin):
     __tablename__ = "notifications"
 

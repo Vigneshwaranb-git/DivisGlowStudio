@@ -22,6 +22,12 @@ class Storage(Protocol):
     async def delete(self, key: str) -> None: ...
     def public_url(self, key: str) -> str: ...
     async def size(self, key: str) -> int | None: ...
+    def presign_private_post(
+        self, key: str, content_type: str, max_bytes: int, expires: int = 900
+    ) -> dict: ...
+    def private_get_url(self, key: str, expires: int = 600) -> str: ...
+    async def private_size(self, key: str) -> int | None: ...
+    async def private_delete(self, key: str) -> None: ...
 
 
 class S3Storage:
@@ -30,6 +36,7 @@ class S3Storage:
         if not (s.s3_bucket and s.s3_access_key and s.s3_secret_key):
             raise StorageNotConfiguredError("Object storage is not configured")
         self.bucket = s.s3_bucket
+        self.private_bucket = s.s3_private_bucket or s.s3_bucket
         self.cdn = s.media_cdn_url.rstrip("/")
         self.endpoint = s.s3_endpoint.rstrip("/")
         self.client = boto3.client(
@@ -77,6 +84,37 @@ class S3Storage:
         except self.client.exceptions.ClientError:
             return None
         return int(head["ContentLength"])
+
+    def presign_private_post(
+        self, key: str, content_type: str, max_bytes: int, expires: int = 900
+    ) -> dict:
+        return self.client.generate_presigned_post(
+            self.private_bucket,
+            key,
+            Fields={"Content-Type": content_type},
+            Conditions=[{"Content-Type": content_type}, ["content-length-range", 1, max_bytes]],
+            ExpiresIn=expires,
+        )
+
+    def private_get_url(self, key: str, expires: int = 600) -> str:
+        """Signed, expiring link to a private object (class videos)."""
+        return self.client.generate_presigned_url(
+            "get_object",
+            Params={"Bucket": self.private_bucket, "Key": key},
+            ExpiresIn=expires,
+        )
+
+    async def private_size(self, key: str) -> int | None:
+        try:
+            head = await asyncio.to_thread(
+                self.client.head_object, Bucket=self.private_bucket, Key=key
+            )
+        except self.client.exceptions.ClientError:
+            return None
+        return int(head["ContentLength"])
+
+    async def private_delete(self, key: str) -> None:
+        await asyncio.to_thread(self.client.delete_object, Bucket=self.private_bucket, Key=key)
 
     def public_url(self, key: str) -> str:
         base = self.cdn or f"{self.endpoint}/{self.bucket}"

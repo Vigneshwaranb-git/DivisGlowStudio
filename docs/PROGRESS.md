@@ -284,3 +284,11 @@ WhatsApp provider, Tamil at launch or later, GST details.
 - Still English: booking steps, gallery, reviews, about, footer, legal pages, the enquiry form, area pages, individual package/class detail pages.
 - **Open for the studio:** a native Tamil reviewer for `TAMIL_COPY_REVIEW.md`; Tamil text for the real services/classes/FAQs once those are final.
 - Next (11d): class videos + student login.
+
+## Phase 11d: Class videos + student area (code complete)
+- Lessons per class (`class_lessons`, migration 0013); videos in a **private** bucket (`S3_PRIVATE_BUCKET`), served by 10-minute signed links.
+- Owner: Admin > Class videos (create lesson, upload MP4, publish). Student: `/learn` (booking ref + phone, 7-day session cookie).
+- Access rule: confirmed/completed **class** booking only; service bookings and unconfirmed bookings do not unlock videos.
+- Tests: `tests/test_lessons.py` (6). See `docs/CLASS_VIDEOS.md` for storage setup (private bucket, CORS, `NEXT_PUBLIC_STORAGE_ORIGIN`).
+- Not verified: upload and playback against real R2 (not configured locally); the browser upload path and CSP for the storage origin are untested.
+- **Phase 11 complete** (11a agent API, 11b vouchers + referrals, 11c Tamil draft, 11d class videos).

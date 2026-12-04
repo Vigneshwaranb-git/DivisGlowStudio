@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     default_advance_percent: int = 30
     s3_endpoint: str = ""
     s3_bucket: str = ""
+    s3_private_bucket: str = ""  # private class videos (default: s3_bucket)
     s3_access_key: str = ""
     s3_secret_key: str = ""
     s3_region: str = "auto"

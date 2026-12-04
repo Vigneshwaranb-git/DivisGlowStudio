@@ -13,6 +13,8 @@ const PUBLIC = [
   ["gallery", "/gallery"],
   ["contact", "/contact"],
   ["booking", "/book"],
+  ["learn", "/learn"],
+  ["refer", "/refer"],
 ] as const;
 
 const ADMIN = [
@@ -20,6 +22,8 @@ const ADMIN = [
   ["admin-calendar", "/admin/calendar"],
   ["admin-gallery", "/admin/gallery"],
   ["admin-agents", "/admin/agents"],
+  ["admin-lessons", "/admin/lessons"],
+  ["admin-tamil", "/admin/tamil"],
   ["admin-blog", "/admin/blog"],
 ] as const;
 

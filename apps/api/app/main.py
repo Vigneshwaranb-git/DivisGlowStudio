@@ -17,6 +17,7 @@ from app.routers.admin import calendar as admin_calendar
 from app.routers.admin import catalog as admin_catalog
 from app.routers.admin import content as admin_content
 from app.routers.admin import instagram as admin_instagram
+from app.routers.admin import lessons as admin_lessons
 from app.routers.admin import locations as admin_locations
 from app.routers.admin import media as admin_media
 from app.routers.admin import notifications as admin_notifications
@@ -37,6 +38,7 @@ from app.routers.public import (
 from app.routers.public import blog as public_blog
 from app.routers.public import locations as public_locations
 from app.routers.public import referrals as public_referrals
+from app.routers.public import student as public_student
 from app.routers.public import translations as public_translations
 from app.routers.webhooks import razorpay
 
@@ -91,6 +93,7 @@ app.include_router(admin_refunds.router, prefix="/api/v1")
 app.include_router(admin_reports.router, prefix="/api/v1")
 app.include_router(admin_locations.router, prefix="/api/v1")
 app.include_router(admin_blog.router, prefix="/api/v1")
+app.include_router(admin_lessons.router, prefix="/api/v1")
 app.include_router(admin_translations.router, prefix="/api/v1")
 app.include_router(admin_vouchers.router, prefix="/api/v1")
 app.include_router(admin_api_keys.router, prefix="/api/v1")
@@ -102,6 +105,7 @@ app.include_router(content.router, prefix="/api/v1")
 app.include_router(instagram.router, prefix="/api/v1")
 app.include_router(public_locations.router, prefix="/api/v1")
 app.include_router(public_blog.router, prefix="/api/v1")
+app.include_router(public_student.router, prefix="/api/v1")
 app.include_router(public_translations.router, prefix="/api/v1")
 app.include_router(public_referrals.router, prefix="/api/v1")
 app.include_router(availability.router, prefix="/api/v1")

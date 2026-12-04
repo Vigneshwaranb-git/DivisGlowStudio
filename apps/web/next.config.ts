@@ -12,6 +12,8 @@ function origin(raw: string | undefined): string {
 const isDev = process.env.NODE_ENV !== "production";
 const apiOrigin = origin(process.env.NEXT_PUBLIC_API_URL);
 const cdnOrigin = origin(process.env.MEDIA_CDN_URL);
+// Object storage (R2/S3): admin uploads post to it and students stream private class videos from it
+const storageOrigin = origin(process.env.NEXT_PUBLIC_STORAGE_ORIGIN);
 const analytics = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID;
 const gaScript = " https://www.googletagmanager.com";
 const metaScript = " https://connect.facebook.net";
@@ -20,9 +22,9 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://checkout.razorpay.com https://challenges.cloudflare.com${analytics ? gaScript + metaScript : ""}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${cdnOrigin} https://*.razorpay.com${analytics ? " https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://www.facebook.com" : ""}`.trim(),
-  `media-src 'self' blob: ${cdnOrigin}`.trim(),
+  `media-src 'self' blob: ${cdnOrigin} ${storageOrigin}`.trim(),
   "font-src 'self' data:",
-  `connect-src 'self' ${apiOrigin} https://*.razorpay.com https://challenges.cloudflare.com${analytics ? " https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net" : ""}`.replace(/\s+/g, " "),
+  `connect-src 'self' ${apiOrigin} ${storageOrigin} https://*.razorpay.com https://challenges.cloudflare.com${analytics ? " https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net" : ""}`.replace(/\s+/g, " "),
   "frame-src https://api.razorpay.com https://checkout.razorpay.com https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",
