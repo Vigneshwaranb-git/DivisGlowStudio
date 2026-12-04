@@ -245,6 +245,11 @@ No more features until launch is ready. Phases 0-11 are code complete. Remaining
 
 Note: spec section 18 lists Tamil, blog, location pages, class videos, agent API and referrals as post-launch (Phase 2); they were built early at the owner's request.
 
+## Razorpay test mode (verified)
+- `app.tools.razorpay_smoke` passed all 14 checks through an ngrok tunnel (real test order, forged signature rejected, signed webhook confirms, duplicate delivery is a no-op).
+- Owner paid by hand in Razorpay Checkout (test mode): **instant** booking (Bridal Trial) and **request** booking (Bridal Package: request, admin approval, payment) both reached "You're booked!".
+- Not yet done: failure path by hand (`failure@razorpay`), live keys, the production webhook URL.
+
 ## Open [TBD] items (block launch)
 Package names/contents/prices, add-ons, advance %, class syllabus/fee/dates/venue, address, phone,
 WhatsApp number (`NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_PHONE_NUMBER`), hours, stats,
