@@ -126,6 +126,11 @@ async def apply_coupon(
     return coupon, discount_for(rule, subtotal)
 
 
+def check_not_own_referral(coupon: Coupon | None, customer: Customer) -> None:
+    if coupon and coupon.category == "referral" and coupon.referrer_customer_id == customer.id:
+        raise BookingError("invalid_coupon", "You can't use your own referral code", 422)
+
+
 async def _redeem_coupon(session: AsyncSession, coupon: Coupon) -> None:
     """Atomically take one use; fails if another request used the last one."""
     res = await session.execute(
@@ -246,6 +251,7 @@ async def create_booking(session: AsyncSession, data: BookingIn) -> Booking:
             people_count=1,
         )
 
+    check_not_own_referral(coupon, customer)
     if coupon is not None:
         await _redeem_coupon(session, coupon)
 

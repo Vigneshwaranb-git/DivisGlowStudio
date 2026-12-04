@@ -373,6 +373,8 @@ class CouponIn(BaseModel):
 class CouponOut(CouponIn):
     id: uuid.UUID
     used_count: int
+    category: str = "coupon"
+    note: str | None = None
 
 
 def _coupon_out(c: Coupon) -> CouponOut:
@@ -388,6 +390,8 @@ def _coupon_out(c: Coupon) -> CouponOut:
         max_uses=c.max_uses,
         service_ids=[uuid.UUID(i) for i in ids] if ids else None,
         is_active=c.is_active,
+        category=c.category,
+        note=c.note,
     )
 
 
@@ -712,7 +716,15 @@ class Hero(BaseModel):
         return _safe_url(v, allow_path=True)
 
 
+class Referral(BaseModel):
+    """Referral programme: friend discount and referrer thank-you credit. Unset = off."""
+
+    friend_percent: int = Field(ge=1, le=90)
+    reward_paise: int = Field(gt=0, le=10_000_000)
+
+
 SETTING_MODELS: dict[str, Any] = {
+    "referral": Referral,
     "business": Business,
     "hero": Hero,
     "announcement": Announcement,

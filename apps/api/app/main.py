@@ -23,6 +23,7 @@ from app.routers.admin import notifications as admin_notifications
 from app.routers.admin import refunds as admin_refunds
 from app.routers.admin import reports as admin_reports
 from app.routers.admin import users as admin_users
+from app.routers.admin import vouchers as admin_vouchers
 from app.routers.agent import api as agent_api
 from app.routers.public import (
     availability,
@@ -34,6 +35,7 @@ from app.routers.public import (
 )
 from app.routers.public import blog as public_blog
 from app.routers.public import locations as public_locations
+from app.routers.public import referrals as public_referrals
 from app.routers.webhooks import razorpay
 
 settings = get_settings()
@@ -87,6 +89,7 @@ app.include_router(admin_refunds.router, prefix="/api/v1")
 app.include_router(admin_reports.router, prefix="/api/v1")
 app.include_router(admin_locations.router, prefix="/api/v1")
 app.include_router(admin_blog.router, prefix="/api/v1")
+app.include_router(admin_vouchers.router, prefix="/api/v1")
 app.include_router(admin_api_keys.router, prefix="/api/v1")
 app.include_router(agent_api.router)
 app.include_router(admin_notifications.router, prefix="/api/v1")
@@ -96,6 +99,7 @@ app.include_router(content.router, prefix="/api/v1")
 app.include_router(instagram.router, prefix="/api/v1")
 app.include_router(public_locations.router, prefix="/api/v1")
 app.include_router(public_blog.router, prefix="/api/v1")
+app.include_router(public_referrals.router, prefix="/api/v1")
 app.include_router(availability.router, prefix="/api/v1")
 app.include_router(bookings.router, prefix="/api/v1")
 app.include_router(razorpay.router, prefix="/api/v1")

@@ -267,3 +267,10 @@ WhatsApp provider, Tamil at launch or later, GST details.
 - Tests: `tests/test_agent_api.py` (8). Full API suite: 363 passed. The new admin screen is type-checked and linted; its browser smoke tests are added but not yet run.
 - The voice and video agents themselves are not built.
 - Next in Phase 11 (you chose "all"): 11b gift vouchers + referral codes, 11c Tamil main pages, 11d class videos + student login.
+
+## Phase 11b: Gift vouchers + referral codes (code complete)
+- Built on coupons (migration 0011: `category`, `referrer_customer_id`, `note`), so one discount path and one audit trail.
+- **Gift vouchers:** Admin > Coupons > "New gift voucher": enter the amount after taking payment in person; a one-use `GIFT-XXXXXXXX` code (valid 1 year) is created and redeemed at booking like a coupon. If the booking total is lower than the voucher, the difference is not carried over. Online voucher sale (Razorpay) is not built.
+- **Referrals:** OFF until the owner sets the numbers in Admin > Site content > Referral programme (friend % off, referrer credit in rupees). Returning customers (with a confirmed booking) get a stable `REF-XXXXXX` code at `/refer`; using your own code is rejected; when the friend's booking is confirmed (webhook or admin), the referrer gets a one-use `THX-<booking ref>` credit coupon (idempotent, valid 180 days). The owner passes the reward code to the customer (no automatic message yet; WhatsApp needs an approved template).
+- Tests: `tests/test_referrals.py` (6). Full API suite: 369 passed. New web screens type-checked and linted; browser tests for them not run.
+- **Open for the studio:** choose the referral numbers; decide voucher terms/expiry wording (add to Terms).

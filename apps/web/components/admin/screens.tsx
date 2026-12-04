@@ -352,12 +352,44 @@ export const FaqsScreen = () => (
   />
 );
 
-type Cp = R & { code: string; kind: string; value: number; used_count: number; max_uses: number | null; is_active: boolean };
-export const CouponsScreen = () => (
+type Cp = R & { category?: string; note?: string | null; code: string; kind: string; value: number; used_count: number; max_uses: number | null; is_active: boolean };
+const CATEGORY_LABEL: Record<string, string> = { coupon: "Coupon", voucher: "Gift voucher", referral: "Referral code", reward: "Referral reward" };
+
+/** Sell or give a gift voucher in person: creates a one-use code worth the chosen amount. */
+function VoucherMaker({ onDone }: { onDone: () => void }) {
+  const dialogs = useDialogs();
+  async function make() {
+    let code = "";
+    const saved = await dialogs.form({
+      title: "New gift voucher",
+      description: "Take payment first (cash, UPI), then create the voucher. The code works once, at booking, for this amount off.",
+      submitLabel: "Create voucher",
+      fields: [
+        { name: "amount_rupees", label: "Amount (rupees)", type: "number", required: true, min: 1 },
+        { name: "recipient_name", label: "For (optional)" },
+      ],
+      submit: async (v) => {
+        const r = await adminCall<{ code: string }>("/admin/vouchers", send("POST", { amount_paise: Math.round(Number(v.amount_rupees) * 100), recipient_name: v.recipient_name || undefined }));
+        code = r.code;
+      },
+    });
+    if (saved && code) await dialogs.confirm({ title: "Voucher created", message: `Code: ${code}
+
+Give this code to the recipient. It works once and expires in a year.`, confirmLabel: "OK" });
+    onDone();
+  }
+  return <button type="button" onClick={make} className="mb-4 min-h-11 rounded-full border border-plum px-5 text-sm font-semibold text-plum">New gift voucher</button>;
+}
+
+export function CouponsScreen() {
+  const [version, setVersion] = useState(0);
+  return (
   <ResourceManager<Cp>
+    key={version}
+    headerExtra={<VoucherMaker onDone={() => setVersion((v) => v + 1)} />}
     title="Coupons" noun="coupon" path="/admin/coupons" updateMethod="PUT" defaults={{ kind: "percent", is_active: true }}
     columns={[
-      { header: "Code", cell: (c) => <strong>{c.code}</strong> },
+      { header: "Code", cell: (c) => <><strong>{c.code}</strong><br /><span className="text-ink-muted">{CATEGORY_LABEL[String(c.category)] ?? "Coupon"}{c.note ? `: ${String(c.note)}` : ""}</span></> },
       { header: "Discount", cell: (c) => (c.kind === "percent" ? `${c.value}%` : formatRupees(c.value)) },
       { header: "Used", cell: (c) => `${c.used_count}${c.max_uses ? ` / ${c.max_uses}` : ""}` },
       { header: "Status", cell: (c) => <Pill on={c.is_active} yes="Active" no="Off" /> },
@@ -375,7 +407,8 @@ export const CouponsScreen = () => (
     ]}
     toPayload={(v) => ({ ...v, value: Number(v.value) })}
   />
-);
+  );
+}
 
 type U = R & { two_factor?: boolean; name: string; email: string; role: string; is_active: boolean; last_login_at: string | null };
 export const UsersScreen = () => {
@@ -538,6 +571,12 @@ export function SettingsScreen() {
         </Card>
         <Card title="Default advance %" onEdit={() => edit("advance_percent_default", "Default advance %", [{ name: "v", label: "Percent", type: "number", required: true, min: 1, max: 100 }], (v) => Number(v.v), { v: data?.advance_percent_default })}>
           {data?.advance_percent_default != null ? `${data.advance_percent_default}%` : "Not set (each service has its own)."}
+        </Card>
+        <Card title="Referral programme" onEdit={() => edit("referral", "Referral programme", [
+          { name: "friend_percent", label: "Discount for the friend (%)", type: "number", required: true, min: 1, max: 90 },
+          { name: "reward_rupees", label: "Thank-you credit for the referrer (rupees)", type: "number", required: true, min: 1 },
+        ], (v) => ({ friend_percent: Number(v.friend_percent), reward_paise: Math.round(Number(v.reward_rupees) * 100) }), { friend_percent: (data?.referral as { friend_percent?: number } | undefined)?.friend_percent, reward_rupees: ((data?.referral as { reward_paise?: number } | undefined)?.reward_paise ?? 0) / 100 || undefined })}>
+          {data?.referral ? `Friend gets ${(data.referral as { friend_percent: number }).friend_percent}% off; the referrer gets ${formatRupees((data.referral as { reward_paise: number }).reward_paise)} credit once the friend's booking is confirmed.` : "Off. Set the two amounts to turn it on; customers can then ask for their code at /refer."}
         </Card>
       </div>
     </div>

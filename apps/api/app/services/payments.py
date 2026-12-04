@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.db.models import Booking, Payment
+from app.services import referrals
 from app.services.booking import has_capacity
 from app.services.notify import triggers
 
@@ -147,6 +148,7 @@ async def handle_webhook_event(session: AsyncSession, event: dict) -> str:
             return "paid_slot_lost"
         booking.status = "confirmed"
         booking.hold_expires_at = None
+        await referrals.grant_reward(session, booking)
         await triggers.on_payment_confirmed(session, booking)
         return "confirmed"
     if booking.status == "cancelled":
