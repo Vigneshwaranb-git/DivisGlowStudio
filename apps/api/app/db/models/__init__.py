@@ -13,6 +13,7 @@ from .booking import (
 from .catalog import Class, ClassBatch, Media, Service, ServiceAddon, ServiceCategory, User
 from .content import (
     AuditLog,
+    BlogPost,
     Certificate,
     Enquiry,
     Faq,
@@ -25,6 +26,7 @@ from .content import (
 from .instagram import InstagramAccount, InstagramPost
 
 __all__ = [
+    "BlogPost",
     "Location",
     "AuditLog",
     "AvailabilityRule",

@@ -94,6 +94,24 @@ export type LocationPage = LocationSummary & {
   seo_description: string | null;
 };
 
+export type PostSummary = {
+  slug: string;
+  lang: "en" | "ta";
+  title: string;
+  excerpt: string;
+  author: string | null;
+  published_at: string | null;
+  updated_at: string | null;
+  reading_minutes: number;
+  cover: MediaRef | null;
+};
+export type PostPage = PostSummary & {
+  body: string;
+  seo_title: string | null;
+  seo_description: string | null;
+  translation: { slug: string; lang: "en" | "ta" } | null;
+};
+
 export type Faq = { id: string; group: string; question: string; answer_md: string };
 
 export type InstagramPost = {

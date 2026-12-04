@@ -12,7 +12,17 @@ import httpx
 log = logging.getLogger(__name__)
 
 VALID_TAGS = frozenset(
-    {"services", "classes", "gallery", "testimonials", "faqs", "settings", "instagram"}
+    {
+        "services",
+        "classes",
+        "gallery",
+        "testimonials",
+        "faqs",
+        "settings",
+        "instagram",
+        "locations",
+        "blog",
+    }
 )
 
 

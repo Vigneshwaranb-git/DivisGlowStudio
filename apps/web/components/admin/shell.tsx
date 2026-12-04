@@ -18,6 +18,7 @@ const NAV: { href: string; label: string; owner?: boolean }[] = [
   { href: "/admin/faqs", label: "FAQs" },
   { href: "/admin/services", label: "Services", owner: true },
   { href: "/admin/areas", label: "Area pages", owner: true },
+  { href: "/admin/blog", label: "Blog", owner: true },
   { href: "/admin/classes", label: "Classes", owner: true },
   { href: "/admin/coupons", label: "Coupons", owner: true },
   { href: "/admin/settings", label: "Site content", owner: true },

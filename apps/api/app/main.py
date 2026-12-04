@@ -10,6 +10,7 @@ from app.core.logging import configure_logging
 from app.core.ratelimit import limiter
 from app.routers import health
 from app.routers.admin import auth as admin_auth
+from app.routers.admin import blog as admin_blog
 from app.routers.admin import bookings as admin_bookings
 from app.routers.admin import calendar as admin_calendar
 from app.routers.admin import catalog as admin_catalog
@@ -29,6 +30,7 @@ from app.routers.public import (
     enquiries,
     instagram,
 )
+from app.routers.public import blog as public_blog
 from app.routers.public import locations as public_locations
 from app.routers.webhooks import razorpay
 
@@ -82,12 +84,14 @@ app.include_router(admin_users.router, prefix="/api/v1")
 app.include_router(admin_refunds.router, prefix="/api/v1")
 app.include_router(admin_reports.router, prefix="/api/v1")
 app.include_router(admin_locations.router, prefix="/api/v1")
+app.include_router(admin_blog.router, prefix="/api/v1")
 app.include_router(admin_notifications.router, prefix="/api/v1")
 app.include_router(enquiries.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(content.router, prefix="/api/v1")
 app.include_router(instagram.router, prefix="/api/v1")
 app.include_router(public_locations.router, prefix="/api/v1")
+app.include_router(public_blog.router, prefix="/api/v1")
 app.include_router(availability.router, prefix="/api/v1")
 app.include_router(bookings.router, prefix="/api/v1")
 app.include_router(razorpay.router, prefix="/api/v1")

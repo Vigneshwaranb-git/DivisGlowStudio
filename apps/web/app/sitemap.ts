@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { getAllGalleryItems, getClasses, getLocations, getServices } from "@/lib/api";
+import { getAllGalleryItems, getClasses, getLocations, getPosts, getServices } from "@/lib/api";
+import { postPath } from "@/lib/blog";
 import { locationPath } from "@/lib/locations";
 import { site } from "@/lib/site";
 
@@ -12,7 +13,7 @@ const abs = (u: string) => (u.startsWith("http") ? u : `${site.url}${u}`);
 
 /** Page sitemap + image sitemap (gallery images listed on /gallery, covers on their own pages). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [services, classes, gallery, areas] = await Promise.all([getServices(), getClasses(), getAllGalleryItems(), getLocations()]);
+  const [services, classes, gallery, areas, posts] = await Promise.all([getServices(), getClasses(), getAllGalleryItems(), getLocations(), getPosts()]);
 
   const galleryImages = gallery
     .filter((g) => !g.media.is_placeholder) // never advertise sample images to search engines
@@ -40,6 +41,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   for (const a of areas) {
     entries.push({ url: `${site.url}${locationPath(a.slug)}`, lastModified: a.updated_at ?? undefined });
+  }
+  if (posts.length > 0) {
+    entries.push({ url: `${site.url}/blog` });
+    if (posts.some((p) => p.lang === "ta")) entries.push({ url: `${site.url}/ta/blog` });
+  }
+  for (const p of posts) {
+    entries.push({
+      url: `${site.url}${postPath(p.slug)}`,
+      lastModified: p.updated_at ?? p.published_at ?? undefined,
+      ...(p.cover && !p.cover.is_placeholder && { images: [abs(p.cover.url)] }),
+    });
   }
   return entries;
 }

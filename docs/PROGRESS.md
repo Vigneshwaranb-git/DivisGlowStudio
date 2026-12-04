@@ -248,3 +248,14 @@ Package names/contents/prices, add-ons, advance %, class syllabus/fee/dates/venu
 WhatsApp number (`NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_PHONE_NUMBER`), hours, stats,
 testimonials, FAQs, about story, cancellation/privacy/terms text, photos/videos, domain,
 WhatsApp provider, Tamil at launch or later, GST details.
+
+## Phase 10: Blog + Tamil (code complete)
+- **Blog** in English and Tamil: `blog_posts` table (migration 0009), owner-only admin (Admin > Blog), public `/blog`, `/ta/blog`, `/blog/<slug>`.
+  - A post goes live only when finished: summary >= 40 chars, article >= 50 words, no `[TBD]`/placeholder text, and written in the language it is marked (Tamil script check).
+  - Each English/Tamil pair can be linked (`translation_slug`) so visitors get a language switch and Google gets `hreflang`.
+  - SEO: BlogPosting + breadcrumb JSON-LD, canonical, sitemap entries (+ cover image), footer link.
+  - Article text is rendered safely (headings `##`, lists `-`, `**bold**`, links); no raw HTML; only http(s)/mailto/tel/relative links.
+  - Tamil text uses Noto Sans Tamil (`[lang=ta]` CSS).
+- Tests: API `tests/test_blog.py` (7), vitest `tests/blog.test.ts` (6), Playwright `e2e/blog.spec.ts` (publish pair, switch language, axe, sitemap, 404, admin form).
+- Scope note: the **rest of the site (home, bridal, booking) is not translated yet**. Tamil UI text exists only on the blog. A full Tamil site needs the studio's approved Tamil copy for every page; we do not machine-translate business content.
+- **Open for the studio:** write real articles (EN + TA) and have a Tamil speaker review the Tamil; decide whether to translate the main pages next.

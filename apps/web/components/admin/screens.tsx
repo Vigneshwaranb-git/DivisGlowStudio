@@ -309,6 +309,33 @@ export const LocationsScreen = () => (
   />
 );
 
+type Post = R & { slug: string; lang: string; title: string; is_published: boolean; problems: string[]; published_at: string | null };
+/** Blog posts in English or Tamil. A post can go live only when it is finished and written in its own language. */
+export const BlogScreen = () => (
+  <ResourceManager<Post>
+    title="Blog" noun="post" path="/admin/blog" updateMethod="PUT" defaults={{ lang: "en", is_published: false }}
+    columns={[
+      { header: "Title", cell: (p) => p.title },
+      { header: "Language", cell: (p) => (p.lang === "ta" ? "Tamil" : "English") },
+      { header: "Status", cell: (p) => <Pill on={p.is_published} /> },
+      { header: "Needs", cell: (p) => (p.is_published || p.problems.length === 0 ? "Ready" : `${p.problems.length} thing(s) to fix`) },
+    ]}
+    fields={() => [
+      { name: "lang", label: "Language", type: "select", required: true, options: [{ value: "en", label: "English" }, { value: "ta", label: "Tamil (தமிழ்)" }] },
+      { name: "title", label: "Title", required: true },
+      { name: "slug", label: "Web address ending", required: true, help: "English letters, numbers and dashes only, even for Tamil posts (e.g. bridal-trial-guide-tamil). The post will be at /blog/<this>." },
+      { name: "excerpt", label: "Short summary", type: "textarea", required: true, help: "At least 40 characters. Shown on the blog list and in search results." },
+      { name: "body", label: "Article", type: "textarea", required: true, help: "At least 50 words. Blank line between paragraphs. Use '## ' before a line for a heading, '- ' for a bullet list, **bold**, and [link text](https://...)." },
+      { name: "cover_media_id", label: "Cover image", type: "media" },
+      { name: "author", label: "Author (optional)" },
+      { name: "translation_slug", label: "Same article in the other language (optional)", help: "The web address ending of the English/Tamil twin, so visitors and Google can switch language. Link both posts to each other." },
+      { name: "seo_title", label: "Search title (optional)", help: "Up to 60 characters. Empty = the title." },
+      { name: "seo_description", label: "Search description (optional)", help: "Up to 155 characters. Empty = the summary." },
+      { name: "is_published", label: "Live on the site", type: "checkbox" },
+    ]}
+  />
+);
+
 type Faq = R & { group_name: string; question: string; is_published: boolean };
 export const FaqsScreen = () => (
   <ResourceManager<Faq>

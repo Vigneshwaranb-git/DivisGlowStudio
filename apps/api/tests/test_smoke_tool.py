@@ -23,7 +23,7 @@ async def test_smoke_tool_passes_end_to_end_against_the_app(db, monkeypatch, cap
 
     monkeypatch.setattr(payments, "create_razorpay_order", fake_order)
     real = httpx.AsyncClient
-    monkeypatch.setattr(smoke.httpx, "AsyncClient", lambda **kw: real(transport=httpx.ASGITransport(app=app), **kw))
+    monkeypatch.setattr(smoke.httpx, "AsyncClient", lambda **kw: real(**{"transport": httpx.ASGITransport(app=app), **kw}))
 
     await smoke.main("http://test")
     out = capsys.readouterr().out

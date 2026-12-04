@@ -97,6 +97,26 @@ class Location(Base, IdMixin, TimestampMixin):
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
 
 
+class BlogPost(Base, IdMixin, TimestampMixin):
+    """Blog article (English or Tamil); `translation_slug` links its twin in the other language."""
+
+    __tablename__ = "blog_posts"
+    __table_args__ = (CheckConstraint("lang IN ('en','ta')", name="lang"),)
+
+    slug: Mapped[str] = mapped_column(String(120), unique=True)
+    lang: Mapped[str] = mapped_column(String(2), default="en", server_default="en")
+    title: Mapped[str] = mapped_column(String(200))
+    excerpt: Mapped[str] = mapped_column(Text, default="")
+    body: Mapped[str] = mapped_column(Text, default="")
+    cover_media_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media.id"))
+    author: Mapped[str | None] = mapped_column(String(120))
+    translation_slug: Mapped[str | None] = mapped_column(String(120))
+    seo_title: Mapped[str | None] = mapped_column(String(70))
+    seo_description: Mapped[str | None] = mapped_column(String(170))
+    is_published: Mapped[bool] = mapped_column(Boolean, default=False)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class Notification(Base, IdMixin, TimestampMixin):
     __tablename__ = "notifications"
 

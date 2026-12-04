@@ -12,6 +12,7 @@ const policies = [
   { href: "/policies/cancellation", label: "Cancellation & Refunds" },
   { href: "/policies/privacy", label: "Privacy" },
   { href: "/policies/terms", label: "Terms" },
+  { href: "/blog", label: "Blog" },
 ];
 
 export function Footer({ settings, areas = [] }: { settings: SiteSettings; areas?: LocationSummary[] }) {

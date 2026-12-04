@@ -113,3 +113,8 @@ h1, h2, h3 {
 html[data-scrolled="true"] .site-header-inner { height: 4rem; }
 html[data-scrolled="true"] .site-logo { height: 2.75rem; }
 html[data-scrolled="true"] .site-header { box-shadow: 0 6px 20px -12px rgb(46 17 38 / 0.35); }
+
+/* Tamil text: headings use the Tamil font (the heading serif has no Tamil glyphs) */
+[lang="ta"], [lang="ta"] :is(h1, h2, h3, h4, p, a, li, span) {
+  font-family: var(--font-tamil);
+}
