@@ -18,7 +18,8 @@
     "e2e": "playwright test",
     "e2e:api-down": "playwright test -c playwright.api-down.config.ts",
     "lighthouse": "node scripts/lighthouse.mjs",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "copy:export": "node scripts/export-tamil-copy.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",

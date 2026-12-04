@@ -274,3 +274,13 @@ WhatsApp provider, Tamil at launch or later, GST details.
 - **Referrals:** OFF until the owner sets the numbers in Admin > Site content > Referral programme (friend % off, referrer credit in rupees). Returning customers (with a confirmed booking) get a stable `REF-XXXXXX` code at `/refer`; using your own code is rejected; when the friend's booking is confirmed (webhook or admin), the referrer gets a one-use `THX-<booking ref>` credit coupon (idempotent, valid 180 days). The owner passes the reward code to the customer (no automatic message yet; WhatsApp needs an approved template).
 - Tests: `tests/test_referrals.py` (6). Full API suite: 369 passed. New web screens type-checked and linted; browser tests for them not run.
 - **Open for the studio:** choose the referral numbers; decide voucher terms/expiry wording (add to Terms).
+
+## Phase 11c: Tamil for the main pages (code complete, copy is a DRAFT)
+- Tamil pages: `/ta`, `/ta/bridal`, `/ta/services`, `/ta/classes`, `/ta/faq`, `/ta/contact`, plus the existing `/ta/blog`. Header language switch ("தமிழ்" / "English") shows only where a twin page exists.
+- UI wording: `apps/web/lib/copy-ta.json` (86 strings, drafted by an AI, **not by a native speaker**). Review sheet: `docs/TAMIL_COPY_REVIEW.md` (regenerate with `npm run copy:export -w apps/web`).
+- Catalogue text: Admin > Tamil text (services, classes, FAQs; table `content_translations`, migration 0012). Empty fields fall back to English.
+- While draft: pages show a "draft translation" note, are `noindex`, and are not in the sitemap. After a Tamil speaker approves, build with `NEXT_PUBLIC_TAMIL_REVIEWED=true`.
+- Tests: API `test_translations.py` (3; suite 372 passed), vitest `i18n.test.ts` (4), Playwright `tamil.spec.ts` (18 incl. axe, hreflang, noindex, switch, admin).
+- Still English: booking steps, gallery, reviews, about, footer, legal pages, the enquiry form, area pages, individual package/class detail pages.
+- **Open for the studio:** a native Tamil reviewer for `TAMIL_COPY_REVIEW.md`; Tamil text for the real services/classes/FAQs once those are final.
+- Next (11d): class videos + student login.

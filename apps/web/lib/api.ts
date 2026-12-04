@@ -1,5 +1,6 @@
 import { unstable_noStore as noStore } from "next/cache";
 import { API_BASE, isBuildPhase } from "./env";
+import { noTranslations, type Translations } from "./i18n";
 import type {
   ClassItem,
   Faq,
@@ -15,7 +16,7 @@ import type {
 } from "./types";
 
 /** Cache tags; the backend revalidation webhook invalidates these (spec 5.1). */
-export const TAGS = ["services", "classes", "gallery", "testimonials", "faqs", "settings", "instagram", "locations", "blog"] as const;
+export const TAGS = ["services", "classes", "gallery", "testimonials", "faqs", "settings", "instagram", "locations", "blog", "translations"] as const;
 export type Tag = (typeof TAGS)[number];
 
 /** ISR safety net if no webhook arrives (seconds). */
@@ -79,6 +80,7 @@ export const getLocations = () => apiGet<LocationSummary[]>("/locations", { tag:
 export const getLocation = (slug: string) => apiLookup<LocationPage>(`/locations/${encodeURIComponent(slug)}`, "locations");
 export const getPosts = (lang?: "en" | "ta") => apiGet<PostSummary[]>(`/blog${lang ? `?lang=${lang}` : ""}`, { tag: "blog", fallback: [] });
 export const getPost = (slug: string) => apiLookup<PostPage>(`/blog/${encodeURIComponent(slug)}`, "blog");
+export const getTamil = () => apiGet<Translations>("/translations/ta", { tag: "translations", fallback: noTranslations });
 export const getFaqs = () => apiGet<Faq[]>("/faqs", { tag: "faqs", fallback: [] });
 export const getSettings = () =>
   apiGet<SiteSettings>("/settings/public", { tag: "settings", fallback: {} });

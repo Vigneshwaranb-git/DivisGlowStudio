@@ -22,6 +22,7 @@ VALID_TAGS = frozenset(
         "instagram",
         "locations",
         "blog",
+        "translations",
     }
 )
 

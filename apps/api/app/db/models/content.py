@@ -11,6 +11,7 @@ from sqlalchemy import (
     SmallInteger,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -128,6 +129,20 @@ class ApiKey(Base, IdMixin, TimestampMixin):
     scopes: Mapped[list] = mapped_column(JsonB)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ContentTranslation(Base, IdMixin, TimestampMixin):
+    """Tamil text for a service, class or FAQ (English stays in the original row)."""
+
+    __tablename__ = "content_translations"
+    __table_args__ = (
+        UniqueConstraint("entity", "entity_id", "lang", name="uq_content_translations_key"),
+    )
+
+    entity: Mapped[str] = mapped_column(String(12))  # service | class | faq
+    entity_id: Mapped[uuid.UUID] = mapped_column()
+    lang: Mapped[str] = mapped_column(String(2), default="ta", server_default="ta")
+    fields: Mapped[dict] = mapped_column(JsonB)
 
 
 class Notification(Base, IdMixin, TimestampMixin):

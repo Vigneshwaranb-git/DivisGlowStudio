@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllGalleryItems, getClasses, getLocations, getPosts, getServices } from "@/lib/api";
 import { postPath } from "@/lib/blog";
+import { TAMIL_REVIEWED } from "@/lib/i18n";
 import { locationPath } from "@/lib/locations";
 import { site } from "@/lib/site";
 
@@ -41,6 +42,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   for (const a of areas) {
     entries.push({ url: `${site.url}${locationPath(a.slug)}`, lastModified: a.updated_at ?? undefined });
+  }
+  if (TAMIL_REVIEWED) {
+    for (const p of ["/ta", "/ta/bridal", "/ta/services", "/ta/classes", "/ta/faq", "/ta/contact"]) entries.push({ url: `${site.url}${p}` });
   }
   if (posts.length > 0) {
     entries.push({ url: `${site.url}/blog` });

@@ -1,0 +1,346 @@
+{
+  "nav.bridal": {
+    "en": "Bridal",
+    "ta": "மணப்பெண் ஒப்பனை"
+  },
+  "nav.services": {
+    "en": "Services",
+    "ta": "சேவைகள்"
+  },
+  "nav.classes": {
+    "en": "Classes",
+    "ta": "வகுப்புகள்"
+  },
+  "nav.gallery": {
+    "en": "Gallery",
+    "ta": "புகைப்படங்கள்"
+  },
+  "nav.reviews": {
+    "en": "Reviews",
+    "ta": "மதிப்புரைகள்"
+  },
+  "nav.about": {
+    "en": "About",
+    "ta": "எங்களைப் பற்றி"
+  },
+  "nav.contact": {
+    "en": "Contact",
+    "ta": "தொடர்புக்கு"
+  },
+  "nav.blog": {
+    "en": "Blog",
+    "ta": "வலைப்பதிவு"
+  },
+  "nav.faq": {
+    "en": "FAQ",
+    "ta": "கேள்வி பதில்"
+  },
+  "nav.book": {
+    "en": "Book Now",
+    "ta": "இப்போதே முன்பதிவு செய்யுங்கள்"
+  },
+  "switch.to_tamil": {
+    "en": "தமிழ்",
+    "ta": "தமிழ்"
+  },
+  "switch.to_english": {
+    "en": "English",
+    "ta": "English"
+  },
+  "draft.note": {
+    "en": "This Tamil page is a draft translation waiting for review.",
+    "ta": "இந்தத் தமிழ் பக்கம் மொழிபெயர்ப்பு வரைவு; சரிபார்ப்புக்காகக் காத்திருக்கிறது."
+  },
+  "draft.english_only": {
+    "en": "Some details (booking steps, gallery, reviews) are in English for now.",
+    "ta": "சில பகுதிகள் (முன்பதிவு படிகள், புகைப்படங்கள், மதிப்புரைகள்) தற்போது ஆங்கிலத்தில் உள்ளன."
+  },
+  "home.headline": {
+    "en": "Bridal makeup & saree artistry in Salem",
+    "ta": "சேலத்தில் மணப்பெண் ஒப்பனை மற்றும் புடவை அலங்காரம்"
+  },
+  "home.tagline": {
+    "en": "Your day. Your glow. We'll take care of the rest.",
+    "ta": "உங்கள் நாள். உங்கள் பொலிவு. மற்றதை நாங்கள் பார்த்துக்கொள்கிறோம்."
+  },
+  "home.cta_check": {
+    "en": "Check bridal date availability",
+    "ta": "மணப்பெண் ஒப்பனைக்கான தேதி உள்ளதா எனக் கேளுங்கள்"
+  },
+  "home.wa_message": {
+    "en": "Hi! I'd like to check bridal date availability.",
+    "ta": "வணக்கம்! மணப்பெண் ஒப்பனைக்கான தேதி உள்ளதா என அறிய விரும்புகிறேன்."
+  },
+  "home.what_we_do": {
+    "en": "What we do",
+    "ta": "எங்கள் சேவைகள்"
+  },
+  "home.signature": {
+    "en": "Signature services",
+    "ta": "சிறப்புச் சேவைகள்"
+  },
+  "home.bridal.title": {
+    "en": "Bridal Makeup",
+    "ta": "மணப்பெண் ஒப்பனை"
+  },
+  "home.bridal.short": {
+    "en": "From engagement to reception, every look planned with you.",
+    "ta": "நிச்சயதார்த்தம் முதல் வரவேற்பு வரை, ஒவ்வொரு தோற்றமும் உங்களுடன் சேர்ந்து திட்டமிடப்படும்."
+  },
+  "home.party.title": {
+    "en": "Party & Occasion",
+    "ta": "விழா மற்றும் நிகழ்ச்சி ஒப்பனை"
+  },
+  "home.party.short": {
+    "en": "Makeup for bridesmaids, family and functions.",
+    "ta": "தோழிகள், குடும்பத்தினர் மற்றும் விழாக்களுக்கான ஒப்பனை."
+  },
+  "home.saree.title": {
+    "en": "Saree Draping",
+    "ta": "புடவை அலங்காரம்"
+  },
+  "home.saree.short": {
+    "en": "Saree draping and pleating for your event.",
+    "ta": "உங்கள் நிகழ்ச்சிக்கான புடவை கட்டுதல் மற்றும் மடிப்பு அமைத்தல்."
+  },
+  "home.classes.title": {
+    "en": "Classes",
+    "ta": "வகுப்புகள்"
+  },
+  "home.classes.short": {
+    "en": "Learn saree pleating and draping hands-on.",
+    "ta": "புடவை மடிப்பு மற்றும் கட்டுதலை நேரடியாகக் கற்றுக்கொள்ளுங்கள்."
+  },
+  "home.how": {
+    "en": "How it works",
+    "ta": "எப்படி நடக்கிறது"
+  },
+  "home.step1.title": {
+    "en": "Choose",
+    "ta": "தேர்ந்தெடுங்கள்"
+  },
+  "home.step1.text": {
+    "en": "Pick the look or class that suits you.",
+    "ta": "உங்களுக்குப் பொருத்தமான தோற்றம் அல்லது வகுப்பைத் தேர்ந்தெடுங்கள்."
+  },
+  "home.step2.title": {
+    "en": "Book a trial",
+    "ta": "சோதனை ஒப்பனைக்கு முன்பதிவு"
+  },
+  "home.step2.text": {
+    "en": "Share your date and details with us.",
+    "ta": "உங்கள் தேதி மற்றும் விவரங்களை எங்களுடன் பகிருங்கள்."
+  },
+  "home.step3.title": {
+    "en": "Pay advance",
+    "ta": "முன்பணம் செலுத்துங்கள்"
+  },
+  "home.step3.text": {
+    "en": "Secure your date with a small advance.",
+    "ta": "சிறிய முன்பணம் செலுத்தி உங்கள் தேதியை உறுதி செய்யுங்கள்."
+  },
+  "home.step4.title": {
+    "en": "Glow",
+    "ta": "பொலிவுடன் மிளிருங்கள்"
+  },
+  "home.step4.text": {
+    "en": "Relax. We take care of the rest on your day.",
+    "ta": "நிம்மதியாக இருங்கள். உங்கள் நாளில் மற்றதை நாங்கள் பார்த்துக்கொள்கிறோம்."
+  },
+  "home.faq_title": {
+    "en": "Questions, answered",
+    "ta": "உங்கள் கேள்விகளுக்குப் பதில்கள்"
+  },
+  "home.faq_more": {
+    "en": "More questions",
+    "ta": "மேலும் கேள்விகள்"
+  },
+  "home.cta_title": {
+    "en": "Dates fill fast this wedding season",
+    "ta": "இந்தத் திருமண காலத்தில் தேதிகள் விரைவில் நிரம்பிவிடும்"
+  },
+  "home.cta_text": {
+    "en": "Reserve your date and book a bridal trial today.",
+    "ta": "இன்றே உங்கள் தேதியை உறுதி செய்து, சோதனை ஒப்பனைக்கு முன்பதிவு செய்யுங்கள்."
+  },
+  "btn.book": {
+    "en": "Book Now",
+    "ta": "இப்போதே முன்பதிவு செய்யுங்கள்"
+  },
+  "btn.book_short": {
+    "en": "Book now",
+    "ta": "முன்பதிவு"
+  },
+  "btn.whatsapp": {
+    "en": "WhatsApp us",
+    "ta": "வாட்ஸ்அப்பில் தொடர்பு கொள்ளுங்கள்"
+  },
+  "btn.call": {
+    "en": "Call us",
+    "ta": "அழையுங்கள்"
+  },
+  "btn.instagram": {
+    "en": "Message on Instagram",
+    "ta": "இன்ஸ்டாகிராமில் செய்தி அனுப்புங்கள்"
+  },
+  "btn.learn_more": {
+    "en": "Learn more",
+    "ta": "மேலும் அறிய"
+  },
+  "btn.view_details": {
+    "en": "View details",
+    "ta": "விவரங்களைப் பார்க்க"
+  },
+  "price.from": {
+    "en": "From",
+    "ta": "தொடக்க விலை"
+  },
+  "price.fee": {
+    "en": "Fee",
+    "ta": "கட்டணம்"
+  },
+  "bridal.eyebrow": {
+    "en": "Bridal",
+    "ta": "மணப்பெண் ஒப்பனை"
+  },
+  "bridal.title": {
+    "en": "Bridal makeup packages",
+    "ta": "மணப்பெண் ஒப்பனைத் தொகுப்புகள்"
+  },
+  "bridal.intro": {
+    "en": "Your wedding look, planned from trial to touch-up.",
+    "ta": "சோதனை ஒப்பனை முதல் இறுதி மெருகூட்டல் வரை உங்கள் திருமணத் தோற்றம் திட்டமிடப்படும்."
+  },
+  "bridal.empty": {
+    "en": "Our bridal packages are being finalised. Contact us for a personalised quote.",
+    "ta": "எங்கள் மணப்பெண் தொகுப்புகள் தயாராகி வருகின்றன. உங்களுக்கான விலைக்கு எங்களைத் தொடர்பு கொள்ளுங்கள்."
+  },
+  "services.eyebrow": {
+    "en": "Services",
+    "ta": "சேவைகள்"
+  },
+  "services.title": {
+    "en": "Party makeup & saree draping",
+    "ta": "விழா ஒப்பனை மற்றும் புடவை அலங்காரம்"
+  },
+  "services.intro": {
+    "en": "Beautifully finished for every occasion.",
+    "ta": "ஒவ்வொரு நிகழ்ச்சிக்கும் அழகாக நிறைவு செய்யப்படும்."
+  },
+  "services.party": {
+    "en": "Party & occasion makeup",
+    "ta": "விழா மற்றும் நிகழ்ச்சி ஒப்பனை"
+  },
+  "services.saree": {
+    "en": "Saree draping & pleating",
+    "ta": "புடவை கட்டுதல் மற்றும் மடிப்பு அமைத்தல்"
+  },
+  "services.empty": {
+    "en": "Details and pricing coming soon. Contact us to enquire.",
+    "ta": "விவரங்களும் விலையும் விரைவில் வரும். விசாரிக்க எங்களைத் தொடர்பு கொள்ளுங்கள்."
+  },
+  "classes.eyebrow": {
+    "en": "Classes",
+    "ta": "வகுப்புகள்"
+  },
+  "classes.title": {
+    "en": "Learn saree artistry",
+    "ta": "புடவை அலங்காரக் கலையைக் கற்றுக்கொள்ளுங்கள்"
+  },
+  "classes.intro": {
+    "en": "Saree pleating and draping classes in Salem.",
+    "ta": "சேலத்தில் புடவை மடிப்பு மற்றும் கட்டுதல் வகுப்புகள்."
+  },
+  "classes.empty": {
+    "en": "New classes will be announced soon.",
+    "ta": "புதிய வகுப்புகள் விரைவில் அறிவிக்கப்படும்."
+  },
+  "classes.duration": {
+    "en": "Duration",
+    "ta": "கால அளவு"
+  },
+  "classes.next_batch": {
+    "en": "Next batch",
+    "ta": "அடுத்த வகுப்பு"
+  },
+  "classes.seats_left": {
+    "en": "seats left",
+    "ta": "இடங்கள் மீதம்"
+  },
+  "classes.full": {
+    "en": "full",
+    "ta": "நிரம்பிவிட்டது"
+  },
+  "classes.no_batch": {
+    "en": "Next batch dates coming soon.",
+    "ta": "அடுத்த வகுப்பின் தேதிகள் விரைவில் வரும்."
+  },
+  "faq.eyebrow": {
+    "en": "FAQ",
+    "ta": "கேள்வி பதில்"
+  },
+  "faq.title": {
+    "en": "Questions, answered",
+    "ta": "உங்கள் கேள்விகளுக்குப் பதில்கள்"
+  },
+  "faq.empty": {
+    "en": "FAQs coming soon.",
+    "ta": "கேள்வி பதில்கள் விரைவில் வரும்."
+  },
+  "contact.eyebrow": {
+    "en": "Contact",
+    "ta": "தொடர்புக்கு"
+  },
+  "contact.title": {
+    "en": "Let's plan your look",
+    "ta": "உங்கள் தோற்றத்தை இணைந்து திட்டமிடலாம்"
+  },
+  "contact.text": {
+    "en": "Send an enquiry and we'll get back to you, or reach us directly.",
+    "ta": "உங்கள் விசாரணையை அனுப்புங்கள், நாங்கள் பதிலளிப்போம்; அல்லது நேரடியாகத் தொடர்பு கொள்ளுங்கள்."
+  },
+  "contact.wa_message": {
+    "en": "Hi! I have an enquiry about your services.",
+    "ta": "வணக்கம்! உங்கள் சேவைகள் பற்றி ஒரு விசாரணை உள்ளது."
+  },
+  "contact.book_online": {
+    "en": "Book online",
+    "ta": "இணையத்தில் முன்பதிவு"
+  },
+  "contact.instagram": {
+    "en": "Message us on Instagram",
+    "ta": "இன்ஸ்டாகிராமில் செய்தி அனுப்புங்கள்"
+  },
+  "contact.map": {
+    "en": "Open in Google Maps",
+    "ta": "கூகுள் மேப்ஸில் திறக்க"
+  },
+  "contact.form_note": {
+    "en": "To send a written enquiry, use the form on the English contact page.",
+    "ta": "எழுத்து மூலம் விசாரிக்க, ஆங்கிலத் தொடர்புப் பக்கத்தில் உள்ள படிவத்தைப் பயன்படுத்துங்கள்."
+  },
+  "contact.form_link": {
+    "en": "Open the enquiry form",
+    "ta": "விசாரணைப் படிவத்தைத் திறக்க"
+  },
+  "hero.place": {
+    "en": "Salem, Tamil Nadu",
+    "ta": "சேலம், தமிழ்நாடு"
+  },
+  "hero.book": {
+    "en": "Book Bridal Trial",
+    "ta": "சோதனை ஒப்பனைக்கு முன்பதிவு"
+  },
+  "hero.class": {
+    "en": "Join a Class",
+    "ta": "வகுப்பில் சேருங்கள்"
+  },
+  "hero.chat": {
+    "en": "Prefer to chat?",
+    "ta": "பேச விரும்புகிறீர்களா?"
+  },
+  "hero.whatsapp": {
+    "en": "WhatsApp us",
+    "ta": "வாட்ஸ்அப்பில் எழுதுங்கள்"
+  }
+}
