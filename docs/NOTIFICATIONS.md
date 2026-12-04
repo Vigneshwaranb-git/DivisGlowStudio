@@ -41,6 +41,7 @@ and must match this order exactly; the app sends exactly this many.
 | Template name | Body |
 |---|---|
 | `booking_received` | Hi {{1}}, we received your booking for {{2}} on {{3}}. Reference {{4}}. View it here: {{5}} |
+| `referral_code` | Hi {{1}}, your Divi's Glow Studio referral code is {{2}}. Friends get {{3}}% off when they use it at booking. |
 | `request_approved` | Hi {{1}}, {{2}} on {{3}} is available. Please pay the advance of {{4}} to confirm: {{5}} |
 | `payment_confirmed` | Hi {{1}}, your payment of {{4}} is received and {{2}} on {{3}} is confirmed. Details: {{5}} |
 | `booking_reminder` | Hi {{1}}, a reminder that {{2}} is {{3}} ({{4}}). Details: {{5}} |

@@ -548,7 +548,8 @@ async def convert_enquiry(
     session: AsyncSession = Depends(get_session),
 ):
     """Turn an enquiry into a booking using the normal booking rules (capacity, holds, modes)."""
-    e = await session.get(Enquiry, enquiry_id)
+    # Lock the row: two staff clicking "Create booking" at once must not make two bookings.
+    e = await session.scalar(select(Enquiry).where(Enquiry.id == enquiry_id).with_for_update())
     if e is None:
         raise HTTPException(404, "Enquiry not found")
     if e.booking_id:

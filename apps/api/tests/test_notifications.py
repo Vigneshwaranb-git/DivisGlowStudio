@@ -58,7 +58,7 @@ def sample_ctx() -> dict:
         "paid_text": "Rs 3,000", "advance_text": "Rs 3,000", "balance_text": "Rs 7,000", "kind": "instant", "days": 2,
         "reason": "Studio closed", "paid": True, "amount_text": "Rs 500", "online": True, "review_url": "https://g.page/r/abc",
         "interest": "Bridal makeup", "message": "Hello", "today_lines": ["Classic Bride for Asha"], "tomorrow_count": 2,
-        "pending_approvals": 1, "awaiting_payment": 0, "new_enquiries": 3, "hold_hours": 24,
+        "code": "REF-ABC123", "percent": 10, "pending_approvals": 1, "awaiting_payment": 0, "new_enquiries": 3, "hold_hours": 24,
         "ics": {"title": "Classic Bride", "location": "Salem", "start_at": None, "end_at": None, "event_date": "2026-12-20"},
     }
 

@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     cookie_domain: str = ""  # e.g. .example.com when web and API are on sibling subdomains
     default_advance_percent: int = 30
     s3_endpoint: str = ""
+    totp_encryption_key: str = ""  # encrypts two-step sign-in secrets; required in production
     s3_bucket: str = ""
     s3_private_bucket: str = ""  # private class videos (default: s3_bucket)
     s3_access_key: str = ""
@@ -73,4 +74,6 @@ def get_settings() -> Settings:
     s = Settings()
     if s.is_production and s.jwt_secret == "dev-only-change-me-not-for-production-use":
         raise RuntimeError("JWT_SECRET must be set in production")
+    if s.is_production and not s.totp_encryption_key:
+        raise RuntimeError("TOTP_ENCRYPTION_KEY must be set in production")
     return s

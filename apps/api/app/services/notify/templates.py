@@ -199,6 +199,19 @@ def thank_you_review(c: dict) -> Rendered:
     )
 
 
+def referral_code(c: dict) -> Rendered:
+    lines = [
+        f"Hi {c['name']},",
+        f"Your {STUDIO} referral code is {c['code']}.",
+        f"Friends who enter it when they book get {c['percent']}% off, and we thank you once their booking is confirmed.",
+    ]
+    return _make(
+        "Your referral code",
+        lines,
+        [c["name"], c["code"], str(c["percent"])],
+    )
+
+
 def enquiry_received(c: dict) -> Rendered:
     lines = [
         f"Hi {c['name']},",
@@ -283,6 +296,12 @@ TEMPLATES: dict[str, TemplateDef] = {
         "booking_received",
         booking_received,
         "Hi {{1}}, we received your booking for {{2}} on {{3}}. Reference {{4}}. View it here: {{5}}",
+    ),
+    "referral_code": TemplateDef(
+        "customer",
+        "referral_code",
+        referral_code,
+        "Hi {{1}}, your Divi's Glow Studio referral code is {{2}}. Friends get {{3}}% off when they use it at booking.",
     ),
     "request_approved": TemplateDef(
         "customer",

@@ -7,12 +7,13 @@ import uuid
 from datetime import UTC, date, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 from pydantic import Field
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.ratelimit import agent_key_func, limiter
 from app.db.models import ApiKey, Coupon, Media, Service
 from app.db.session import get_session
 from app.routers.admin.media import (
@@ -71,7 +72,9 @@ def scope(name: str):  # noqa: ANN201
 
 
 @router.get("/catalogue")
+@limiter.limit("60/minute", key_func=agent_key_func)
 async def catalogue(
+    request: Request,
     _: ApiKey = Depends(scope("catalogue:read")), session: AsyncSession = Depends(get_session)
 ) -> dict:
     """Compact knowledge base: services (with ids to book) and classes. Prices are in paise."""
@@ -116,7 +119,9 @@ async def catalogue(
 
 
 @router.get("/availability")
+@limiter.limit("60/minute", key_func=agent_key_func)
 async def availability(
+    request: Request,
     service_id: uuid.UUID,
     month: str | None = Query(default=None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$"),
     day: date | None = None,
@@ -139,7 +144,9 @@ class AgentBookingOut(BookingOut):
 
 
 @router.post("/bookings", response_model=AgentBookingOut, status_code=201)
+@limiter.limit("10/minute", key_func=agent_key_func)
 async def book(
+    request: Request,
     body: BookingIn,
     key: ApiKey = Depends(scope("bookings:create")),
     session: AsyncSession = Depends(get_session),
@@ -174,7 +181,9 @@ async def book(
 
 
 @router.get("/promotions")
+@limiter.limit("60/minute", key_func=agent_key_func)
 async def promotions(
+    request: Request,
     _: ApiKey = Depends(scope("promotions:read")), session: AsyncSession = Depends(get_session)
 ) -> dict:
     """Current offers, featured services and upcoming class batches: input for ad generation."""
@@ -224,7 +233,9 @@ async def promotions(
 
 
 @router.post("/media/presign", response_model=PresignOut)
+@limiter.limit("20/minute", key_func=agent_key_func)
 async def media_presign(
+    request: Request,
     body: PresignIn,
     _: ApiKey = Depends(scope("media:write")),
     storage: Storage = Depends(get_storage),
@@ -250,7 +261,9 @@ class AgentComplete(CompleteIn):
 
 
 @router.post("/media/complete", response_model=MediaOut, status_code=201)
+@limiter.limit("20/minute", key_func=agent_key_func)
 async def media_complete(
+    request: Request,
     body: AgentComplete,
     _: ApiKey = Depends(scope("media:write")),
     session: AsyncSession = Depends(get_session),

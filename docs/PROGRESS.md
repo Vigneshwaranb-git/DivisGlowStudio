@@ -241,7 +241,9 @@ smoke test (`python -m app.tools.razorpay_smoke --base-url <ngrok url>`) are in 
 - Branch `phase3-wip` is superseded by Phase 3 on `main` (migration renumbered to `0004`); it can be deleted.
 
 ## Next
-Phase 6 per spec section 18. Before launch: clear LAUNCH BLOCKERS above (incl. WhatsApp provider + Resend account + approved templates).
+No more features until launch is ready. Phases 0-11 are code complete. Remaining work is **launch** (see docs/LAUNCH.md and the LAUNCH BLOCKERS above): run Razorpay test mode end to end (docs/RAZORPAY_TESTING.md), then WhatsApp provider + Resend account + approved templates (docs/NOTIFICATIONS.md), real content/photos, legal [TBD]s, Tamil review, analytics ids, production env (incl. TOTP_ENCRYPTION_KEY, S3_PRIVATE_BUCKET).
+
+Note: spec section 18 lists Tamil, blog, location pages, class videos, agent API and referrals as post-launch (Phase 2); they were built early at the owner's request.
 
 ## Open [TBD] items (block launch)
 Package names/contents/prices, add-ons, advance %, class syllabus/fee/dates/venue, address, phone,

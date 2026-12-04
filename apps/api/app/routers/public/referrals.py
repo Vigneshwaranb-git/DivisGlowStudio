@@ -1,6 +1,9 @@
-"""Share a referral code: a returning customer asks for their code by phone number."""
+"""Share a referral code. The code is SENT to the customer's own number/email, never shown on the page, so
+nobody can learn whether someone else's phone number has booked here."""
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from datetime import UTC, datetime
+
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,6 +13,7 @@ from app.db.models import Customer
 from app.db.session import get_session
 from app.schemas.enquiry import normalize_phone
 from app.services import referrals
+from app.services.notify.core import notify
 
 router = APIRouter(tags=["public"])
 
@@ -23,21 +27,35 @@ class CodeIn(BaseModel):
         return normalize_phone(v)
 
 
-class CodeOut(BaseModel):
-    code: str
-    friend_percent: int
+class Sent(BaseModel):
+    message: str
 
 
-@router.post("/referrals/code", response_model=CodeOut)
+ANSWER = "If that number has a confirmed booking with us, we have sent the code to it."
+
+
+@router.post("/referrals/code", response_model=Sent, status_code=202)
 @limiter.limit("5/minute")
 async def my_code(
     request: Request, body: CodeIn, session: AsyncSession = Depends(get_session)
-) -> CodeOut:
+) -> Sent:
     cfg = await referrals.config(session)
     customer = await session.scalar(select(Customer).where(Customer.phone == body.phone))
-    # Same answer whether referrals are off, the number is unknown, or there is no booking yet.
-    if cfg is None or customer is None or not await referrals.has_completed_booking(session, customer):
-        raise HTTPException(404, "No referral code available")
-    coupon = await referrals.code_for(session, customer, cfg)
-    await session.commit()
-    return CodeOut(code=coupon.code, friend_percent=cfg["friend_percent"])
+    if cfg and customer and await referrals.has_completed_booking(session, customer):
+        coupon = await referrals.code_for(session, customer, cfg)
+        ctx = {
+            "name": customer.name,
+            "code": coupon.code,
+            "percent": cfg["friend_percent"],
+            "ref": coupon.code,
+        }
+        # at most one message per customer per day, so the form cannot be used to spam someone
+        await notify(
+            session,
+            "referral_code",
+            ctx,
+            customer=customer,
+            suffix=datetime.now(UTC).strftime("%Y-%m-%d"),
+        )
+        await session.commit()
+    return Sent(message=ANSWER)  # the same answer whatever happened

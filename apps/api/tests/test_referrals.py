@@ -19,7 +19,7 @@ async def turn_on(db, pct=10, reward=50_000):
 
 async def confirmed_customer(db, svc, i=0) -> Customer:
     async with db() as s:
-        c = Customer(name=f"Referrer {i}", phone=f"98765432{i:02d}")
+        c = Customer(name=f"Referrer {i}", phone=f"98765432{i:02d}", email=f"ref{i}@example.com", whatsapp_opt_in=True)
         s.add(c)
         await s.flush()
         s.add(
@@ -65,21 +65,37 @@ async def test_only_the_owner_issues_vouchers(db, client, login_as):
     assert (await client.post(V, json={"amount_paise": 1000})).status_code == 403
 
 
+async def sent_codes(db):
+    from app.db.models import Notification
+
+    async with db() as s:
+        return list(
+            await s.scalars(select(Notification).where(Notification.template == "referral_code"))
+        )
+
+
 async def test_referrals_are_off_until_the_studio_sets_the_numbers(db, client):
     svc = await make_service(db)
     await confirmed_customer(db, svc)
-    assert (await client.post(R, json={"phone": "9876543200"})).status_code == 404
+    r = await client.post(R, json={"phone": "9876543200"})
+    assert r.status_code == 202 and await sent_codes(db) == []
 
 
-async def test_returning_customer_gets_a_stable_share_code_and_strangers_get_nothing(db, client):
+async def test_the_code_is_sent_never_shown_and_the_answer_never_reveals_who_booked(db, client):
     svc = await make_service(db)
     await turn_on(db)
     await confirmed_customer(db, svc)
-    r = await client.post(R, json={"phone": "9876543200"})
-    assert r.status_code == 200 and r.json()["code"].startswith("REF-") and r.json()["friend_percent"] == 10
-    assert (await client.post(R, json={"phone": "9876543200"})).json()["code"] == r.json()["code"]
-    assert (await client.post(R, json={"phone": "9000000000"})).status_code == 404  # unknown number
+    known = await client.post(R, json={"phone": "9876543200"})
+    unknown = await client.post(R, json={"phone": "9000000000"})
+    assert known.status_code == unknown.status_code == 202
+    assert known.json() == unknown.json()  # identical answer: nothing leaks
+    assert "REF-" not in known.text
     assert (await client.post(R, json={"phone": "123"})).status_code == 422
+
+    rows = await sent_codes(db)
+    assert rows and all("REF-" in str(r.payload) for r in rows)  # queued for the customer's own number
+    again = await client.post(R, json={"phone": "9876543200"})  # same day: no second message
+    assert again.status_code == 202 and len(await sent_codes(db)) == len(rows)
 
 
 async def test_friend_gets_the_discount_referrer_gets_a_reward_once_confirmed(db, client, login_as):
@@ -87,7 +103,9 @@ async def test_friend_gets_the_discount_referrer_gets_a_reward_once_confirmed(db
     await open_slots(db)
     await turn_on(db, pct=10, reward=50_000)
     await confirmed_customer(db, svc)
-    code = (await client.post(R, json={"phone": "9876543200"})).json()["code"]
+    await client.post(R, json={"phone": "9876543200"})
+    async with db() as s:
+        code = (await s.scalars(select(Coupon).where(Coupon.category == "referral"))).one().code
 
     own = await client.post(B, json=service_payload(svc.id, 0, coupon_code=code))  # the referrer's own phone
     assert own.status_code == 422 and "own referral" in str(own.json())
