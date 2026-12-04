@@ -259,3 +259,11 @@ WhatsApp provider, Tamil at launch or later, GST details.
 - Tests: API `tests/test_blog.py` (7), vitest `tests/blog.test.ts` (6), Playwright `e2e/blog.spec.ts` (publish pair, switch language, axe, sitemap, 404, admin form).
 - Scope note: the **rest of the site (home, bridal, booking) is not translated yet**. Tamil UI text exists only on the blog. A full Tamil site needs the studio's approved Tamil copy for every page; we do not machine-translate business content.
 - **Open for the studio:** write real articles (EN + TA) and have a Tamil speaker review the Tamil; decide whether to translate the main pages next.
+
+## Phase 11a: Agent API (code complete)
+- `/agent/v1` (catalogue, availability, bookings, promotions, media presign/complete) with DB-backed, hashed, scoped API keys (migration 0010). See `docs/AGENT_API.md`.
+- Admin > Agents: create/revoke keys (secret shown once), approve or delete agent-uploaded drafts (`POST /admin/media/{id}/approve`).
+- Agent bookings use the website rules, `source=voice`; `accept_policies` must be true.
+- Tests: `tests/test_agent_api.py` (8). Full API suite: 363 passed. The new admin screen is type-checked and linted; its browser smoke tests are added but not yet run.
+- The voice and video agents themselves are not built.
+- Next in Phase 11 (you chose "all"): 11b gift vouchers + referral codes, 11c Tamil main pages, 11d class videos + student login.

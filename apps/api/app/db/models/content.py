@@ -117,6 +117,19 @@ class BlogPost(Base, IdMixin, TimestampMixin):
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class ApiKey(Base, IdMixin, TimestampMixin):
+    """Key for the agent API (/agent/v1): only a hash is stored; scopes limit what it can do."""
+
+    __tablename__ = "api_keys"
+
+    name: Mapped[str] = mapped_column(String(120))
+    key_prefix: Mapped[str] = mapped_column(String(16))  # shown in the admin to tell keys apart
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True)  # sha256 of the full key
+    scopes: Mapped[list] = mapped_column(JsonB)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class Notification(Base, IdMixin, TimestampMixin):
     __tablename__ = "notifications"
 

@@ -9,6 +9,7 @@ from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.core.ratelimit import limiter
 from app.routers import health
+from app.routers.admin import api_keys as admin_api_keys
 from app.routers.admin import auth as admin_auth
 from app.routers.admin import blog as admin_blog
 from app.routers.admin import bookings as admin_bookings
@@ -22,6 +23,7 @@ from app.routers.admin import notifications as admin_notifications
 from app.routers.admin import refunds as admin_refunds
 from app.routers.admin import reports as admin_reports
 from app.routers.admin import users as admin_users
+from app.routers.agent import api as agent_api
 from app.routers.public import (
     availability,
     bookings,
@@ -85,6 +87,8 @@ app.include_router(admin_refunds.router, prefix="/api/v1")
 app.include_router(admin_reports.router, prefix="/api/v1")
 app.include_router(admin_locations.router, prefix="/api/v1")
 app.include_router(admin_blog.router, prefix="/api/v1")
+app.include_router(admin_api_keys.router, prefix="/api/v1")
+app.include_router(agent_api.router)
 app.include_router(admin_notifications.router, prefix="/api/v1")
 app.include_router(enquiries.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")

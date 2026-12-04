@@ -19,6 +19,8 @@ const ADMIN = [
   ["admin-bookings", "/admin"],
   ["admin-calendar", "/admin/calendar"],
   ["admin-gallery", "/admin/gallery"],
+  ["admin-agents", "/admin/agents"],
+  ["admin-blog", "/admin/blog"],
 ] as const;
 
 async function check(page: Page, project: string, name: string, url: string) {

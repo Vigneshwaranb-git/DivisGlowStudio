@@ -168,3 +168,18 @@ async def delete_media(
     # DB first: a dangling file is harmless, a dangling row is a broken image.
     await session.commit()
     await delete_media_files(storage, media)
+
+
+@router.post("/{media_id}/approve", response_model=MediaOut)
+async def approve_media(
+    media_id: uuid.UUID,
+    _: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> MediaOut:
+    """Publish a draft (for example a file an agent uploaded)."""
+    media = await session.get(Media, media_id)
+    if media is None:
+        raise HTTPException(404, "Media not found")
+    media.status = "published"
+    await session.commit()
+    return _out(media)
