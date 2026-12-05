@@ -132,7 +132,7 @@ export default async function HomePage() {
           ].map((f, i) => (
             <Reveal key={f.t} delay={i * 0.08}>
               <figure>
-                <MediaImage media={f.m} fill sizes="(min-width: 768px) 33vw, 100vw" wrapperClassName="aspect-[4/3] rounded-2xl" />
+                <MediaImage media={f.m} fill sizes="(min-width: 768px) 33vw, 100vw" wrapperClassName="depth-img aspect-[4/3] rounded-2xl" />
                 <figcaption className="mt-3 text-center">
                   <span className="font-serif text-xl text-plum">{f.t}</span>
                   <span className="block text-sm text-ink-muted">{f.d}</span>

@@ -118,3 +118,22 @@ html[data-scrolled="true"] .site-header { box-shadow: 0 6px 20px -12px rgb(46 17
 [lang="ta"], [lang="ta"] :is(h1, h2, h3, h4, p, a, li, span) {
   font-family: var(--font-tamil);
 }
+
+/* ---- 3D depth (decorative; all off under prefers-reduced-motion) ---- */
+/* Gallery tilt (components/tilt-card.tsx): the script only sets data-tilt="on" for mouse users without reduced motion */
+.tilt-card[data-tilt="on"] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+
+/* Scroll-driven depth: CSS only (no JS), progressive: browsers without animation-timeline just show the content */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes depth-in { from { transform: translateY(32px) scale(0.96); } to { transform: none; } }
+    .depth { animation: depth-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+
+    @keyframes depth-shift { from { transform: scale(1.12) translateY(-4%); } to { transform: scale(1.12) translateY(4%); } }
+    .depth-img img { animation: depth-shift linear both; animation-timeline: view(); }
+  }
+}

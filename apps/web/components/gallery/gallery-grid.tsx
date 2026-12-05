@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MediaImage, SampleBadge } from "../media-image";
+import { TiltCard } from "../tilt-card";
 import type { MediaView } from "@/lib/media";
 
 export type GridItem = { id: string; category: string; caption: string | null; media: MediaView };
@@ -61,7 +62,8 @@ export function GalleryGrid({ items }: { items: GridItem[] }) {
 
       <ul className="columns-2 gap-4 md:columns-3">
         {visible.map((item, i) => (
-          <li key={item.id} className="mb-4 break-inside-avoid">
+          <li key={item.id} className="depth mb-4 break-inside-avoid">
+            <TiltCard>
             <button
               type="button"
               onClick={() => setOpen(i)}
@@ -74,6 +76,7 @@ export function GalleryGrid({ items }: { items: GridItem[] }) {
                 className="transition duration-500 group-hover:scale-[1.03]"
               />
             </button>
+            </TiltCard>
           </li>
         ))}
       </ul>
