@@ -13,7 +13,7 @@ import { getClasses, getFaqs, getGallery, getInstagram, getServices, getSettings
 import { formatDate, priceFrom } from "@/lib/format";
 import { instagramUrl, phoneNumber, whatsappHref } from "@/lib/settings";
 import { site } from "@/lib/site";
-import { beforeAfterSlots, featureImages, heroSlot, serviceCover } from "@/lib/slots";
+import { beforeAfterSlots, featureImages, serviceCover } from "@/lib/slots";
 import type { Service } from "@/lib/types";
 
 export const revalidate = 300;
@@ -61,8 +61,7 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={localBusinessLd(settings)} />
-      <Hero
-        video={heroSlot(settings)}
+      <Hero
         headline={settings.hero?.headline ?? "Bridal makeup & saree artistry in Salem"}
         subheadline={settings.hero?.subheadline ?? site.tagline}
         whatsapp={wa}
@@ -89,7 +88,7 @@ export default async function HomePage() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {signature.map((s, i) => (
             <Reveal key={s.title} delay={i * 0.08}>
-              <ServiceCard {...s} />
+              <ServiceCard {...s} number={String(i + 1).padStart(2, "0")} />
             </Reveal>
           ))}
         </div>

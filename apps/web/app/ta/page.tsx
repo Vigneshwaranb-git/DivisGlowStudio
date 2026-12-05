@@ -8,7 +8,7 @@ import { getClasses, getFaqs, getServices, getSettings, getTamil } from "@/lib/a
 import { priceFrom } from "@/lib/format";
 import { pick, ta } from "@/lib/i18n";
 import { instagramUrl, phoneNumber, whatsappHref } from "@/lib/settings";
-import { heroSlot, serviceCover } from "@/lib/slots";
+import { serviceCover } from "@/lib/slots";
 import type { Service } from "@/lib/types";
 
 export const revalidate = 300;
@@ -36,7 +36,6 @@ export default async function TamilHome() {
     <TamilPage>
       <JsonLd data={{ ...localBusinessLd(settings), inLanguage: "ta-IN" }} />
       <Hero
-        video={heroSlot(settings)}
         headline={ta("home.headline")}
         subheadline={ta("home.tagline")}
         whatsapp={wa}
@@ -48,7 +47,7 @@ export default async function TamilHome() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {signature.map((s, i) => (
             <Reveal key={s.title} delay={i * 0.08}>
-              <ServiceCard {...s} />
+              <ServiceCard {...s} number={String(i + 1).padStart(2, "0")} learnMore={ta("btn.learn_more")} />
             </Reveal>
           ))}
         </div>
