@@ -32,7 +32,7 @@ alembic revision --autogenerate -m "msg" && alembic upgrade head
 ```
 
 ## Brand (spec §2)
-- Colours: plum `#4A1C3B` / `#2E1126`, gold `#C9A35B` / `#E6CF9F`, blush `#F3D9D6`, ivory `#FBF7F2`, ink `#2B2326` / `#7A6A70`
+- Colours: plum `#4A1C3B` / `#2E1126`, gold `#C9A35B` / `#E6CF9F`, blush `#F3D9D6`, ivory `#FBF7F2`, ink `#2B2326` / `#7A6A70`. **The site now uses a dark theme (owner decision): use the semantic tokens `page`/`surface`/`section`/`heading`/`body`/`body-muted`/`line` in `app/globals.css`, not raw brand colours, for backgrounds and text.**
 - Fonts: Cormorant Garamond (headings), Manrope (body), Noto Sans Tamil, via `next/font`
 - Use only Tailwind theme tokens, never raw hex values in components. Gold is for decoration, not body text.
 

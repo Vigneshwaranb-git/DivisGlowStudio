@@ -5,24 +5,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Section } from "@/components/ui";
 import { decide3d, readEnv } from "@/lib/capability";
-import { PLEAT_MODES, pleatAmount, type PleatCopy, type PleatMode } from "@/lib/pleat";
+import { PLEAT_COPY_EN, PLEAT_MODES, pleatAmount, type PleatCopy, type PleatMode } from "@/lib/pleat";
 
 const Pleat3D = dynamic(() => import("./pleat-3d"), { ssr: false });
-
-export const PLEAT_COPY_EN: PleatCopy = {
-  eyebrow: "Saree pleating",
-  title: "See how pleating shapes a saree",
-  intro: "Choose a style to watch the silk change.",
-  group: "Drape style",
-  labels: { loose: "Loose drape", soft: "Soft pleats", box: "Box pleats" },
-  texts: {
-    loose: "The silk falls freely in soft waves.",
-    soft: "Even, gentle folds that hold their shape.",
-    box: "Sharp, evenly spaced box folds with crisp edges.",
-  },
-  cta: "Book saree pleating",
-  note: "An illustration of the idea, not a photo of our work.",
-};
 
 /** Still illustration (always rendered, works everywhere): three CSS layers that cross-fade with the chosen style. */
 function Still({ mode }: { mode: PleatMode }) {
@@ -82,7 +67,7 @@ export function PleatDemo({ copy = PLEAT_COPY_EN, bookHref = "/book", lang }: { 
   return (
     <Section id="pleating-demo" tone="blush" eyebrow={copy.eyebrow} title={copy.title} intro={copy.intro}>
       <div lang={lang} className="mx-auto max-w-4xl">
-        <div ref={box} className="relative aspect-[16/8] overflow-hidden rounded-3xl bg-plum-dark shadow-xl shadow-plum/20 ring-1 ring-gold/40">
+        <div ref={box} className="relative aspect-[16/8] overflow-hidden rounded-3xl bg-plum-dark shadow-xl shadow-black/30 ring-1 ring-gold/40">
           <div className={ready ? "invisible" : ""}>
             <Still mode={mode} />
           </div>
@@ -100,16 +85,16 @@ export function PleatDemo({ copy = PLEAT_COPY_EN, bookHref = "/book", lang }: { 
               type="button"
               aria-pressed={mode === m.id}
               onClick={() => setMode(m.id)}
-              className={`min-h-11 rounded-full border px-6 text-sm font-semibold transition ${mode === m.id ? "border-plum bg-plum text-ivory" : "border-plum/40 bg-white text-plum hover:border-plum"}`}
+              className={`min-h-11 rounded-full border px-6 text-sm font-semibold transition ${mode === m.id ? "border-gold bg-gold text-plum-dark" : "border-gold/40 bg-surface text-heading hover:border-gold"}`}
             >
               {copy.labels[m.id]}
             </button>
           ))}
         </div>
-        <p aria-live="polite" className="mt-4 text-center text-ink">{copy.texts[mode]}</p>
-        <p className="mt-1 text-center text-sm text-ink-muted">{copy.note}</p>
+        <p aria-live="polite" className="mt-4 text-center text-body">{copy.texts[mode]}</p>
+        <p className="mt-1 text-center text-sm text-body-muted">{copy.note}</p>
         <div className="mt-6 text-center">
-          <Link href={bookHref} className="inline-flex min-h-11 items-center rounded-full bg-plum px-8 text-sm font-semibold text-ivory transition hover:bg-plum-dark">
+          <Link href={bookHref} className="inline-flex min-h-11 items-center rounded-full bg-gold px-8 text-sm font-semibold text-plum-dark transition hover:bg-gold-light">
             {copy.cta}
           </Link>
         </div>

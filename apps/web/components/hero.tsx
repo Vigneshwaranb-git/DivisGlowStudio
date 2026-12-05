@@ -58,7 +58,7 @@ export function Hero({ video, headline, subheadline, whatsapp, labels = EN_LABEL
 
   const hasMedia = Boolean(video);
   return (
-    <section className={`relative isolate overflow-hidden ${hasMedia ? "min-h-[88svh] bg-plum-dark text-ivory" : "bg-blush/50"}`}>
+    <section className={`relative isolate overflow-hidden ${hasMedia ? "min-h-[88svh] bg-plum-dark text-ivory" : "bg-section"}`}>
       {video?.poster && (
         <MediaImage media={video.poster} fill priority sizes="100vw" className="kenburns object-[center_25%]" wrapperClassName="absolute inset-0 -z-20" />
       )}
@@ -80,25 +80,25 @@ export function Hero({ video, headline, subheadline, whatsapp, labels = EN_LABEL
       <HeroScene />
 
       <div className={`mx-auto flex max-w-6xl flex-col items-center px-4 text-center ${hasMedia ? "min-h-[88svh] justify-end pb-20 pt-32" : "py-24 md:py-36"}`}>
-        <p style={d("0.03s")} className={`hero-rise text-sm font-semibold uppercase tracking-widest ${hasMedia ? "text-gold-light" : "text-plum/70"}`}>
+        <p style={d("0.03s")} className={`hero-rise text-sm font-semibold uppercase tracking-widest ${hasMedia ? "text-gold-light" : "text-gold"}`}>
           {labels.place}
         </p>
-        <h1 style={d("0.1s")} className={`hero-rise mx-auto mt-4 max-w-4xl text-4xl md:text-6xl ${hasMedia ? "text-ivory" : "text-plum"}`}>{headline}</h1>
+        <h1 style={d("0.1s")} className={`hero-rise mx-auto mt-4 max-w-4xl text-4xl md:text-6xl ${hasMedia ? "text-ivory" : "text-heading"}`}>{headline}</h1>
         <div className="rule-grow mx-auto mt-6 h-px w-20 bg-gold" aria-hidden />
-        <p style={d("0.2s")} className={`hero-rise mx-auto mt-6 max-w-xl text-lg ${hasMedia ? "text-ivory/90" : "text-ink-muted"}`}>{subheadline}</p>
+        <p style={d("0.2s")} className={`hero-rise mx-auto mt-6 max-w-xl text-lg ${hasMedia ? "text-ivory/90" : "text-body-muted"}`}>{subheadline}</p>
         <div style={d("0.3s")} className="hero-rise mt-10 flex flex-wrap justify-center gap-4">
           <Link href={bookHref} className="btn-shine inline-flex min-h-11 items-center rounded-full bg-gold px-8 text-sm font-semibold text-plum-dark transition hover:bg-gold-light">
             {labels.book}
           </Link>
           <Link
             href={classesHref}
-            className={`inline-flex min-h-11 items-center rounded-full border px-8 text-sm font-semibold transition ${hasMedia ? "border-ivory text-ivory hover:bg-ivory/10" : "border-plum text-plum hover:bg-blush"}`}
+            className={`inline-flex min-h-11 items-center rounded-full border px-8 text-sm font-semibold transition ${hasMedia ? "border-ivory text-ivory hover:bg-page/10" : "border-gold text-heading hover:bg-surface-hi"}`}
           >
             {labels.join}
           </Link>
         </div>
         {whatsapp && (
-          <p style={d("0.4s")} className={`hero-rise mt-6 text-sm ${hasMedia ? "text-ivory/85" : "text-ink-muted"}`}>
+          <p style={d("0.4s")} className={`hero-rise mt-6 text-sm ${hasMedia ? "text-ivory/85" : "text-body-muted"}`}>
             {labels.chat}{" "}
             <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4 hover:text-gold-light">
               {labels.whatsapp}<span className="sr-only"> (opens in a new tab)</span>

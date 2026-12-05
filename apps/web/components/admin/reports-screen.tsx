@@ -42,19 +42,19 @@ export function ReportsScreen() {
 
   const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` : "–");
   const btn = "min-h-11 rounded-full px-4 text-sm font-semibold";
-  const th = "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted";
+  const th = "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-body-muted";
   const td = "px-3 py-2";
 
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="mb-2 text-3xl text-plum">Reports</h1>
-      <p className="mb-4 text-sm text-ink-muted">
+      <h1 className="mb-2 text-3xl text-heading">Reports</h1>
+      <p className="mb-4 text-sm text-body-muted">
         Source is the campaign (UTM) or website the visitor arrived from; “direct” means we have no source. Visitors who decline cookies are
         still counted by source, but only with the details they type in.
       </p>
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Date range">
         {RANGES.map((r) => (
-          <button key={r.days} aria-pressed={days === r.days} onClick={() => setDays(r.days)} className={`${btn} ${days === r.days ? "bg-plum text-ivory" : "bg-blush text-plum"}`}>
+          <button key={r.days} aria-pressed={days === r.days} onClick={() => setDays(r.days)} className={`${btn} ${days === r.days ? "bg-gold text-plum-dark" : "bg-section text-heading"}`}>
             {r.label}
           </button>
         ))}
@@ -65,9 +65,9 @@ export function ReportsScreen() {
         </p>
       )}
 
-      <h2 className="mb-3 text-2xl text-plum">Booking funnel</h2>
+      <h2 className="mb-3 text-2xl text-heading">Booking funnel</h2>
       {funnel === null ? (
-        <p className="mb-8 text-ink-muted">Loading…</p>
+        <p className="mb-8 text-body-muted">Loading…</p>
       ) : (
         <dl className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-5">
           {[
@@ -77,26 +77,26 @@ export function ReportsScreen() {
             ["Completed", funnel.completed, `${pct(funnel.completed, funnel.confirmed)} of confirmed`],
             ["Cancelled", funnel.cancelled, `${pct(funnel.cancelled, funnel.bookings_started)} of started`],
           ].map(([k, v, sub]) => (
-            <div key={String(k)} className="rounded-2xl border border-gold-light bg-white p-4">
-              <dt className="text-sm text-ink-muted">{k}</dt>
-              <dd className="font-sans text-2xl font-bold tabular-nums text-plum">{v}</dd>
-              {sub && <p className="text-xs text-ink-muted">{sub}</p>}
+            <div key={String(k)} className="rounded-2xl border border-line bg-surface p-4">
+              <dt className="text-sm text-body-muted">{k}</dt>
+              <dd className="font-sans text-2xl font-bold tabular-nums text-heading">{v}</dd>
+              {sub && <p className="text-xs text-body-muted">{sub}</p>}
             </div>
           ))}
         </dl>
       )}
 
-      <h2 className="mb-3 text-2xl text-plum">By source</h2>
+      <h2 className="mb-3 text-2xl text-heading">By source</h2>
       {sources === null ? (
-        <p className="text-ink-muted">Loading…</p>
+        <p className="text-body-muted">Loading…</p>
       ) : sources.rows.length === 0 ? (
-        <p className="text-ink-muted">No enquiries or bookings in this period yet.</p>
+        <p className="text-body-muted">No enquiries or bookings in this period yet.</p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-gold-light bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
           <table className="w-full text-sm">
             <caption className="sr-only">Enquiries, bookings and revenue by source</caption>
             <thead>
-              <tr className="border-b border-gold-light">
+              <tr className="border-b border-line">
                 <th scope="col" className={th}>Source</th>
                 <th scope="col" className={`${th} text-right`}>Enquiries</th>
                 <th scope="col" className={`${th} text-right`}>Bookings</th>
@@ -106,8 +106,8 @@ export function ReportsScreen() {
             </thead>
             <tbody>
               {sources.rows.map((r) => (
-                <tr key={r.source} className="border-b border-gold-light/50 last:border-0">
-                  <th scope="row" className={`${td} text-left font-semibold text-plum`}>{r.source}</th>
+                <tr key={r.source} className="border-b border-line last:border-0">
+                  <th scope="row" className={`${td} text-left font-semibold text-heading`}>{r.source}</th>
                   <td className={`${td} text-right tabular-nums`}>{r.enquiries}</td>
                   <td className={`${td} text-right tabular-nums`}>{r.bookings}</td>
                   <td className={`${td} text-right tabular-nums`}>{r.confirmed}</td>

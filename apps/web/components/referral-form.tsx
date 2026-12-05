@@ -28,20 +28,20 @@ export function ReferralForm() {
 
   if (sent) {
     return (
-      <div className="rounded-2xl border border-gold bg-white p-6 text-center" role="status">
+      <div className="rounded-2xl border border-gold bg-surface p-6 text-center" role="status">
         <p className="text-lg">If that number has a confirmed booking with us, we have sent your referral code to it by WhatsApp or email.</p>
-        <p className="mt-3 text-sm text-ink-muted">Nothing arrived? WhatsApp is only used if you agreed to it when booking. Message us and we will help.</p>
+        <p className="mt-3 text-sm text-body-muted">Nothing arrived? WhatsApp is only used if you agreed to it when booking. Message us and we will help.</p>
       </div>
     );
   }
   return (
-    <form onSubmit={onSubmit} className="mx-auto max-w-sm space-y-4 rounded-2xl bg-white p-6">
+    <form onSubmit={onSubmit} className="mx-auto max-w-sm space-y-4 rounded-2xl bg-surface p-6">
       <div>
         <label htmlFor="ref-phone" className="font-semibold">Phone number you booked with</label>
-        <input id="ref-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required className="mt-1 block min-h-11 w-full rounded-xl border border-gold-light bg-white px-4" />
+        <input id="ref-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface px-4" />
       </div>
       {error && <p role="alert" className="text-danger">{error}</p>}
-      <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full bg-plum font-semibold text-ivory disabled:opacity-60">{busy ? "Sending…" : "Send me my code"}</button>
+      <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full bg-gold font-semibold text-plum-dark disabled:opacity-60">{busy ? "Sending…" : "Send me my code"}</button>
     </form>
   );
 }

@@ -51,7 +51,7 @@ const detailsSchema = z.object({
 type DetailsIn = z.input<typeof detailsSchema>;
 type Details = z.output<typeof detailsSchema>;
 
-const field = "mt-1 block min-h-11 w-full rounded-xl border border-gold-light bg-white px-4 py-2 text-ink focus:border-plum";
+const field = "mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface px-4 py-2 text-body focus:border-gold";
 const today = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
 
 export function BookingWizard({ services, classes }: { services: Service[]; classes: ClassItem[] }) {
@@ -262,15 +262,15 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
     <div className="mx-auto max-w-3xl">
       <ol className="mb-8 grid grid-cols-4 gap-2 text-center text-xs font-semibold" aria-label="Booking progress">
         {STEPS.map((s, i) => (
-          <li key={s} aria-current={i === step ? "step" : undefined} className={`rounded-full px-2 py-2 ${i === step ? "bg-plum text-ivory" : i < step ? "bg-blush text-plum" : "bg-ink/5 text-ink"}`}>
+          <li key={s} aria-current={i === step ? "step" : undefined} className={`rounded-full px-2 py-2 ${i === step ? "bg-gold text-plum-dark" : i < step ? "bg-section text-heading" : "bg-white/5 text-body"}`}>
             {i + 1}. {s}
           </li>
         ))}
       </ol>
 
       {selection && step > 0 && (
-        <p className="mb-6 rounded-2xl bg-blush/60 p-4 text-sm">
-          <span className="font-semibold text-plum">{title}</span>
+        <p className="mb-6 rounded-2xl bg-section p-4 text-sm">
+          <span className="font-semibold text-heading">{title}</span>
           {date && <> · {new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { dateStyle: "long", timeZone: "UTC" })}</>}
           {selection.kind === "class" && <> · {formatDateTime(selection.batch.starts_at)}</>}
           {slot && <> · {new Date(slot).toLocaleTimeString("en-IN", { timeStyle: "short", timeZone: "Asia/Kolkata" })}</>}
@@ -281,9 +281,9 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
 
       {unpaid && (
         <div role="status" className="mb-6 rounded-2xl border border-gold bg-gold-light/40 p-4">
-          <p className="font-semibold text-plum">Your booking {unpaid.ref} is reserved but not paid yet.</p>
+          <p className="font-semibold text-heading">Your booking {unpaid.ref} is reserved but not paid yet.</p>
           <p className="text-sm">Complete the payment soon: held dates are released after 10 minutes.</p>
-          <button type="button" disabled={busy} onClick={retryPayment} className="mt-3 min-h-11 rounded-full bg-plum px-6 font-semibold text-ivory disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={retryPayment} className="mt-3 min-h-11 rounded-full bg-gold px-6 font-semibold text-plum-dark disabled:opacity-60">
             {busy ? "Opening…" : "Pay now"}
           </button>
         </div>
@@ -292,13 +292,13 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
       {/* STEP 1: choose */}
       {step === 0 && (
         <section aria-labelledby="s1">
-          <h2 id="s1" className="mb-4 text-2xl text-plum">What would you like to book?</h2>
-          {services.length === 0 && classes.length === 0 && <p className="text-ink-muted">Online booking opens soon. Please <Link className="underline" href="/contact">contact us</Link>.</p>}
+          <h2 id="s1" className="mb-4 text-2xl text-heading">What would you like to book?</h2>
+          {services.length === 0 && classes.length === 0 && <p className="text-body-muted">Online booking opens soon. Please <Link className="underline" href="/contact">contact us</Link>.</p>}
           <div className="space-y-3">
             {services.map((s) => (
-              <button key={s.id} type="button" disabled={s.base_price_paise == null} onClick={() => pick({ kind: "service", service: s })} className="block w-full rounded-2xl border border-gold-light bg-white p-4 text-left hover:border-plum disabled:opacity-60">
-                <span className="font-serif text-xl text-plum">{s.name}</span>
-                <span className="mt-1 block text-sm text-ink-muted">
+              <button key={s.id} type="button" disabled={s.base_price_paise == null} onClick={() => pick({ kind: "service", service: s })} className="block w-full rounded-2xl border border-line bg-surface p-4 text-left hover:border-gold disabled:opacity-60">
+                <span className="font-serif text-xl text-heading">{s.name}</span>
+                <span className="mt-1 block text-sm text-body-muted">
                   {s.base_price_paise != null ? `${s.price_label ?? "From"} ${formatRupees(s.base_price_paise)}` : "Price on enquiry. Please contact us."}
                   {s.booking_mode === "request" && s.base_price_paise != null ? " · Request your date (we confirm availability)" : ""}
                 </span>
@@ -306,9 +306,9 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
             ))}
             {classes.flatMap((k) =>
               k.batches.map((b) => (
-                <button key={b.id} type="button" disabled={b.seats_left <= 0} onClick={() => pick({ kind: "class", klass: k, batch: b })} className="block w-full rounded-2xl border border-gold-light bg-white p-4 text-left hover:border-plum disabled:opacity-60">
-                  <span className="font-serif text-xl text-plum">{k.name}</span>
-                  <span className="mt-1 block text-sm text-ink-muted">
+                <button key={b.id} type="button" disabled={b.seats_left <= 0} onClick={() => pick({ kind: "class", klass: k, batch: b })} className="block w-full rounded-2xl border border-line bg-surface p-4 text-left hover:border-gold disabled:opacity-60">
+                  <span className="font-serif text-xl text-heading">{k.name}</span>
+                  <span className="mt-1 block text-sm text-body-muted">
                     {formatDateTime(b.starts_at)} · {formatRupees(b.fee_paise)} · {b.seats_left > 0 ? `${b.seats_left} seats left` : "Full"}
                   </span>
                 </button>
@@ -321,7 +321,7 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
       {/* STEP 2: date (services) */}
       {step === 1 && service && (
         <section aria-labelledby="s2">
-          <h2 id="s2" className="mb-4 text-2xl text-plum">{service.booking_unit === "slot" ? "Pick a date and time" : "Pick your date"}</h2>
+          <h2 id="s2" className="mb-4 text-2xl text-heading">{service.booking_unit === "slot" ? "Pick a date and time" : "Pick your date"}</h2>
           <DatePicker year={ym.y} month={ym.m} days={days} selected={date} canGoBack={canGoBack} onSelect={(d) => {
             setDate(d);
             track("select_date", { date: d });
@@ -329,10 +329,10 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
           {service.booking_unit === "slot" && date && (
             <div className="mt-6">
               <h3 className="mb-2 font-semibold">Available times</h3>
-              {slots === null ? <p className="text-ink-muted">Loading…</p> : slots.length === 0 ? <p className="text-ink-muted">No times on this day.</p> : (
+              {slots === null ? <p className="text-body-muted">Loading…</p> : slots.length === 0 ? <p className="text-body-muted">No times on this day.</p> : (
                 <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Time slots">
                   {slots.map((s) => (
-                    <button key={s.start_at} type="button" role="radio" aria-checked={slot === s.start_at} disabled={!s.available} onClick={() => setSlot(s.start_at)} className={`min-h-11 rounded-full px-5 text-sm font-semibold ${slot === s.start_at ? "bg-plum text-ivory" : "bg-white text-plum ring-1 ring-gold-light"} disabled:line-through disabled:opacity-40`}>
+                    <button key={s.start_at} type="button" role="radio" aria-checked={slot === s.start_at} disabled={!s.available} onClick={() => setSlot(s.start_at)} className={`min-h-11 rounded-full px-5 text-sm font-semibold ${slot === s.start_at ? "bg-gold text-plum-dark" : "bg-surface text-heading ring-1 ring-line"} disabled:line-through disabled:opacity-40`}>
                       {new Date(s.start_at).toLocaleTimeString("en-IN", { timeStyle: "short", timeZone: "Asia/Kolkata" })}
                     </button>
                   ))}
@@ -347,7 +347,7 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
       {/* STEP 2/3: details */}
       {step === 2 && selection && (
         <section aria-labelledby="s3">
-          <h2 id="s3" className="mb-4 text-2xl text-plum">Your details</h2>
+          <h2 id="s3" className="mb-4 text-2xl text-heading">Your details</h2>
           <form
             noValidate
             onSubmit={form.handleSubmit((d) => {
@@ -398,7 +398,7 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
                     {selection.service.addons.map((a) => (
                       <label key={a.id} className="mt-2 flex min-h-11 items-center gap-3">
                         <input type="checkbox" className="size-5" checked={addonIds.includes(a.id)} onChange={(e) => setAddonIds((cur) => (e.target.checked ? [...cur, a.id] : cur.filter((x) => x !== a.id)))} />
-                        <span>{a.name} <span className="text-ink-muted">(+{formatRupees(a.price_paise)})</span></span>
+                        <span>{a.name} <span className="text-body-muted">(+{formatRupees(a.price_paise)})</span></span>
                       </label>
                     ))}
                   </fieldset>
@@ -418,24 +418,24 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
       {/* STEP 4: review & pay */}
       {step === 3 && selection && preview && details && (
         <section aria-labelledby="s4">
-          <h2 id="s4" className="mb-4 text-2xl text-plum">Review &amp; {isRequest ? "send request" : "pay"}</h2>
-          <dl className="space-y-2 rounded-2xl border border-gold-light bg-white p-5">
+          <h2 id="s4" className="mb-4 text-2xl text-heading">Review &amp; {isRequest ? "send request" : "pay"}</h2>
+          <dl className="space-y-2 rounded-2xl border border-line bg-surface p-5">
             <Row label={title} value={formatRupees(preview.subtotal - addons.reduce((a, b) => a + b.price_paise, 0))} />
             {addons.map((a) => <Row key={a.id} label={`+ ${a.name}`} value={formatRupees(a.price_paise)} />)}
             {preview.discount > 0 && <Row label={`Coupon ${coupon?.code}`} value={`- ${formatRupees(preview.discount)}`} />}
             <Row label="Total" value={formatRupees(preview.total)} strong />
             {!isRequest && <Row label={selection.kind === "class" ? "Pay now (full fee)" : `Advance to pay now (${service?.advance_percent}%)`} value={formatRupees(preview.advance)} strong />}
           </dl>
-          <p className="mt-2 text-xs text-ink-muted">Final amounts are confirmed by our server when you continue.</p>
+          <p className="mt-2 text-xs text-body-muted">Final amounts are confirmed by our server when you continue.</p>
 
           <div className="mt-5 flex gap-2">
             <label htmlFor="coupon" className="sr-only">Coupon code</label>
             <input id="coupon" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder="Coupon code" className={`${field} mt-0 flex-1`} />
-            <button type="button" onClick={applyCoupon} className="min-h-11 rounded-full border border-plum px-5 font-semibold text-plum">Apply</button>
+            <button type="button" onClick={applyCoupon} className="min-h-11 rounded-full border border-gold px-5 font-semibold text-heading">Apply</button>
           </div>
           {couponMsg && <p className={`mt-1 text-sm ${coupon ? "text-success" : "text-danger"}`} role="status">{couponMsg}</p>}
 
-          {isRequest && <p className="mt-5 rounded-2xl bg-blush/60 p-4 text-sm">This date is confirmed by the studio first. After you send the request we&apos;ll check availability and share a payment link.</p>}
+          {isRequest && <p className="mt-5 rounded-2xl bg-section p-4 text-sm">This date is confirmed by the studio first. After you send the request we&apos;ll check availability and share a payment link.</p>}
 
           <label className="mt-5 flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-0.5 size-5" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
@@ -446,8 +446,8 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
           <div className="mt-4"><Turnstile onToken={onToken} /></div>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <button type="button" onClick={() => setStep(2)} className="min-h-11 rounded-full border border-plum px-6 font-semibold text-plum">Back</button>
-            <button type="button" disabled={!accepted || busy} onClick={submit} className="min-h-11 flex-1 rounded-full bg-plum px-8 font-semibold text-ivory hover:bg-plum-dark disabled:opacity-50">
+            <button type="button" onClick={() => setStep(2)} className="min-h-11 rounded-full border border-gold px-6 font-semibold text-heading">Back</button>
+            <button type="button" disabled={!accepted || busy} onClick={submit} className="min-h-11 flex-1 rounded-full bg-gold px-8 font-semibold text-plum-dark hover:bg-gold-light disabled:opacity-50">
               {busy ? "Please wait…" : isRequest ? "Send request" : `Pay ${formatRupees(preview.advance)}`}
             </button>
           </div>
@@ -460,15 +460,15 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
 function Nav({ back, next, disabled, submit }: { back: () => void; next?: () => void; disabled?: boolean; submit?: boolean }) {
   return (
     <div className="mt-8 flex gap-3">
-      <button type="button" onClick={back} className="min-h-11 rounded-full border border-plum px-6 font-semibold text-plum">Back</button>
-      <button type={submit ? "submit" : "button"} onClick={next} disabled={disabled} className="min-h-11 flex-1 rounded-full bg-plum px-8 font-semibold text-ivory hover:bg-plum-dark disabled:opacity-50">Continue</button>
+      <button type="button" onClick={back} className="min-h-11 rounded-full border border-gold px-6 font-semibold text-heading">Back</button>
+      <button type={submit ? "submit" : "button"} onClick={next} disabled={disabled} className="min-h-11 flex-1 rounded-full bg-gold px-8 font-semibold text-plum-dark hover:bg-gold-light disabled:opacity-50">Continue</button>
     </div>
   );
 }
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className={`flex justify-between gap-4 ${strong ? "border-t border-gold-light pt-2 font-semibold text-plum" : ""}`}>
+    <div className={`flex justify-between gap-4 ${strong ? "border-t border-line pt-2 font-semibold text-heading" : ""}`}>
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>

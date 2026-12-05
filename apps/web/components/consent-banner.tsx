@@ -30,12 +30,12 @@ export function ConsentBanner() {
   return (
     <section
       aria-labelledby="consent-title"
-      className="fixed inset-x-4 bottom-16 z-[55] rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-gold-light md:bottom-6 md:left-6 md:right-auto md:max-w-sm"
+      className="fixed inset-x-4 bottom-16 z-[55] rounded-2xl bg-surface p-5 shadow-2xl ring-1 ring-line md:bottom-6 md:left-6 md:right-auto md:max-w-sm"
     >
-      <h2 id="consent-title" ref={heading} tabIndex={-1} className="text-xl text-plum outline-none">
+      <h2 id="consent-title" ref={heading} tabIndex={-1} className="text-xl text-heading outline-none">
         Your privacy
       </h2>
-      <p className="mt-2 text-sm text-ink">
+      <p className="mt-2 text-sm text-body">
         We use cookies to understand how the site is used and to measure our Instagram and Facebook ads. They stay off unless you
         accept. See our{" "}
         <Link href="/policies/privacy" className="underline">
@@ -44,10 +44,10 @@ export function ConsentBanner() {
         .
       </p>
       <div className="mt-4 flex gap-3">
-        <button type="button" onClick={() => choose("denied")} className={`${btn} border border-plum text-plum hover:bg-blush`}>
+        <button type="button" onClick={() => choose("denied")} className={`${btn} border border-gold text-heading hover:bg-surface-hi`}>
           Reject
         </button>
-        <button type="button" onClick={() => choose("granted")} className={`${btn} bg-plum text-ivory hover:bg-plum-dark`}>
+        <button type="button" onClick={() => choose("granted")} className={`${btn} bg-gold text-plum-dark hover:bg-gold-light`}>
           Accept
         </button>
       </div>

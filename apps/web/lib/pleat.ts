@@ -20,3 +20,18 @@ export type PleatCopy = {
   cta: string;
   note: string;
 };
+
+export const PLEAT_COPY_EN: PleatCopy = {
+  eyebrow: "Saree pleating",
+  title: "See how pleating shapes a saree",
+  intro: "Choose a style to watch the silk change.",
+  group: "Drape style",
+  labels: { loose: "Loose drape", soft: "Soft pleats", box: "Box pleats" },
+  texts: {
+    loose: "The silk falls freely in soft waves.",
+    soft: "Even, gentle folds that hold their shape.",
+    box: "Sharp, evenly spaced box folds with crisp edges.",
+  },
+  cta: "Book saree pleating",
+  note: "An illustration of the idea, not a photo of our work.",
+};

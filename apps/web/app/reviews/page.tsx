@@ -20,7 +20,7 @@ export default async function ReviewsPage() {
       <PageHero eyebrow="Reviews" title="Kind words" />
       <Section>
         {testimonials.length === 0 ? (
-          <p className="text-center text-ink-muted">Client reviews will appear here soon.</p>
+          <p className="text-center text-body-muted">Client reviews will appear here soon.</p>
         ) : (
           <div className="grid gap-6 md:grid-cols-3">
             {testimonials.map((t) => (
@@ -29,14 +29,14 @@ export default async function ReviewsPage() {
                   {Array.from({ length: t.rating }).map((_, i) => <Star key={i} className="size-4 fill-current" aria-hidden />)}
                 </div>
                 <p className="mt-3">{t.body}</p>
-                <p className="mt-4 text-sm font-semibold text-plum">{t.customer_name}</p>
+                <p className="mt-4 text-sm font-semibold text-heading">{t.customer_name}</p>
               </Card>
             ))}
           </div>
         )}
         {google && (
           <p className="mt-10 text-center">
-            <a className="font-semibold text-plum underline underline-offset-2" href={google.url} target="_blank" rel="noopener noreferrer">
+            <a className="font-semibold text-heading underline underline-offset-2" href={google.url} target="_blank" rel="noopener noreferrer">
               Read more reviews on Google
             </a>
           </p>
