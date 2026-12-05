@@ -23,11 +23,13 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
+    "@react-three/fiber": "^9.8.2",
     "lucide-react": "^0.460.0",
     "next": "^15.0.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.92.0",
+    "three": "^0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -38,6 +40,7 @@
     "@types/node": "^22.9.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.187.0",
     "chrome-launcher": "^1.2.3",
     "eslint": "^9.14.0",
     "eslint-config-next": "^15.0.3",

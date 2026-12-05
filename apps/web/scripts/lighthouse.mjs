@@ -4,12 +4,14 @@
 import { chromium } from "@playwright/test";
 import { launch } from "chrome-launcher";
 import lighthouse from "lighthouse";
+import desktopConfig from "lighthouse/core/config/desktop-config.js";
 
 const BASE = (process.env.LH_BASE ?? "http://localhost:3000").replace(/\/$/, "");
 const MIN = Number(process.env.LH_MIN ?? 90);
 const pages = process.argv.slice(2).length ? process.argv.slice(2) : ["/", "/bridal", "/classes", "/gallery", "/contact", "/book"];
 const RUNS = Number(process.env.LH_RUNS ?? 1); // lab scores are noisy: use LH_RUNS=3 for the median
 const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+const DESKTOP = process.env.LH_DESKTOP === "1"; // desktop form factor (where the optional 3D hero runs)
 const CATS = ["performance", "accessibility", "best-practices", "seo"];
 
 const chrome = await launch({ chromePath: chromium.executablePath(), chromeFlags: ["--headless=new", "--no-sandbox"] });
@@ -17,7 +19,7 @@ let failed = false;
 try {
   for (const p of pages) {
     const runs = [];
-    for (let i = 0; i < RUNS; i++) runs.push((await lighthouse(`${BASE}${p}`, { port: chrome.port, output: "json", logLevel: "error", onlyCategories: CATS })).lhr);
+    for (let i = 0; i < RUNS; i++) runs.push((await lighthouse(`${BASE}${p}`, { port: chrome.port, output: "json", logLevel: "error", onlyCategories: CATS }, DESKTOP ? desktopConfig : undefined)).lhr);
     const lhr = runs.sort((x, y) => (x.categories.performance.score ?? 0) - (y.categories.performance.score ?? 0))[Math.floor(runs.length / 2)];
     const scores = Object.fromEntries(CATS.map((c) => [c, Math.round(median(runs.map((r) => r.categories[c].score ?? 0)) * 100)]));
     const under = CATS.filter((c) => scores[c] < MIN);
