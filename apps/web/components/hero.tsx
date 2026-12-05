@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ChevronDown, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { HeroScene } from "./hero-scene";
 import { MediaImage, SampleBadge } from "./media-image";
 import type { VideoView } from "@/lib/placeholders";
 
@@ -77,7 +76,6 @@ export function Hero({ video, headline, subheadline, whatsapp, labels = EN_LABEL
         />
       )}
       {hasMedia && <div className="absolute inset-0 -z-[5] bg-gradient-to-t from-plum-dark/85 via-plum-dark/45 to-plum-dark/25" aria-hidden />}
-      <HeroScene />
 
       <div className={`mx-auto flex max-w-6xl flex-col items-center px-4 text-center ${hasMedia ? "min-h-[88svh] justify-end pb-20 pt-32" : "py-24 md:py-36"}`}>
         <p style={d("0.03s")} className={`hero-rise text-sm font-semibold uppercase tracking-widest ${hasMedia ? "text-gold-light" : "text-plum/70"}`}>

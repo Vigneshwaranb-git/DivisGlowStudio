@@ -105,7 +105,8 @@ test.describe("enquiry to booking", () => {
     await dialog.getByLabel("Service").selectOption({ label: "[DEMO] Bridal Package (request)" });
     const day = 1 + Math.floor(Math.random() * 27);
     const month = 1 + Math.floor(Math.random() * 12);
-    await dialog.getByLabel("Event date").fill(`2033-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`);
+    const year = 2034 + Math.floor(Math.random() * 60); // far-future and random, so earlier runs never block the date
+    await dialog.getByLabel("Event date").fill(`${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`);
     await dialog.getByRole("button", { name: "Create booking" }).click();
 
     await expect(page.getByRole("dialog").getByText(/Reference DGS-/)).toBeVisible();

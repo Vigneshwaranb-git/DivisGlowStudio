@@ -312,3 +312,12 @@ WhatsApp provider, Tamil at launch or later, GST details.
 - Taken from the mockup: the interactive silk morph only. Not taken: its dark theme, package estimator, and its invented prices/services/phone number (the file is a different brand's mockup). Our plum/blush/gold theme is used.
 - Tests: `pleat.test.ts` (2), `e2e/3d.spec.ts` (buttons + aria-pressed without 3D, live canvas on capable desktop, phone fallback, Tamil home). Browser 73 passed (incl. axe on all public pages), unit green.
 - Tamil wording for the demo is a draft (`lib/copy-ta.json`, `docs/TAMIL_COPY_REVIEW.md` now 98 strings).
+
+## Dark restyle reverted; hero lotus removed (owner decision)
+- The dark luxury restyle was tried and **reverted** (the owner prefers the previous ivory/plum look): `git revert 9ff6612`. CLAUDE.md brand colours apply again as written.
+- The 3D lotus/dust in the hero is **removed** (`hero-3d.tsx`, `hero-scene.tsx` deleted). Still in place: the pleating demo section (`#pleating-demo`), gallery tilt cards, scroll depth, and the capability helper they use.
+- Kept from the reverted commit: unit-test timeout 20 s (slow machines) and the pleat demo wording living in `lib/pleat.ts` (lighter unit test).
+
+## 3D removed completely (owner decision)
+- The 3D silk in the pleating section is removed as well. `three`, `@react-three/fiber`, `@types/three`, the capability probe for 3D, `lib/three-theme.ts` and the `NEXT_PUBLIC_ENABLE_3D` flag are gone. The pleating section stays as a plain-CSS style picker (buttons + description + fading illustration). Gallery tilt and CSS scroll depth stay.
+- See `docs/3D.md` (now "Depth effects"); tests in `e2e/depth.spec.ts` (renamed from `3d.spec.ts`) include "no canvas anywhere".

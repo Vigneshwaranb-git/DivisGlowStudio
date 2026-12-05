@@ -1,4 +1,4 @@
-/** The three drape styles of the pleating demo. `amount` drives the shader (0 = loose waves, 1 = sharp box pleats). */
+/** The three drape styles of the pleating demo (loose waves, even soft folds, sharp box pleats). */
 export const PLEAT_MODES = [
   { id: "loose", amount: 0 },
   { id: "soft", amount: 0.55 },
@@ -19,4 +19,19 @@ export type PleatCopy = {
   texts: Record<PleatMode, string>;
   cta: string;
   note: string;
+};
+
+export const PLEAT_COPY_EN: PleatCopy = {
+  eyebrow: "Saree pleating",
+  title: "See how pleating shapes a saree",
+  intro: "Choose a style to watch the silk change.",
+  group: "Drape style",
+  labels: { loose: "Loose drape", soft: "Soft pleats", box: "Box pleats" },
+  texts: {
+    loose: "The silk falls freely in soft waves.",
+    soft: "Even, gentle folds that hold their shape.",
+    box: "Sharp, evenly spaced box folds with crisp edges.",
+  },
+  cta: "Book saree pleating",
+  note: "An illustration of the idea, not a photo of our work.",
 };
