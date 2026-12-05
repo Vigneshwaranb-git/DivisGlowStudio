@@ -9,17 +9,26 @@
   --color-ivory: #fbf7f2;
   --color-ink: #2b2326;
   --color-ink-muted: #7a6a70;
-  /* Dark luxury theme (built from the brand plum family): semantic roles used across the whole site */
-  --color-page: #1e0b18;
-  --color-surface: #2e1126;
-  --color-surface-hi: #3a1830;
-  --color-section: #26101f;
-  --color-heading: #f8f1ea;
-  --color-body: #eadfe2;
-  --color-body-muted: #c8b4bc;
-  --color-line: rgb(201 163 91 / 0.28);
-  --color-success: #7fd3a8;
-  --color-danger: #f2877e;
+  /* Semantic roles. Defaults are the LIGHT look (ivory page, plum headings). Inside `.theme-dark` (marketing pages,
+     header and footer) the same roles take dark plum values, so one set of classes serves both looks. */
+  --color-page: #fbf7f2;
+  --color-surface: #ffffff;
+  --color-surface-hi: #f3d9d6;
+  --color-section: #f7e8e4;
+  --color-heading: #4a1c3b;
+  --color-body: #2b2326;
+  --color-body-muted: #7a6a70;
+  --color-line: #e6cf9f;
+  --color-tint: rgb(43 35 38 / 0.06);
+  --color-btn: #4a1c3b;
+  --color-btn-hi: #2e1126;
+  --color-on-btn: #fbf7f2;
+  --color-edge: #4a1c3b;
+  --color-eyebrow: rgb(74 28 59 / 0.7);
+  --color-link-hover: #2e1126;
+  --color-on-danger: #fbf7f2;
+  --color-success: #2f7d5b;
+  --color-danger: #b3261e;
 
   --font-serif: var(--font-cormorant), serif;
   --font-sans: var(--font-manrope), system-ui, sans-serif;
@@ -31,7 +40,29 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+/* Dark luxury theme, built from the brand plum family. Applied to marketing pages, the header and the footer. */
+.theme-dark {
   color-scheme: dark; /* native controls (date pickers, selects, scrollbars) follow the dark theme */
+  --color-page: #1e0b18;
+  --color-surface: #2e1126;
+  --color-surface-hi: #3a1830;
+  --color-section: #26101f;
+  --color-heading: #f8f1ea;
+  --color-body: #eadfe2;
+  --color-body-muted: #c8b4bc;
+  --color-line: rgb(201 163 91 / 0.28);
+  --color-tint: rgb(255 255 255 / 0.08);
+  --color-btn: #c9a35b;
+  --color-btn-hi: #e6cf9f;
+  --color-on-btn: #2e1126;
+  --color-edge: #c9a35b;
+  --color-eyebrow: #c9a35b;
+  --color-link-hover: #e6cf9f;
+  --color-on-danger: #2e1126;
+  --color-success: #7fd3a8;
+  --color-danger: #f2877e;
 }
 
 ::selection { background: var(--color-gold); color: var(--color-plum-dark); }

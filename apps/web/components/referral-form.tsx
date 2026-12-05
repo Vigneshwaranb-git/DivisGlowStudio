@@ -41,7 +41,7 @@ export function ReferralForm() {
         <input id="ref-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface px-4" />
       </div>
       {error && <p role="alert" className="text-danger">{error}</p>}
-      <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full bg-gold font-semibold text-plum-dark disabled:opacity-60">{busy ? "Sending…" : "Send me my code"}</button>
+      <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full bg-btn font-semibold text-on-btn disabled:opacity-60">{busy ? "Sending…" : "Send me my code"}</button>
     </form>
   );
 }

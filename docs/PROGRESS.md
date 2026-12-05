@@ -324,3 +324,11 @@ WhatsApp provider, Tamil at launch or later, GST details.
 
 ## Pleating section removed (owner decision)
 - "See how pleating shapes a saree" is gone from `/` and `/ta`: `components/pleat-demo.tsx`, `lib/pleat.ts`, `tests/pleat.test.ts`, the 12 `pleat.*` Tamil strings (review sheet regenerated: 86 strings) and the pleating tests in `e2e/depth.spec.ts`. It had no styles, assets or dependencies of its own. The home pages are back to the section order they had before the demo was added.
+
+## Restyle like the design reference (dark look + hero silk) - done
+- Owner asked again (after reverting an earlier whole-site dark restyle) for the look of `preview.html`, scoped this time. See `docs/3D.md`.
+- Dark look only on marketing pages + header/footer (`.theme-dark`, `lib/theme.ts`); booking, payment, `/learn`, blog, legal, referral and admin keep the light design. Semantic roles in `globals.css` serve both looks.
+- Hero: plum-silk still (LCP, 15 KB) + lazy live silk canvas (capable desktops only) that morphs from waves to pleats as you scroll; one canvas on the whole site. Glass service cards with numbers and tilt; translucent header with uppercase nav and an outline "Check date" button to `/book`; our logo, fonts and real content only (nothing from the demo's copy, prices or dummy number).
+- Deviations: hero photo/video replaced by the silk (slot unused); optional lotus skipped; primary buttons are gold on dark pages and plum on light pages.
+- Tests: unit 83, browser 147 passed + 1 skipped (axe on all public pages, reduced-motion/phone/weak-device = no canvas, no canvas on bridal/booking/learn/blog/admin, no console errors). A first run showed 18 failures caused by running a WebGL screenshot at the same time; the clean re-run passed.
+- **Lighthouse before/after not measured** (Chrome could not be driven reliably here); phones never load three.js and the LCP is the 15 KB still. Run the CI `browser-qa` job for the real numbers.

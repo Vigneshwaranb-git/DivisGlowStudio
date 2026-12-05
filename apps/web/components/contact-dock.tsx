@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const item =
-  "group relative flex size-12 items-center justify-center rounded-full bg-gold text-plum-dark shadow-lg shadow-black/30 transition duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-gold-light";
+  "group relative flex size-12 items-center justify-center rounded-full bg-btn text-on-btn shadow-lg shadow-black/30 transition duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-btn-hi";
 const label =
   "pointer-events-none absolute right-14 whitespace-nowrap rounded-full bg-plum-dark px-3 py-1 text-xs font-semibold text-ivory opacity-0 shadow transition group-hover:opacity-100 group-focus-visible:opacity-100";
 

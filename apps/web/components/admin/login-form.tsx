@@ -77,7 +77,7 @@ export function LoginForm() {
         </>
       )}
       {error && <p role="alert" className="text-danger">{error}</p>}
-      <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full bg-gold font-semibold text-plum-dark disabled:opacity-60">
+      <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full bg-btn font-semibold text-on-btn disabled:opacity-60">
         {busy ? "Signing in…" : mfaToken ? "Verify" : "Sign in"}
       </button>
       {mfaToken && (

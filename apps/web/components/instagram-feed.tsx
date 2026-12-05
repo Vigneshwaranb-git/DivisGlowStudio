@@ -43,7 +43,7 @@ export function InstagramFeed({ feed, settings, limit = 6 }: { feed: Feed; setti
           href={instagramUrl(settings)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gold px-6 text-sm font-semibold text-heading hover:bg-surface-hi"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-edge px-6 text-sm font-semibold text-heading hover:bg-surface-hi"
         >
           <Instagram className="size-4" aria-hidden /> Follow @{handle}
         </a>

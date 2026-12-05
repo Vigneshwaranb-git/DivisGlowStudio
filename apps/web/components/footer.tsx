@@ -21,7 +21,7 @@ export function Footer({ settings, areas = [] }: { settings: SiteSettings; areas
   const hours = settings.hours ?? [];
   const links = socialLinks(settings);
   return (
-    <footer className="bg-plum text-ivory">
+    <footer className="theme-dark bg-plum text-ivory">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-4">
         <div>
           <Image src={logoLight} alt={site.name} sizes="192px" className="h-auto w-48" />

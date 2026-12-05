@@ -23,6 +23,7 @@ Keys are listed for the developer; reviewers can ignore them.
 | `nav.blog` | Blog | வலைப்பதிவு |  |
 | `nav.faq` | FAQ | கேள்வி பதில் |  |
 | `nav.book` | Book Now | இப்போதே முன்பதிவு செய்யுங்கள் |  |
+| `nav.check_date` | Check date | தேதியைச் சரிபார்க்க |  |
 
 ## switch
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { isDarkPath } from "@/lib/theme";
 
 /** Public header/footer/mobile bar are hidden inside /admin, which has its own shell. */
 export function SiteChrome({
@@ -16,13 +17,16 @@ export function SiteChrome({
   actions: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const admin = (usePathname() ?? "").startsWith("/admin");
-  if (admin) return <main id="main">{children}</main>;
+  const path = usePathname() ?? "";
+  if (path.startsWith("/admin")) return <main id="main">{children}</main>;
+  const dark = isDarkPath(path);
   return (
     <>
       {banner}
       {header}
-      <main id="main">{children}</main>
+      <main id="main" className={dark ? "theme-dark bg-page text-body" : undefined}>
+        {children}
+      </main>
       {footer}
       {actions}
     </>

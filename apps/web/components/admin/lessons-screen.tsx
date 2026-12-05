@@ -57,7 +57,7 @@ export function LessonsScreen() {
       ]}
       toPayload={(v) => ({ ...v, sort_order: Number(v.sort_order ?? 0) })}
       rowActions={(l) => (
-        <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-gold px-4 text-sm font-semibold text-heading focus-within:outline focus-within:outline-2">
+        <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-edge px-4 text-sm font-semibold text-heading focus-within:outline focus-within:outline-2">
           {busy === l.id ? "Uploading…" : l.has_video ? "Replace video" : "Upload video (MP4)"}
           <input type="file" accept="video/mp4" className="sr-only" disabled={busy !== null} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload(l, f); }} />
         </label>

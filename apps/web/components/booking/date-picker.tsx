@@ -12,8 +12,8 @@ export function monthKey(y: number, m: number) {
 const STYLE: Record<DayStatus, string> = {
   available: "bg-surface text-body hover:bg-surface-hi border-line",
   limited: "bg-gold/25 text-body hover:bg-gold hover:text-plum-dark border-gold",
-  booked: "bg-white/5 text-body-muted line-through cursor-not-allowed border-transparent",
-  blocked: "bg-white/5 text-body-muted cursor-not-allowed border-transparent",
+  booked: "bg-tint text-body-muted line-through cursor-not-allowed border-transparent",
+  blocked: "bg-tint text-body-muted cursor-not-allowed border-transparent",
   past: "text-body-muted/50 cursor-not-allowed border-transparent",
 };
 
@@ -66,7 +66,7 @@ export function DatePicker({ year, month, days, selected, onSelect, onMonthChang
               aria-label={label}
               aria-pressed={selected === iso}
               onClick={() => onSelect(iso)}
-              className={`aspect-square min-h-11 rounded-xl border text-sm font-medium transition ${STYLE[status]} ${selected === iso ? "!border-gold !bg-plum !text-ivory" : ""}`}
+              className={`aspect-square min-h-11 rounded-xl border text-sm font-medium transition ${STYLE[status]} ${selected === iso ? "!border-edge !bg-plum !text-ivory" : ""}`}
             >
               {i + 1}
             </button>
@@ -76,7 +76,7 @@ export function DatePicker({ year, month, days, selected, onSelect, onMonthChang
       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-body-muted">
         <li><span className="mr-1 inline-block size-3 rounded border border-line bg-surface align-middle" />Available</li>
         <li><span className="mr-1 inline-block size-3 rounded border border-gold bg-gold-light/50 align-middle" />Limited</li>
-        <li><span className="mr-1 inline-block size-3 rounded bg-white/10 align-middle" />Booked / closed</li>
+        <li><span className="mr-1 inline-block size-3 rounded bg-tint align-middle" />Booked / closed</li>
       </ul>
     </div>
   );

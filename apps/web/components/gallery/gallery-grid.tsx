@@ -52,7 +52,7 @@ export function GalleryGrid({ items }: { items: GridItem[] }) {
               type="button"
               aria-pressed={category === c}
               onClick={() => setCategory(c)}
-              className={`min-h-11 rounded-full px-5 text-sm font-semibold transition ${category === c ? "bg-gold text-plum-dark" : "bg-section text-heading hover:bg-surface-hi"}`}
+              className={`min-h-11 rounded-full px-5 text-sm font-semibold transition ${category === c ? "bg-btn text-on-btn" : "bg-section text-heading hover:bg-surface-hi"}`}
             >
               {c === "all" ? "All" : (CATEGORY_LABELS[c] ?? c)}
             </button>

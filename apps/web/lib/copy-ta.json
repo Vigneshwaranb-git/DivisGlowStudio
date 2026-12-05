@@ -342,5 +342,9 @@
   "hero.whatsapp": {
     "en": "WhatsApp us",
     "ta": "வாட்ஸ்அப்பில் எழுதுங்கள்"
+  },
+  "nav.check_date": {
+    "en": "Check date",
+    "ta": "தேதியைச் சரிபார்க்க"
   }
 }

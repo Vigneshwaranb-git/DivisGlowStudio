@@ -24,7 +24,7 @@ export function HeaderNav() {
   const other = otherLanguagePath(path);
   return (
     <>
-      <nav aria-label="Main" className="hidden items-center gap-6 text-sm font-medium md:flex">
+      <nav aria-label="Main" className="hidden items-center gap-7 text-xs font-medium uppercase tracking-[0.18em] md:flex">
         {nav.map((n) => (
           <Link
             key={n.href}
@@ -36,6 +36,13 @@ export function HeaderNav() {
           </Link>
         ))}
       </nav>
+      <Link
+        href="/book"
+        lang={isTa ? "ta" : undefined}
+        className="inline-flex min-h-11 items-center rounded-full border border-gold/70 bg-gold/15 px-5 text-xs font-semibold uppercase tracking-widest text-gold-light transition hover:bg-gold hover:text-plum-dark"
+      >
+        {isTa ? ta("nav.check_date") : "Check date"}
+      </Link>
       {other && (
         <Link href={other} hrefLang={isTa ? "en" : "ta"} lang={isTa ? "en" : "ta"} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-heading underline-offset-2 hover:underline">
           {isTa ? "English" : "தமிழ்"}

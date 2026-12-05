@@ -9,8 +9,8 @@ type ButtonProps = {
 };
 
 const variants = {
-  primary: "bg-gold text-plum-dark hover:bg-gold-light",
-  outline: "border border-gold text-heading hover:bg-surface-hi",
+  primary: "bg-btn text-on-btn hover:bg-btn-hi",
+  outline: "border border-edge text-heading hover:bg-surface-hi",
   gold: "bg-gold text-plum-dark hover:bg-gold-light",
 };
 
@@ -48,7 +48,7 @@ export function Section({
         {(title || eyebrow) && (
           <Reveal className="mx-auto mb-12 max-w-2xl text-center">
             {eyebrow && (
-              <p className="text-sm font-semibold uppercase tracking-widest text-gold">{eyebrow}</p>
+              <p className="text-sm font-semibold uppercase tracking-widest text-eyebrow">{eyebrow}</p>
             )}
             {title && <h2 className="mt-2 text-3xl text-heading md:text-5xl">{title}</h2>}
             <div className="mx-auto mt-4 h-px w-16 bg-gold" aria-hidden />

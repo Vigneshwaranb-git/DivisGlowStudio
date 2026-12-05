@@ -110,8 +110,8 @@ function ConfirmBody({ req, onDone }: { req: ConfirmRequest; onDone: (v: boolean
       <h2 id="dlg-title" className="text-2xl text-heading">{req.title}</h2>
       <p className="mt-3 text-body-muted">{req.message}</p>
       <div className="mt-6 flex justify-end gap-3">
-        <button type="button" onClick={() => onDone(false)} className="min-h-11 rounded-full border border-gold px-6 font-semibold text-heading">Cancel</button>
-        <button type="button" autoFocus onClick={() => onDone(true)} className={`min-h-11 rounded-full px-6 font-semibold text-plum-dark ${req.danger ? "bg-danger" : "bg-gold"}`}>{req.confirmLabel ?? "Confirm"}</button>
+        <button type="button" onClick={() => onDone(false)} className="min-h-11 rounded-full border border-edge px-6 font-semibold text-heading">Cancel</button>
+        <button type="button" autoFocus onClick={() => onDone(true)} className={`min-h-11 rounded-full px-6 font-semibold text-on-btn ${req.danger ? "bg-danger" : "bg-btn"}`}>{req.confirmLabel ?? "Confirm"}</button>
       </div>
     </div>
   );
@@ -202,7 +202,7 @@ function FormBody({ req, onDone }: { req: FormRequest; onDone: (v: Record<string
                         <option value="">{f.required ? "Choose an image…" : "None"}</option>
                         {mediaOpts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                       </select>
-                      <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-gold px-4 text-sm font-semibold text-heading">
+                      <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-edge px-4 text-sm font-semibold text-heading">
                         Upload new
                         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={async (e) => {
                           const file = e.target.files?.[0];
@@ -231,8 +231,8 @@ function FormBody({ req, onDone }: { req: FormRequest; onDone: (v: Record<string
       </div>
       {error && <p role="alert" className="mt-4 rounded-xl bg-danger/10 p-3 text-danger">{error}</p>}
       <div className="mt-6 flex justify-end gap-3">
-        <button type="button" onClick={() => onDone(null)} className="min-h-11 rounded-full border border-gold px-6 font-semibold text-heading">Cancel</button>
-        <button type="submit" disabled={busy} className={`min-h-11 rounded-full px-6 font-semibold text-plum-dark disabled:opacity-60 ${req.danger ? "bg-danger" : "bg-gold"}`}>{busy ? "Saving…" : (req.submitLabel ?? "Save")}</button>
+        <button type="button" onClick={() => onDone(null)} className="min-h-11 rounded-full border border-edge px-6 font-semibold text-heading">Cancel</button>
+        <button type="submit" disabled={busy} className={`min-h-11 rounded-full px-6 font-semibold text-on-btn disabled:opacity-60 ${req.danger ? "bg-danger" : "bg-btn"}`}>{busy ? "Saving…" : (req.submitLabel ?? "Save")}</button>
       </div>
     </form>
   );

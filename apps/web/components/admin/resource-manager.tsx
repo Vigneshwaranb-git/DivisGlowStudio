@@ -78,7 +78,7 @@ export function ResourceManager<T extends Row>({
         <h1 className="text-3xl text-heading">{title}</h1>
         <div className="flex gap-2">
           {headerExtra}
-          {canCreate && <button onClick={() => edit(null)} className={`${btn} bg-gold text-plum-dark`}>Add {noun}</button>}
+          {canCreate && <button onClick={() => edit(null)} className={`${btn} bg-btn text-on-btn`}>Add {noun}</button>}
         </div>
       </div>
       {error && <p role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-danger">{error}</p>}
@@ -108,5 +108,5 @@ export function ResourceManager<T extends Row>({
 }
 
 export const Pill = ({ on, yes = "Live", no = "Hidden" }: { on: boolean; yes?: string; no?: string }) => (
-  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${on ? "bg-success/15 text-success" : "bg-white/10 text-body-muted"}`}>{on ? yes : no}</span>
+  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${on ? "bg-success/15 text-success" : "bg-tint text-body-muted"}`}>{on ? yes : no}</span>
 );

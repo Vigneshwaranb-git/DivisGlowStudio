@@ -135,7 +135,7 @@ export default async function LocationPage({ params }: Props) {
           <ul className="flex flex-wrap justify-center gap-3">
             {others.map((o) => (
               <li key={o.slug}>
-                <Link href={locationPath(o.slug)} className="inline-flex min-h-11 items-center rounded-full border border-gold px-5 text-sm font-semibold text-heading hover:bg-surface-hi">
+                <Link href={locationPath(o.slug)} className="inline-flex min-h-11 items-center rounded-full border border-edge px-5 text-sm font-semibold text-heading hover:bg-surface-hi">
                   Bridal makeup in {o.town}
                 </Link>
               </li>

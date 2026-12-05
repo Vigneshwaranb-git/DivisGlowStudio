@@ -54,7 +54,7 @@ export function TamilTextScreen() {
       <p className="mb-6 text-body-muted">Tamil wording for the pages under /ta. The fixed wording of the site (buttons, headings) is reviewed in <code>docs/TAMIL_COPY_REVIEW.md</code>.</p>
       <div role="tablist" aria-label="What to translate" className="mb-4 flex gap-2">
         {TABS.map((t) => (
-          <button key={t.entity} role="tab" type="button" aria-selected={tab === t.entity} onClick={() => setTab(t.entity)} className={`min-h-11 rounded-full px-5 text-sm font-semibold ${tab === t.entity ? "bg-gold text-plum-dark" : "border border-gold text-heading"}`}>
+          <button key={t.entity} role="tab" type="button" aria-selected={tab === t.entity} onClick={() => setTab(t.entity)} className={`min-h-11 rounded-full px-5 text-sm font-semibold ${tab === t.entity ? "bg-btn text-on-btn" : "border border-edge text-heading"}`}>
             {t.label}
           </button>
         ))}
@@ -75,7 +75,7 @@ export function TamilTextScreen() {
                   <p lang="ta" className="text-sm text-body-muted">{r.tamil[cfg.fields[0].name] || "—"}</p>
                   <p className="text-xs text-body-muted">{done} of {cfg.fields.length} filled</p>
                 </div>
-                <button type="button" onClick={() => edit(r)} className="min-h-11 rounded-full bg-gold px-5 text-sm font-semibold text-plum-dark">Edit Tamil</button>
+                <button type="button" onClick={() => edit(r)} className="min-h-11 rounded-full bg-btn px-5 text-sm font-semibold text-on-btn">Edit Tamil</button>
               </li>
             );
           })}

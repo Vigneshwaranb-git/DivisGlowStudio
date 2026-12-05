@@ -57,7 +57,7 @@ export function BeforeAfterSlider({ looks }: { looks: BeforeAfter[] }) {
           After{sample ? " (sample)" : ""}
         </span>
         <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-page shadow" style={{ left: `${pos}%` }} aria-hidden>
-          <span className="absolute left-1/2 top-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ivory bg-gold/80 text-plum-dark">
+          <span className="absolute left-1/2 top-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ivory bg-gold/80 text-on-btn">
             ⇆
           </span>
         </div>
@@ -86,7 +86,7 @@ export function BeforeAfterSlider({ looks }: { looks: BeforeAfter[] }) {
                 setIndex(i);
                 setPos(50);
               }}
-              className={`min-h-11 rounded-full px-4 text-sm font-semibold ${i === index ? "bg-gold text-plum-dark" : "bg-section text-heading"}`}
+              className={`min-h-11 rounded-full px-4 text-sm font-semibold ${i === index ? "bg-btn text-on-btn" : "bg-section text-heading"}`}
             >
               {l.label}
             </button>

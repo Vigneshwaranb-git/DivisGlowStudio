@@ -122,7 +122,7 @@ export function BookingsPanel() {
       )}
 
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
-        {STATUSES.map((s) => <button key={s || "all"} aria-pressed={status === s} onClick={() => setStatus(s)} className={`${btn} ${status === s ? "bg-gold text-plum-dark" : "bg-section text-heading"}`}>{LABEL[s]}</button>)}
+        {STATUSES.map((s) => <button key={s || "all"} aria-pressed={status === s} onClick={() => setStatus(s)} className={`${btn} ${status === s ? "bg-btn text-on-btn" : "bg-section text-heading"}`}>{LABEL[s]}</button>)}
         <label className="sr-only" htmlFor="q">Search</label>
         <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, phone or ref" className="min-h-11 flex-1 rounded-full border border-line bg-surface px-4" />
       </div>
@@ -139,12 +139,12 @@ export function BookingsPanel() {
                   <p className="text-sm text-body-muted">Total {formatRupees(b.total_paise)} · Paid {formatRupees(b.paid_paise)} · <strong>{LABEL[b.status] ?? b.status}</strong></p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {(b.status === "pending_approval" || b.status === "awaiting_payment") && <button onClick={() => approve(b)} className={`${btn} bg-gold text-plum-dark`}>{b.status === "pending_approval" ? "Approve" : "Re-open hold"}</button>}
+                  {(b.status === "pending_approval" || b.status === "awaiting_payment") && <button onClick={() => approve(b)} className={`${btn} bg-btn text-on-btn`}>{b.status === "pending_approval" ? "Approve" : "Re-open hold"}</button>}
                   {(b.status === "pending_approval" || b.status === "awaiting_payment") && <button onClick={() => withReason(b, "reject")} className={`${btn} border border-danger text-danger`}>Reject</button>}
                   {["held", "awaiting_payment", "confirmed"].includes(b.status) && <button onClick={() => takePayment(b)} className={`${btn} bg-gold text-plum-dark`}>Record payment</button>}
                   {b.status === "confirmed" && <button onClick={() => run(() => bookingAction(b.id, "complete"))} className={`${btn} bg-success text-ivory`}>Complete</button>}
-                  {b.status === "confirmed" && <button onClick={() => run(() => bookingAction(b.id, "no-show"))} className={`${btn} border border-gold text-heading`}>No-show</button>}
-                  {role === "owner" && b.paid_paise > 0 && <button onClick={() => refund(b)} className={`${btn} border border-gold text-heading`}>Refund</button>}
+                  {b.status === "confirmed" && <button onClick={() => run(() => bookingAction(b.id, "no-show"))} className={`${btn} border border-edge text-heading`}>No-show</button>}
+                  {role === "owner" && b.paid_paise > 0 && <button onClick={() => refund(b)} className={`${btn} border border-edge text-heading`}>Refund</button>}
                   {open(b.status) && <button onClick={() => withReason(b, "cancel")} className={`${btn} border border-danger text-danger`}>Cancel</button>}
                 </div>
               </div>

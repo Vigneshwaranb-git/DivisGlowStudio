@@ -262,7 +262,7 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
     <div className="mx-auto max-w-3xl">
       <ol className="mb-8 grid grid-cols-4 gap-2 text-center text-xs font-semibold" aria-label="Booking progress">
         {STEPS.map((s, i) => (
-          <li key={s} aria-current={i === step ? "step" : undefined} className={`rounded-full px-2 py-2 ${i === step ? "bg-gold text-plum-dark" : i < step ? "bg-section text-heading" : "bg-white/5 text-body"}`}>
+          <li key={s} aria-current={i === step ? "step" : undefined} className={`rounded-full px-2 py-2 ${i === step ? "bg-btn text-on-btn" : i < step ? "bg-section text-heading" : "bg-tint text-body"}`}>
             {i + 1}. {s}
           </li>
         ))}
@@ -283,7 +283,7 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
         <div role="status" className="mb-6 rounded-2xl border border-gold bg-gold-light/40 p-4">
           <p className="font-semibold text-heading">Your booking {unpaid.ref} is reserved but not paid yet.</p>
           <p className="text-sm">Complete the payment soon: held dates are released after 10 minutes.</p>
-          <button type="button" disabled={busy} onClick={retryPayment} className="mt-3 min-h-11 rounded-full bg-gold px-6 font-semibold text-plum-dark disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={retryPayment} className="mt-3 min-h-11 rounded-full bg-btn px-6 font-semibold text-on-btn disabled:opacity-60">
             {busy ? "Opening…" : "Pay now"}
           </button>
         </div>
@@ -332,7 +332,7 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
               {slots === null ? <p className="text-body-muted">Loading…</p> : slots.length === 0 ? <p className="text-body-muted">No times on this day.</p> : (
                 <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Time slots">
                   {slots.map((s) => (
-                    <button key={s.start_at} type="button" role="radio" aria-checked={slot === s.start_at} disabled={!s.available} onClick={() => setSlot(s.start_at)} className={`min-h-11 rounded-full px-5 text-sm font-semibold ${slot === s.start_at ? "bg-gold text-plum-dark" : "bg-surface text-heading ring-1 ring-line"} disabled:line-through disabled:opacity-40`}>
+                    <button key={s.start_at} type="button" role="radio" aria-checked={slot === s.start_at} disabled={!s.available} onClick={() => setSlot(s.start_at)} className={`min-h-11 rounded-full px-5 text-sm font-semibold ${slot === s.start_at ? "bg-btn text-on-btn" : "bg-surface text-heading ring-1 ring-line"} disabled:line-through disabled:opacity-40`}>
                       {new Date(s.start_at).toLocaleTimeString("en-IN", { timeStyle: "short", timeZone: "Asia/Kolkata" })}
                     </button>
                   ))}
@@ -431,7 +431,7 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
           <div className="mt-5 flex gap-2">
             <label htmlFor="coupon" className="sr-only">Coupon code</label>
             <input id="coupon" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder="Coupon code" className={`${field} mt-0 flex-1`} />
-            <button type="button" onClick={applyCoupon} className="min-h-11 rounded-full border border-gold px-5 font-semibold text-heading">Apply</button>
+            <button type="button" onClick={applyCoupon} className="min-h-11 rounded-full border border-edge px-5 font-semibold text-heading">Apply</button>
           </div>
           {couponMsg && <p className={`mt-1 text-sm ${coupon ? "text-success" : "text-danger"}`} role="status">{couponMsg}</p>}
 
@@ -446,8 +446,8 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
           <div className="mt-4"><Turnstile onToken={onToken} /></div>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <button type="button" onClick={() => setStep(2)} className="min-h-11 rounded-full border border-gold px-6 font-semibold text-heading">Back</button>
-            <button type="button" disabled={!accepted || busy} onClick={submit} className="min-h-11 flex-1 rounded-full bg-gold px-8 font-semibold text-plum-dark hover:bg-gold-light disabled:opacity-50">
+            <button type="button" onClick={() => setStep(2)} className="min-h-11 rounded-full border border-edge px-6 font-semibold text-heading">Back</button>
+            <button type="button" disabled={!accepted || busy} onClick={submit} className="min-h-11 flex-1 rounded-full bg-btn px-8 font-semibold text-on-btn hover:bg-btn-hi disabled:opacity-50">
               {busy ? "Please wait…" : isRequest ? "Send request" : `Pay ${formatRupees(preview.advance)}`}
             </button>
           </div>
@@ -460,8 +460,8 @@ export function BookingWizard({ services, classes }: { services: Service[]; clas
 function Nav({ back, next, disabled, submit }: { back: () => void; next?: () => void; disabled?: boolean; submit?: boolean }) {
   return (
     <div className="mt-8 flex gap-3">
-      <button type="button" onClick={back} className="min-h-11 rounded-full border border-gold px-6 font-semibold text-heading">Back</button>
-      <button type={submit ? "submit" : "button"} onClick={next} disabled={disabled} className="min-h-11 flex-1 rounded-full bg-gold px-8 font-semibold text-plum-dark hover:bg-gold-light disabled:opacity-50">Continue</button>
+      <button type="button" onClick={back} className="min-h-11 rounded-full border border-edge px-6 font-semibold text-heading">Back</button>
+      <button type={submit ? "submit" : "button"} onClick={next} disabled={disabled} className="min-h-11 flex-1 rounded-full bg-btn px-8 font-semibold text-on-btn hover:bg-btn-hi disabled:opacity-50">Continue</button>
     </div>
   );
 }

@@ -117,7 +117,7 @@ export function BookingStatusView({ reference }: { reference: string }) {
         <label htmlFor="p" className="font-semibold">Mobile number</label>
         <input id="p" type="tel" inputMode="tel" value={phoneInput} onChange={(e) => setPhoneInput(e.target.value)} className="block min-h-11 w-full rounded-xl border border-line bg-surface px-4" />
         {error && <p role="alert" className="text-danger">{error}</p>}
-        <button type="submit" className="min-h-11 rounded-full bg-gold px-8 font-semibold text-plum-dark">View booking</button>
+        <button type="submit" className="min-h-11 rounded-full bg-btn px-8 font-semibold text-on-btn">View booking</button>
       </form>
     );
   }
@@ -144,7 +144,7 @@ export function BookingStatusView({ reference }: { reference: string }) {
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {booking.status === "confirmed" && (
-            <button type="button" onClick={() => downloadCalendar(reference, phone).catch((e: Error) => setError(e.message))} className="min-h-11 rounded-full bg-gold px-6 font-semibold text-plum-dark">
+            <button type="button" onClick={() => downloadCalendar(reference, phone).catch((e: Error) => setError(e.message))} className="min-h-11 rounded-full bg-btn px-6 font-semibold text-on-btn">
               Add to calendar
             </button>
           )}
@@ -153,7 +153,7 @@ export function BookingStatusView({ reference }: { reference: string }) {
               {busy ? "Opening…" : "Pay now"}
             </button>
           )}
-          <Link href="/" className="inline-flex min-h-11 items-center rounded-full border border-gold px-6 font-semibold text-heading">Back to home</Link>
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-full border border-edge px-6 font-semibold text-heading">Back to home</Link>
         </div>
         {error && <p role="alert" className="mt-4 text-danger">{error}</p>}
       </div>

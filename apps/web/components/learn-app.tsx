@@ -70,7 +70,7 @@ export function LearnApp() {
           <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required className={field} />
         </div>
         {error && <p role="alert" className="text-danger">{error}</p>}
-        <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full bg-gold font-semibold text-plum-dark disabled:opacity-60">{busy ? "Checking…" : "Sign in"}</button>
+        <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full bg-btn font-semibold text-on-btn disabled:opacity-60">{busy ? "Checking…" : "Sign in"}</button>
       </form>
     );
   }
@@ -79,7 +79,7 @@ export function LearnApp() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-lg">Welcome, <strong>{name}</strong></p>
-        <button type="button" onClick={signOut} className="min-h-11 rounded-full border border-gold px-5 text-sm font-semibold text-heading">Sign out</button>
+        <button type="button" onClick={signOut} className="min-h-11 rounded-full border border-edge px-5 text-sm font-semibold text-heading">Sign out</button>
       </div>
       {error && <p role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-danger">{error}</p>}
       {playing && (
@@ -104,7 +104,7 @@ export function LearnApp() {
                       <p className="font-semibold">{l.title}</p>
                       {l.description && <p className="text-sm text-body-muted">{l.description}</p>}
                     </div>
-                    {l.has_video && <button type="button" onClick={() => watch(l.id, l.title)} className="min-h-11 shrink-0 rounded-full bg-gold px-5 text-sm font-semibold text-plum-dark">Watch</button>}
+                    {l.has_video && <button type="button" onClick={() => watch(l.id, l.title)} className="min-h-11 shrink-0 rounded-full bg-btn px-5 text-sm font-semibold text-on-btn">Watch</button>}
                   </li>
                 ))}
               </ul>

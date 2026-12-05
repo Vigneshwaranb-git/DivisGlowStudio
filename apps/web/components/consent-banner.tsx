@@ -44,10 +44,10 @@ export function ConsentBanner() {
         .
       </p>
       <div className="mt-4 flex gap-3">
-        <button type="button" onClick={() => choose("denied")} className={`${btn} border border-gold text-heading hover:bg-surface-hi`}>
+        <button type="button" onClick={() => choose("denied")} className={`${btn} border border-edge text-heading hover:bg-surface-hi`}>
           Reject
         </button>
-        <button type="button" onClick={() => choose("granted")} className={`${btn} bg-gold text-plum-dark hover:bg-gold-light`}>
+        <button type="button" onClick={() => choose("granted")} className={`${btn} bg-btn text-on-btn hover:bg-btn-hi`}>
           Accept
         </button>
       </div>

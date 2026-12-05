@@ -54,7 +54,7 @@ export function ReportsScreen() {
       </p>
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Date range">
         {RANGES.map((r) => (
-          <button key={r.days} aria-pressed={days === r.days} onClick={() => setDays(r.days)} className={`${btn} ${days === r.days ? "bg-gold text-plum-dark" : "bg-section text-heading"}`}>
+          <button key={r.days} aria-pressed={days === r.days} onClick={() => setDays(r.days)} className={`${btn} ${days === r.days ? "bg-btn text-on-btn" : "bg-section text-heading"}`}>
             {r.label}
           </button>
         ))}

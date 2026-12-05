@@ -82,9 +82,9 @@ export function SecurityScreen() {
             ))}
           </ul>
           <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" onClick={() => void navigator.clipboard?.writeText(codes.join("\n"))} className={`${btn} border border-gold text-heading`}>Copy</button>
-            <button type="button" onClick={() => window.print()} className={`${btn} border border-gold text-heading`}>Print</button>
-            <button type="button" onClick={() => setCodes(null)} className={`${btn} bg-gold text-plum-dark`}>I have saved them</button>
+            <button type="button" onClick={() => void navigator.clipboard?.writeText(codes.join("\n"))} className={`${btn} border border-edge text-heading`}>Copy</button>
+            <button type="button" onClick={() => window.print()} className={`${btn} border border-edge text-heading`}>Print</button>
+            <button type="button" onClick={() => setCodes(null)} className={`${btn} bg-btn text-on-btn`}>I have saved them</button>
           </div>
         </section>
       )}
@@ -105,7 +105,7 @@ export function SecurityScreen() {
               <label htmlFor="dc" className="text-sm font-semibold">Authenticator or recovery code</label>
               <input id="dc" name="code" autoComplete="one-time-code" required className={field} />
             </div>
-            <button type="submit" disabled={busy} className={`${btn} bg-danger text-plum-dark disabled:opacity-60`}>Turn off two-step sign-in</button>
+            <button type="submit" disabled={busy} className={`${btn} bg-danger text-on-danger disabled:opacity-60`}>Turn off two-step sign-in</button>
           </form>
         </section>
       ) : setup ? (
@@ -126,7 +126,7 @@ export function SecurityScreen() {
                   <label htmlFor="ec" className="sr-only">6-digit code</label>
                   <input id="ec" name="code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={10} className={field} />
                 </div>
-                <button type="submit" disabled={busy} className={`${btn} bg-gold text-plum-dark disabled:opacity-60`}>Turn on</button>
+                <button type="submit" disabled={busy} className={`${btn} bg-btn text-on-btn disabled:opacity-60`}>Turn on</button>
               </form>
             </li>
           </ol>
@@ -134,7 +134,7 @@ export function SecurityScreen() {
       ) : (
         <section className="rounded-2xl border border-line bg-surface p-5">
           <h2 className="text-xl text-heading">Two-step sign-in is off</h2>
-          <button type="button" onClick={start} disabled={busy} className={`${btn} mt-3 bg-gold text-plum-dark disabled:opacity-60`}>Set up two-step sign-in</button>
+          <button type="button" onClick={start} disabled={busy} className={`${btn} mt-3 bg-btn text-on-btn disabled:opacity-60`}>Set up two-step sign-in</button>
         </section>
       )}
     </div>

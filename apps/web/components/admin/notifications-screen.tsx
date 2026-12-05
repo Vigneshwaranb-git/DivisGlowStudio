@@ -12,7 +12,7 @@ type N = {
 };
 
 const STATUSES = ["", "queued", "retry", "sent", "failed", "skipped"];
-const TONE: Record<string, string> = { sent: "bg-success/15 text-success", failed: "bg-danger/15 text-danger", skipped: "bg-white/10 text-body-muted", retry: "bg-gold-light/60 text-plum-dark", queued: "bg-section text-heading", sending: "bg-section text-heading" };
+const TONE: Record<string, string> = { sent: "bg-success/15 text-success", failed: "bg-danger/15 text-danger", skipped: "bg-tint text-body-muted", retry: "bg-gold-light/60 text-plum-dark", queued: "bg-section text-heading", sending: "bg-section text-heading" };
 
 export function NotificationsScreen() {
   const dialogs = useDialogs();
@@ -52,12 +52,12 @@ export function NotificationsScreen() {
     <div className="mx-auto max-w-6xl">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl text-heading">Notifications</h1>
-        <button onClick={dispatchNow} className={`${btn} bg-gold text-plum-dark`}>Send what&apos;s due now</button>
+        <button onClick={dispatchNow} className={`${btn} bg-btn text-on-btn`}>Send what&apos;s due now</button>
       </div>
       <p className="mb-4 text-sm text-body-muted">Until a WhatsApp and email provider is connected, messages are written to the log and shown here as a preview; nothing is sent to customers.</p>
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
         {STATUSES.map((s) => (
-          <button key={s || "all"} aria-pressed={status === s} onClick={() => setStatus(s)} className={`${btn} ${status === s ? "bg-gold text-plum-dark" : "bg-section text-heading"}`}>
+          <button key={s || "all"} aria-pressed={status === s} onClick={() => setStatus(s)} className={`${btn} ${status === s ? "bg-btn text-on-btn" : "bg-section text-heading"}`}>
             {s || "All"}{s && counts[s] ? ` (${counts[s]})` : ""}
           </button>
         ))}
@@ -76,7 +76,7 @@ export function NotificationsScreen() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${TONE[n.status] ?? ""}`}>{n.status}</span>
-                  {n.status === "failed" && <button onClick={() => retry(n)} className={`${btn} border border-gold text-heading`}>Retry</button>}
+                  {n.status === "failed" && <button onClick={() => retry(n)} className={`${btn} border border-edge text-heading`}>Retry</button>}
                 </div>
               </div>
             </li>

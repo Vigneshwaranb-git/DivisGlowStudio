@@ -196,7 +196,7 @@ function BulkUpload({ onDone }: { onDone: () => void }) {
         </select>
       </div>
       <div>
-        <label htmlFor="bulk-files" className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-gold px-5 text-sm font-semibold text-plum-dark focus-within:outline focus-within:outline-2">
+        <label htmlFor="bulk-files" className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-btn px-5 text-sm font-semibold text-on-btn focus-within:outline focus-within:outline-2">
           {progress ?? "Choose photos"}
           <input id="bulk-files" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={!!progress} onChange={onFiles} className="sr-only" />
         </label>
@@ -222,7 +222,7 @@ export function GalleryScreen() {
       await dialogs.confirm({ title: "Could not reorder", message: (e as Error).message, confirmLabel: "OK" });
     }
   }
-  const arrow = "min-h-11 min-w-11 rounded-full border border-gold px-3 text-heading";
+  const arrow = "min-h-11 min-w-11 rounded-full border border-edge px-3 text-heading";
   return (
     <ResourceManager<G>
       key={version}
@@ -378,7 +378,7 @@ function VoucherMaker({ onDone }: { onDone: () => void }) {
 Give this code to the recipient. It works once and expires in a year.`, confirmLabel: "OK" });
     onDone();
   }
-  return <button type="button" onClick={make} className="mb-4 min-h-11 rounded-full border border-gold px-5 text-sm font-semibold text-heading">New gift voucher</button>;
+  return <button type="button" onClick={make} className="mb-4 min-h-11 rounded-full border border-edge px-5 text-sm font-semibold text-heading">New gift voucher</button>;
 }
 
 export function CouponsScreen() {
@@ -419,7 +419,7 @@ export const UsersScreen = () => {
       u.two_factor ? (
         <button
           type="button"
-          className="min-h-11 rounded-full border border-gold px-4 text-sm font-semibold text-heading"
+          className="min-h-11 rounded-full border border-edge px-4 text-sm font-semibold text-heading"
           onClick={async () => {
             if (!(await dialogs.confirm({ title: "Reset two-step sign-in?", message: `${u.name} will be able to sign in with just their password until they set it up again. Only do this if they lost their phone and recovery codes.`, confirmLabel: "Reset", danger: true }))) return;
             try { await adminCall(`/admin/users/${u.id}/2fa/reset`, send("POST")); await reload(); } catch (e) { await dialogs.confirm({ title: "Could not reset", message: (e as Error).message, confirmLabel: "OK" }); }
@@ -498,7 +498,7 @@ export const EnquiriesScreen = () => {
   <ResourceManager<Enq>
     rowActions={(e, reload) =>
       e.status !== "converted" && e.status !== "closed" ? (
-        <button type="button" className="min-h-11 rounded-full bg-gold px-4 text-sm font-semibold text-plum-dark" onClick={() => createBooking(e, reload)}>
+        <button type="button" className="min-h-11 rounded-full bg-btn px-4 text-sm font-semibold text-on-btn" onClick={() => createBooking(e, reload)}>
           Create booking
         </button>
       ) : null
@@ -534,7 +534,7 @@ export function SettingsScreen() {
 
   const Card = ({ title, children, onEdit }: { title: string; children: React.ReactNode; onEdit: () => void }) => (
     <section className="rounded-2xl border border-line bg-surface p-5">
-      <div className="flex items-start justify-between gap-3"><h2 className="text-xl text-heading">{title}</h2><button onClick={onEdit} className="min-h-11 rounded-full bg-gold px-5 text-sm font-semibold text-plum-dark">Edit</button></div>
+      <div className="flex items-start justify-between gap-3"><h2 className="text-xl text-heading">{title}</h2><button onClick={onEdit} className="min-h-11 rounded-full bg-btn px-5 text-sm font-semibold text-on-btn">Edit</button></div>
       <div className="mt-2 text-sm text-body-muted">{children}</div>
     </section>
   );
@@ -617,9 +617,9 @@ export function CalendarScreen() {
       <h1 className="mb-4 text-3xl text-heading">Calendar</h1>
       {error && <p role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-danger">{error}</p>}
       <div className="mb-3 flex items-center justify-between">
-        <button onClick={() => shift(-1)} className="min-h-11 rounded-full border border-gold px-4 font-semibold text-heading">‹ Prev</button>
+        <button onClick={() => shift(-1)} className="min-h-11 rounded-full border border-edge px-4 font-semibold text-heading">‹ Prev</button>
         <h2 className="font-serif text-2xl text-heading">{first.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })}</h2>
-        <button onClick={() => shift(1)} className="min-h-11 rounded-full border border-gold px-4 font-semibold text-heading">Next ›</button>
+        <button onClick={() => shift(1)} className="min-h-11 rounded-full border border-edge px-4 font-semibold text-heading">Next ›</button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-body-muted" aria-hidden>{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d}>{d}</div>)}</div>
       <div className="mt-1 grid grid-cols-7 gap-1">
@@ -628,9 +628,9 @@ export function CalendarScreen() {
           const iso = `${key}-${String(i + 1).padStart(2, "0")}`;
           const d = days?.[iso];
           return (
-            <button key={iso} onClick={() => setPicked(iso)} aria-pressed={picked === iso} aria-label={`${formatDate(iso)}: ${d?.bookings.length ?? 0} bookings${d?.blocked ? ", blocked" : ""}`} className={`min-h-16 rounded-xl border p-1 text-left text-sm ${picked === iso ? "border-gold bg-section" : "border-line bg-surface hover:bg-surface-hi"} ${d?.blocked ? "bg-white/10" : ""}`}>
+            <button key={iso} onClick={() => setPicked(iso)} aria-pressed={picked === iso} aria-label={`${formatDate(iso)}: ${d?.bookings.length ?? 0} bookings${d?.blocked ? ", blocked" : ""}`} className={`min-h-16 rounded-xl border p-1 text-left text-sm ${picked === iso ? "border-gold bg-section" : "border-line bg-surface hover:bg-surface-hi"} ${d?.blocked ? "bg-tint" : ""}`}>
               <span className="font-semibold">{i + 1}</span>
-              {d && d.bookings.length > 0 && <span className="mt-1 block rounded-full bg-gold px-1.5 text-center text-xs font-semibold text-plum-dark">{d.bookings.length}</span>}
+              {d && d.bookings.length > 0 && <span className="mt-1 block rounded-full bg-btn px-1.5 text-center text-xs font-semibold text-on-btn">{d.bookings.length}</span>}
               {d?.blocked && <span className="block text-[10px] text-body-muted">Blocked</span>}
             </button>
           );
@@ -640,7 +640,7 @@ export function CalendarScreen() {
         <section className="mt-6 rounded-2xl border border-line bg-surface p-5" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xl text-heading">{formatDate(picked)}</h3>
-            {day.blocked ? <button onClick={() => unblock(picked)} className="min-h-11 rounded-full border border-gold px-4 text-sm font-semibold text-heading">Unblock{day.reason ? ` (${day.reason})` : ""}</button> : <button onClick={() => block(picked)} className="min-h-11 rounded-full bg-gold px-4 text-sm font-semibold text-plum-dark">Block this date</button>}
+            {day.blocked ? <button onClick={() => unblock(picked)} className="min-h-11 rounded-full border border-edge px-4 text-sm font-semibold text-heading">Unblock{day.reason ? ` (${day.reason})` : ""}</button> : <button onClick={() => block(picked)} className="min-h-11 rounded-full bg-btn px-4 text-sm font-semibold text-on-btn">Block this date</button>}
           </div>
           {day.bookings.length === 0 ? <p className="mt-2 text-body-muted">No bookings.</p> : (
             <ul className="mt-3 space-y-2">{day.bookings.map((b) => <li key={b.id} className="flex flex-wrap justify-between gap-2 rounded-xl bg-section p-3 text-sm"><span><strong>{b.title}</strong> · {b.customer_name}</span><span>{b.ref_code} · {b.status}</span></li>)}</ul>

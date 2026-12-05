@@ -25,7 +25,7 @@ export default async function TamilContact() {
             {tel && <Button href={`tel:${tel}`} variant="outline" external>{ta("btn.call")}</Button>}
             <Button href="/book" variant="gold">{ta("contact.book_online")}</Button>
           </div>
-          <a href={instagramUrl(settings)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-semibold text-heading hover:text-gold-light">
+          <a href={instagramUrl(settings)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-semibold text-heading hover:text-link-hover">
             <Instagram className="size-5 text-gold" aria-hidden /> {ta("contact.instagram")}: @{instagramHandle(settings)}
           </a>
           {address && <p className="text-sm">{address}</p>}

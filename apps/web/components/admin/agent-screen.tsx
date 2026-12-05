@@ -80,7 +80,7 @@ export function AgentScreen() {
         Keys let a voice agent book calls and a video-ad agent read offers and upload drafts. Documentation: <code>/docs</code> on the API, under &ldquo;agent&rdquo;.
       </p>
       {error && <p role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-danger">{error}</p>}
-      <button type="button" onClick={create} className={`${btn} mb-4 bg-gold text-plum-dark`}>Add agent key</button>
+      <button type="button" onClick={create} className={`${btn} mb-4 bg-btn text-on-btn`}>Add agent key</button>
       {keys === null ? (
         <p className="text-body-muted">Loading…</p>
       ) : keys.length === 0 ? (
@@ -119,7 +119,7 @@ export function AgentScreen() {
                 <img src={d.url} alt={d.alt_text ?? "Agent upload"} className="w-full rounded-xl" />
               )}
               <div className="mt-3 flex gap-3">
-                <button type="button" onClick={() => approve(d)} className={`${btn} bg-gold text-plum-dark`}>Approve</button>
+                <button type="button" onClick={() => approve(d)} className={`${btn} bg-btn text-on-btn`}>Approve</button>
                 <button type="button" onClick={() => discard(d)} className={`${btn} border border-danger text-danger`}>Delete</button>
               </div>
             </li>

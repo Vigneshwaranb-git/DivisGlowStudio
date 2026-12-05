@@ -133,7 +133,7 @@ export function EnquiryForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="inline-flex min-h-11 items-center rounded-full bg-gold px-8 font-semibold text-plum-dark hover:bg-gold-light disabled:opacity-60"
+        className="inline-flex min-h-11 items-center rounded-full bg-btn px-8 font-semibold text-on-btn hover:bg-btn-hi disabled:opacity-60"
       >
         {isSubmitting ? "Sending…" : "Send enquiry"}
       </button>
