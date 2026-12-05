@@ -30,7 +30,7 @@ export function InstagramFeed({ feed, settings, limit = 6 }: { feed: Feed; setti
               />
               <span className="sr-only">View on Instagram (opens in a new tab)</span>
               {p.media_type === "VIDEO" && (
-                <span className="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 text-ivory">
+                <span className="absolute right-2 top-2 rounded-full bg-ink/60 p-1.5 text-ivory">
                   <Play className="size-3.5" aria-hidden />
                 </span>
               )}
@@ -43,7 +43,7 @@ export function InstagramFeed({ feed, settings, limit = 6 }: { feed: Feed; setti
           href={instagramUrl(settings)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gold px-6 text-sm font-semibold text-heading hover:bg-surface-hi"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-plum px-6 text-sm font-semibold text-plum hover:bg-blush"
         >
           <Instagram className="size-4" aria-hidden /> Follow @{handle}
         </a>

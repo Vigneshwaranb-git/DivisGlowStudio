@@ -9,8 +9,8 @@ type ButtonProps = {
 };
 
 const variants = {
-  primary: "bg-gold text-plum-dark hover:bg-gold-light",
-  outline: "border border-gold text-heading hover:bg-surface-hi",
+  primary: "bg-plum text-ivory hover:bg-plum-dark",
+  outline: "border border-plum text-plum hover:bg-blush",
   gold: "bg-gold text-plum-dark hover:bg-gold-light",
 };
 
@@ -43,16 +43,16 @@ export function Section({
   id?: string;
 }) {
   return (
-    <section id={id} className={tone === "blush" ? "bg-section [&_.text-body-muted]:text-body/85" : ""}>
+    <section id={id} className={tone === "blush" ? "bg-blush/50 [&_.text-ink-muted]:text-ink/85" : ""}>
       <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
         {(title || eyebrow) && (
           <Reveal className="mx-auto mb-12 max-w-2xl text-center">
             {eyebrow && (
-              <p className="text-sm font-semibold uppercase tracking-widest text-gold">{eyebrow}</p>
+              <p className="text-sm font-semibold uppercase tracking-widest text-plum/70">{eyebrow}</p>
             )}
-            {title && <h2 className="mt-2 text-3xl text-heading md:text-5xl">{title}</h2>}
+            {title && <h2 className="mt-2 text-3xl text-plum md:text-5xl">{title}</h2>}
             <div className="mx-auto mt-4 h-px w-16 bg-gold" aria-hidden />
-            {intro && <p className="mt-4 text-body-muted">{intro}</p>}
+            {intro && <p className="mt-4 text-ink-muted">{intro}</p>}
           </Reveal>
         )}
         {children}
@@ -75,12 +75,12 @@ export function PageHero({ title, intro, eyebrow }: { title: string; intro?: str
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-line bg-surface/80 p-6 shadow-sm shadow-black/30 backdrop-blur-sm ${className}`}>
+    <div className={`rounded-2xl border border-gold-light/60 bg-white p-6 shadow-sm shadow-plum/5 ${className}`}>
       {children}
     </div>
   );
 }
 
 export function Prose({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-3xl space-y-4 px-4 py-16 text-body">{children}</div>;
+  return <div className="mx-auto max-w-3xl space-y-4 px-4 py-16 text-ink">{children}</div>;
 }

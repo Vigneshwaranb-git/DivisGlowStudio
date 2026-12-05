@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { adminLogin, adminLogin2fa } from "@/lib/admin-api";
 
-const field = "mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface px-4";
+const field = "mt-1 block min-h-11 w-full rounded-xl border border-gold-light bg-white px-4";
 
 export function LoginForm() {
   const router = useRouter();
@@ -46,11 +46,11 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mx-auto max-w-sm space-y-5 rounded-2xl bg-surface p-6">
+    <form onSubmit={onSubmit} className="mx-auto max-w-sm space-y-5 rounded-2xl bg-white p-6">
       {mfaToken ? (
         <div>
           <label htmlFor="code" className="font-semibold">Authenticator code</label>
-          <p id="code-help" className="mt-1 text-sm text-body-muted">
+          <p id="code-help" className="mt-1 text-sm text-ink-muted">
             Open your authenticator app and enter the 6-digit code for Divi&apos;s Glow Studio. Lost your phone? Enter one of your recovery codes instead.
           </p>
           <input
@@ -77,7 +77,7 @@ export function LoginForm() {
         </>
       )}
       {error && <p role="alert" className="text-danger">{error}</p>}
-      <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full bg-gold font-semibold text-plum-dark disabled:opacity-60">
+      <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full bg-plum font-semibold text-ivory disabled:opacity-60">
         {busy ? "Signing in…" : mfaToken ? "Verify" : "Sign in"}
       </button>
       {mfaToken && (

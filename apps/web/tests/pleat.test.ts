@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import copy from "@/lib/copy-ta.json";
-import { PLEAT_COPY_EN, PLEAT_MODES, pleatAmount } from "@/lib/pleat";
+import { PLEAT_MODES, pleatAmount } from "@/lib/pleat";
+import { PLEAT_COPY_EN } from "@/components/pleat-demo";
 
 describe("pleating demo", () => {
   it("maps each style to a shader amount from loose (0) to sharp box pleats (1), in order", () => {

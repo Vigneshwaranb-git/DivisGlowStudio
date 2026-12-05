@@ -61,13 +61,13 @@ export default async function LocationPage({ params }: Props) {
       <PageHero eyebrow={`Serving ${l.town}`} title={l.headline || `Bridal makeup artist in ${l.town}`} intro={l.intro} />
 
       <Section>
-        <div className="mx-auto max-w-3xl space-y-5 text-lg text-body">
+        <div className="mx-auto max-w-3xl space-y-5 text-lg text-ink">
           {paragraphs(l.body).map((p) => (
             <p key={p}>{p}</p>
           ))}
           {l.travel_note && (
-            <div className="rounded-2xl border border-line bg-surface p-5 text-base">
-              <h2 className="mb-2 text-xl text-heading">Getting to you</h2>
+            <div className="rounded-2xl border border-gold-light bg-white p-5 text-base">
+              <h2 className="mb-2 text-xl text-plum">Getting to you</h2>
               {paragraphs(l.travel_note).map((p) => (
                 <p key={p}>{p}</p>
               ))}
@@ -97,9 +97,9 @@ export default async function LocationPage({ params }: Props) {
         <Section title={`Questions from ${l.town} brides`}>
           <div className="mx-auto max-w-3xl space-y-3">
             {l.faqs.map((f) => (
-              <details key={f.q} className="rounded-2xl bg-surface p-5 shadow-sm">
-                <summary className="cursor-pointer font-semibold text-heading">{f.q}</summary>
-                <p className="mt-3 text-body-muted">{f.a}</p>
+              <details key={f.q} className="rounded-2xl bg-white p-5 shadow-sm">
+                <summary className="cursor-pointer font-semibold text-plum">{f.q}</summary>
+                <p className="mt-3 text-ink-muted">{f.a}</p>
               </details>
             ))}
           </div>
@@ -131,11 +131,11 @@ export default async function LocationPage({ params }: Props) {
 
       {others.length > 0 && (
         <nav aria-label="Other areas we serve" className="mx-auto max-w-4xl px-4 py-12 text-center">
-          <h2 className="mb-4 text-2xl text-heading">Also serving</h2>
+          <h2 className="mb-4 text-2xl text-plum">Also serving</h2>
           <ul className="flex flex-wrap justify-center gap-3">
             {others.map((o) => (
               <li key={o.slug}>
-                <Link href={locationPath(o.slug)} className="inline-flex min-h-11 items-center rounded-full border border-gold px-5 text-sm font-semibold text-heading hover:bg-surface-hi">
+                <Link href={locationPath(o.slug)} className="inline-flex min-h-11 items-center rounded-full border border-plum px-5 text-sm font-semibold text-plum hover:bg-blush">
                   Bridal makeup in {o.town}
                 </Link>
               </li>

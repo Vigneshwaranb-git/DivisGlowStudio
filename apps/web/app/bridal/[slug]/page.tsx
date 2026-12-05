@@ -61,20 +61,20 @@ export default async function PackagePage({ params }: Props) {
           <MediaImage media={serviceCover(s)} fill priority sizes="(min-width: 768px) 50vw, 100vw" wrapperClassName="aspect-[4/5] rounded-3xl" />
           <div className="space-y-6">
             {paragraphs(s.description_md).map((p) => <p key={p} className="text-lg">{p}</p>)}
-            {price && <p className="font-serif text-3xl text-heading">{price}</p>}
-            {s.duration_minutes && <p className="text-sm text-body-muted">Approx. {Math.round(s.duration_minutes / 60 * 10) / 10} hours</p>}
+            {price && <p className="font-serif text-3xl text-plum">{price}</p>}
+            {s.duration_minutes && <p className="text-sm text-ink-muted">Approx. {Math.round(s.duration_minutes / 60 * 10) / 10} hours</p>}
             {!!s.inclusions?.length && (
               <div>
-                <h2 className="text-2xl text-heading">What&apos;s included</h2>
+                <h2 className="text-2xl text-plum">What&apos;s included</h2>
                 <ul className="mt-2 list-disc space-y-1 pl-6">{s.inclusions.map((i) => <li key={i}>{i}</li>)}</ul>
               </div>
             )}
             {s.addons.length > 0 && (
               <div>
-                <h2 className="text-2xl text-heading">Add-ons</h2>
+                <h2 className="text-2xl text-plum">Add-ons</h2>
                 <ul className="mt-2 space-y-1">
                   {s.addons.map((a) => (
-                    <li key={a.id} className="flex justify-between gap-4 border-b border-line py-1">
+                    <li key={a.id} className="flex justify-between gap-4 border-b border-gold-light/60 py-1">
                       <span>{a.name}</span><span className="font-semibold">{formatRupees(a.price_paise)}</span>
                     </li>
                   ))}

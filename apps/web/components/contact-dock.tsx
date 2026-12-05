@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const item =
-  "group relative flex size-12 items-center justify-center rounded-full bg-gold text-plum-dark shadow-lg shadow-black/30 transition duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-gold-light";
+  "group relative flex size-12 items-center justify-center rounded-full bg-plum text-ivory shadow-lg shadow-plum/30 transition duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-plum-dark";
 const label =
   "pointer-events-none absolute right-14 whitespace-nowrap rounded-full bg-plum-dark px-3 py-1 text-xs font-semibold text-ivory opacity-0 shadow transition group-hover:opacity-100 group-focus-visible:opacity-100";
 
@@ -48,7 +48,7 @@ export function ContactDock({ whatsapp, tel }: { whatsapp: string | null; tel: s
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp (opens in a new tab)"
-          className={`${item} pulse-ring bg-gold-light text-plum-dark`}
+          className={`${item} pulse-ring bg-plum-dark`}
         >
           <MessageCircle className="size-6" aria-hidden />
           <span className={label} aria-hidden>

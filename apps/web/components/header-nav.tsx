@@ -30,14 +30,14 @@ export function HeaderNav() {
             key={n.href}
             href={isTa && TAMIL_PAGES.has(n.href) ? `/ta${n.href}` : n.href}
             lang={isTa && TAMIL_LABEL[n.href] ? "ta" : undefined}
-            className="nav-link text-body hover:text-heading"
+            className="nav-link text-ink hover:text-plum"
           >
             {isTa && TAMIL_LABEL[n.href] ? ta(TAMIL_LABEL[n.href]) : n.label}
           </Link>
         ))}
       </nav>
       {other && (
-        <Link href={other} hrefLang={isTa ? "en" : "ta"} lang={isTa ? "en" : "ta"} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-heading underline-offset-2 hover:underline">
+        <Link href={other} hrefLang={isTa ? "en" : "ta"} lang={isTa ? "en" : "ta"} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-plum underline-offset-2 hover:underline">
           {isTa ? "English" : "தமிழ்"}
         </Link>
       )}

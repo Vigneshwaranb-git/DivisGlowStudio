@@ -20,7 +20,7 @@ export default async function ClassesPage() {
       <PageHero eyebrow="Classes" title="Learn saree artistry" intro="Saree pleating and draping classes in Salem." />
       <Section>
         {classes.length === 0 ? (
-          <p className="text-center text-body-muted">New classes will be announced soon.</p>
+          <p className="text-center text-ink-muted">New classes will be announced soon.</p>
         ) : (
           <div className="grid gap-6 md:grid-cols-2">
             {classes.map((c) => {
@@ -29,11 +29,11 @@ export default async function ClassesPage() {
                 <Card key={c.id} className="overflow-hidden p-0">
                   <MediaImage media={classCover(c)} fill sizes="(min-width: 768px) 50vw, 100vw" wrapperClassName="aspect-[16/9]" />
                   <div className="p-6">
-                    <h2 className="text-2xl text-heading">{c.name}</h2>
-                    {c.summary && <p className="mt-2 text-body-muted">{c.summary}</p>}
+                    <h2 className="text-2xl text-plum">{c.name}</h2>
+                    {c.summary && <p className="mt-2 text-ink-muted">{c.summary}</p>}
                     {c.duration_text && <p className="mt-3 text-sm">Duration: {c.duration_text}</p>}
                     <p className="text-sm font-semibold">{priceFrom(c.fee_paise, "Fee")}</p>
-                    <p className="mt-3 text-sm text-body-muted">
+                    <p className="mt-3 text-sm text-ink-muted">
                       {next
                         ? `Next batch: ${formatDate(next.starts_at)} (${next.seats_left > 0 ? `${next.seats_left} seats left` : "full"})`
                         : "Next batch dates coming soon."}

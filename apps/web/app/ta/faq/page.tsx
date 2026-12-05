@@ -18,17 +18,17 @@ export default async function TamilFaq() {
       <PageHero eyebrow={ta("faq.eyebrow")} title={ta("faq.title")} />
       <Section>
         {faqs.length === 0 ? (
-          <p className="text-center text-body-muted">{ta("faq.empty")}</p>
+          <p className="text-center text-ink-muted">{ta("faq.empty")}</p>
         ) : (
           <div className="mx-auto max-w-3xl space-y-10">
             {groups.map((g) => (
               <div key={g}>
-                <h2 className="mb-4 text-2xl text-heading">{g}</h2>
+                <h2 className="mb-4 text-2xl text-plum">{g}</h2>
                 <div className="space-y-3">
                   {faqs.filter((f) => f.group === g).map((f) => (
-                    <details key={f.id} className="rounded-2xl bg-surface p-5">
-                      <summary className="cursor-pointer font-semibold text-heading">{q(f)}</summary>
-                      <p className="mt-3 text-body-muted">{a(f)}</p>
+                    <details key={f.id} className="rounded-2xl bg-white p-5">
+                      <summary className="cursor-pointer font-semibold text-plum">{q(f)}</summary>
+                      <p className="mt-3 text-ink-muted">{a(f)}</p>
                     </details>
                   ))}
                 </div>

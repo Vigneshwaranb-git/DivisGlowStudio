@@ -20,17 +20,17 @@ export default async function FaqPage() {
       <PageHero eyebrow="FAQ" title="Questions, answered" />
       <Section>
         {faqs.length === 0 ? (
-          <p className="text-center text-body-muted">FAQs coming soon.</p>
+          <p className="text-center text-ink-muted">FAQs coming soon.</p>
         ) : (
           <div className="mx-auto max-w-3xl space-y-10">
             {groups.map((g) => (
               <div key={g}>
-                <h2 className="mb-4 text-2xl text-heading">{g}</h2>
+                <h2 className="mb-4 text-2xl text-plum">{g}</h2>
                 <div className="space-y-3">
                   {faqs.filter((f) => f.group === g).map((f) => (
-                    <details key={f.id} className="rounded-2xl bg-surface p-5">
-                      <summary className="cursor-pointer font-semibold text-heading">{f.question}</summary>
-                      <p className="mt-3 text-body-muted">{f.answer_md}</p>
+                    <details key={f.id} className="rounded-2xl bg-white p-5">
+                      <summary className="cursor-pointer font-semibold text-plum">{f.question}</summary>
+                      <p className="mt-3 text-ink-muted">{f.answer_md}</p>
                     </details>
                   ))}
                 </div>

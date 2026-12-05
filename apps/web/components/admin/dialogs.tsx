@@ -57,7 +57,7 @@ function set(obj: Record<string, unknown>, path: string, value: unknown) {
 export const toIso = (local: string) => (local ? `${local.length === 16 ? `${local}:00` : local}+05:30` : null);
 export const fromIso = (iso?: string | null) => (iso ? new Date(new Date(iso).getTime() + 5.5 * 3600_000).toISOString().slice(0, 16) : "");
 
-const inputCls = "mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2 text-body focus:border-gold";
+const inputCls = "mt-1 block min-h-11 w-full rounded-xl border border-gold-light bg-white px-3 py-2 text-ink focus:border-plum";
 
 export function DialogProvider({ children }: { children: React.ReactNode }) {
   const [req, setReq] = useState<Request | null>(null);
@@ -95,7 +95,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
           e.preventDefault();
           finish(req?.kind === "confirm" ? false : null);
         }}
-        className="m-auto w-[min(92vw,34rem)] rounded-2xl bg-page p-0 text-body shadow-2xl backdrop:bg-plum-dark/60"
+        className="m-auto w-[min(92vw,34rem)] rounded-2xl bg-ivory p-0 text-ink shadow-2xl backdrop:bg-plum-dark/60"
       >
         {req?.kind === "confirm" && <ConfirmBody req={req} onDone={finish} />}
         {req?.kind === "form" && <FormBody key={req.title} req={req} onDone={finish} />}
@@ -107,11 +107,11 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
 function ConfirmBody({ req, onDone }: { req: ConfirmRequest; onDone: (v: boolean) => void }) {
   return (
     <div className="p-6">
-      <h2 id="dlg-title" className="text-2xl text-heading">{req.title}</h2>
-      <p className="mt-3 text-body-muted">{req.message}</p>
+      <h2 id="dlg-title" className="text-2xl text-plum">{req.title}</h2>
+      <p className="mt-3 text-ink-muted">{req.message}</p>
       <div className="mt-6 flex justify-end gap-3">
-        <button type="button" onClick={() => onDone(false)} className="min-h-11 rounded-full border border-gold px-6 font-semibold text-heading">Cancel</button>
-        <button type="button" autoFocus onClick={() => onDone(true)} className={`min-h-11 rounded-full px-6 font-semibold text-plum-dark ${req.danger ? "bg-danger" : "bg-gold"}`}>{req.confirmLabel ?? "Confirm"}</button>
+        <button type="button" onClick={() => onDone(false)} className="min-h-11 rounded-full border border-plum px-6 font-semibold text-plum">Cancel</button>
+        <button type="button" autoFocus onClick={() => onDone(true)} className={`min-h-11 rounded-full px-6 font-semibold text-ivory ${req.danger ? "bg-danger" : "bg-plum"}`}>{req.confirmLabel ?? "Confirm"}</button>
       </div>
     </div>
   );
@@ -170,8 +170,8 @@ function FormBody({ req, onDone }: { req: FormRequest; onDone: (v: Record<string
 
   return (
     <form onSubmit={onSubmit} className="max-h-[90svh] overflow-y-auto p-6">
-      <h2 id="dlg-title" className="text-2xl text-heading">{req.title}</h2>
-      {req.description && <p className="mt-2 text-sm text-body-muted">{req.description}</p>}
+      <h2 id="dlg-title" className="text-2xl text-plum">{req.title}</h2>
+      {req.description && <p className="mt-2 text-sm text-ink-muted">{req.description}</p>}
       <div className="mt-4 space-y-4">
         {req.fields.map((f) => {
           const id = `f-${f.name}`;
@@ -202,7 +202,7 @@ function FormBody({ req, onDone }: { req: FormRequest; onDone: (v: Record<string
                         <option value="">{f.required ? "Choose an image…" : "None"}</option>
                         {mediaOpts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                       </select>
-                      <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-gold px-4 text-sm font-semibold text-heading">
+                      <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-plum px-4 text-sm font-semibold text-plum">
                         Upload new
                         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={async (e) => {
                           const file = e.target.files?.[0];
@@ -221,8 +221,8 @@ function FormBody({ req, onDone }: { req: FormRequest; onDone: (v: Record<string
                   ) : (
                     <input id={id} type={t === "money" || t === "number" ? "number" : t === "datetime" ? "datetime-local" : t === "date" ? "date" : t === "password" ? "password" : t === "email" ? "email" : "text"} step={t === "money" ? "0.01" : undefined} min={f.min} max={f.max} required={f.required} placeholder={f.placeholder} autoComplete={t === "password" ? "new-password" : "off"} value={String(val ?? "")} onChange={(e) => onChange(e.target.value)} className={inputCls} />
                   )}
-                  {t === "money" && <p className="mt-1 text-xs text-body-muted">In rupees. Stored exactly in paise.</p>}
-                  {f.help && <p className="mt-1 text-xs text-body-muted">{f.help}</p>}
+                  {t === "money" && <p className="mt-1 text-xs text-ink-muted">In rupees. Stored exactly in paise.</p>}
+                  {f.help && <p className="mt-1 text-xs text-ink-muted">{f.help}</p>}
                 </>
               )}
             </div>
@@ -231,8 +231,8 @@ function FormBody({ req, onDone }: { req: FormRequest; onDone: (v: Record<string
       </div>
       {error && <p role="alert" className="mt-4 rounded-xl bg-danger/10 p-3 text-danger">{error}</p>}
       <div className="mt-6 flex justify-end gap-3">
-        <button type="button" onClick={() => onDone(null)} className="min-h-11 rounded-full border border-gold px-6 font-semibold text-heading">Cancel</button>
-        <button type="submit" disabled={busy} className={`min-h-11 rounded-full px-6 font-semibold text-plum-dark disabled:opacity-60 ${req.danger ? "bg-danger" : "bg-gold"}`}>{busy ? "Saving…" : (req.submitLabel ?? "Save")}</button>
+        <button type="button" onClick={() => onDone(null)} className="min-h-11 rounded-full border border-plum px-6 font-semibold text-plum">Cancel</button>
+        <button type="submit" disabled={busy} className={`min-h-11 rounded-full px-6 font-semibold text-ivory disabled:opacity-60 ${req.danger ? "bg-danger" : "bg-plum"}`}>{busy ? "Saving…" : (req.submitLabel ?? "Save")}</button>
       </div>
     </form>
   );

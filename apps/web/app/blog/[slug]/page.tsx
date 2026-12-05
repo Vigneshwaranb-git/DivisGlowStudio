@@ -47,7 +47,7 @@ export default async function PostPage({ params }: Props) {
       <div lang={p.lang} className={tamil ? "font-[family-name:var(--font-tamil)]" : ""}>
         <PageHero eyebrow={t.title} title={p.title} intro={p.excerpt} />
         <article className="mx-auto max-w-3xl px-4 py-12">
-          <p className="mb-6 text-sm text-body-muted">
+          <p className="mb-6 text-sm text-ink-muted">
             {p.author ? `${p.author} · ` : ""}
             {p.reading_minutes} {t.min}
           </p>
@@ -56,11 +56,11 @@ export default async function PostPage({ params }: Props) {
         </article>
       </div>
       <nav aria-label="Article links" className="mx-auto flex max-w-3xl flex-wrap items-center gap-4 px-4 pb-16">
-        <Link href={blogIndexPath(p.lang)} className="inline-flex min-h-11 items-center font-semibold text-heading underline" lang={p.lang}>
+        <Link href={blogIndexPath(p.lang)} className="inline-flex min-h-11 items-center font-semibold text-plum underline" lang={p.lang}>
           {t.title}
         </Link>
         {p.translation && (
-          <Link href={postPath(p.translation.slug)} hrefLang={p.translation.lang} lang={p.translation.lang} className="inline-flex min-h-11 items-center font-semibold text-heading underline">
+          <Link href={postPath(p.translation.slug)} hrefLang={p.translation.lang} lang={p.translation.lang} className="inline-flex min-h-11 items-center font-semibold text-plum underline">
             {t.other}
           </Link>
         )}

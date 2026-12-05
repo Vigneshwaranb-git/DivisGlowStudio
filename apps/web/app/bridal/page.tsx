@@ -22,7 +22,7 @@ export default async function BridalPage() {
       <PageHero eyebrow="Bridal" title="Bridal makeup packages" intro="Your wedding look, planned from trial to touch-up." />
       <Section>
         {packages.length === 0 ? (
-          <p className="text-center text-body-muted">Our bridal packages are being finalised. Contact us for a personalised quote.</p>
+          <p className="text-center text-ink-muted">Our bridal packages are being finalised. Contact us for a personalised quote.</p>
         ) : (
           <div className="grid gap-6 md:grid-cols-3">
             {packages.map((s) => (

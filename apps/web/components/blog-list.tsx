@@ -16,20 +16,20 @@ export function BlogList({ posts, lang }: { posts: PostSummary[]; lang: "en" | "
     <Section>
       <div lang={lang === "ta" ? "ta" : undefined} className={lang === "ta" ? "font-[family-name:var(--font-tamil)]" : ""}>
         {posts.length === 0 ? (
-          <p className="text-center text-body-muted">{t.empty}</p>
+          <p className="text-center text-ink-muted">{t.empty}</p>
         ) : (
           <ul className="mx-auto grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((p) => (
               <li key={p.slug}>
-                <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm shadow-black/30 transition duration-300 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-[0_0_30px_color-mix(in_srgb,var(--color-gold)_25%,transparent)]">
+                <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gold-light/60 bg-white shadow-sm shadow-plum/5 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-plum/15">
                   {p.cover && <MediaImage media={fromApiMedia(p.cover, p.title)} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" wrapperClassName="aspect-[4/3]" />}
                   <div className="flex flex-1 flex-col p-6">
-                    <p className="text-sm text-body-muted">
+                    <p className="text-sm text-ink-muted">
                       {when(p.published_at, lang)} · {p.reading_minutes} {t.min}
                     </p>
-                    <h2 className="mt-2 text-2xl text-heading">{p.title}</h2>
-                    <p className="mt-2 flex-1 text-body-muted">{p.excerpt}</p>
-                    <Link href={postPath(p.slug)} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-heading">
+                    <h2 className="mt-2 text-2xl text-plum">{p.title}</h2>
+                    <p className="mt-2 flex-1 text-ink-muted">{p.excerpt}</p>
+                    <Link href={postPath(p.slug)} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-plum">
                       {t.read} <ArrowRight className="size-4 text-gold" aria-hidden />
                       <span className="absolute inset-0" aria-hidden />
                     </Link>

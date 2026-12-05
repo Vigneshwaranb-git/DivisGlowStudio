@@ -71,10 +71,10 @@ export default async function TamilHome() {
       <Section tone="blush" title={ta("home.how")}>
         <ol className="mx-auto grid max-w-5xl gap-6 md:grid-cols-4">
           {steps.map((n) => (
-            <li key={n} className="rounded-2xl bg-surface p-6 text-center">
-              <p className="font-sans text-3xl font-semibold tabular-nums text-heading" aria-hidden>{`0${n}`}</p>
-              <h3 className="mt-2 text-xl text-heading">{ta(`home.step${n}.title`)}</h3>
-              <p className="mt-2 text-body-muted">{ta(`home.step${n}.text`)}</p>
+            <li key={n} className="rounded-2xl bg-white p-6 text-center">
+              <p className="font-sans text-3xl font-semibold tabular-nums text-plum" aria-hidden>{`0${n}`}</p>
+              <h3 className="mt-2 text-xl text-plum">{ta(`home.step${n}.title`)}</h3>
+              <p className="mt-2 text-ink-muted">{ta(`home.step${n}.text`)}</p>
             </li>
           ))}
         </ol>
@@ -83,9 +83,9 @@ export default async function TamilHome() {
         <Section title={ta("home.faq_title")}>
           <div className="mx-auto max-w-3xl space-y-3">
             {faqs.slice(0, 4).map((f) => (
-              <details key={f.id} className="rounded-2xl bg-surface p-5">
-                <summary className="cursor-pointer font-semibold text-heading">{pick(tr, "faq", f.id, "question", f.question)}</summary>
-                <p className="mt-3 text-body-muted">{pick(tr, "faq", f.id, "answer_md", f.answer_md)}</p>
+              <details key={f.id} className="rounded-2xl bg-white p-5">
+                <summary className="cursor-pointer font-semibold text-plum">{pick(tr, "faq", f.id, "question", f.question)}</summary>
+                <p className="mt-3 text-ink-muted">{pick(tr, "faq", f.id, "answer_md", f.answer_md)}</p>
               </details>
             ))}
           </div>

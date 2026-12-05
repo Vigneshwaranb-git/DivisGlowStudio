@@ -9,17 +9,8 @@
   --color-ivory: #fbf7f2;
   --color-ink: #2b2326;
   --color-ink-muted: #7a6a70;
-  /* Dark luxury theme (built from the brand plum family): semantic roles used across the whole site */
-  --color-page: #1e0b18;
-  --color-surface: #2e1126;
-  --color-surface-hi: #3a1830;
-  --color-section: #26101f;
-  --color-heading: #f8f1ea;
-  --color-body: #eadfe2;
-  --color-body-muted: #c8b4bc;
-  --color-line: rgb(201 163 91 / 0.28);
-  --color-success: #7fd3a8;
-  --color-danger: #f2877e;
+  --color-success: #2f7d5b;
+  --color-danger: #b3261e;
 
   --font-serif: var(--font-cormorant), serif;
   --font-sans: var(--font-manrope), system-ui, sans-serif;
@@ -31,14 +22,11 @@
 
 html {
   scroll-behavior: smooth;
-  color-scheme: dark; /* native controls (date pickers, selects, scrollbars) follow the dark theme */
 }
 
-::selection { background: var(--color-gold); color: var(--color-plum-dark); }
-
 body {
-  background: var(--color-page);
-  color: var(--color-body);
+  background: var(--color-ivory);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   line-height: 1.6;
 }
@@ -50,7 +38,7 @@ h1, h2, h3 {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid var(--color-plum);
   outline-offset: 3px;
 }
 
@@ -124,7 +112,7 @@ h1, h2, h3 {
 /* header shrinks a little once the page is scrolled (set by components/scroll-ui.tsx) */
 html[data-scrolled="true"] .site-header-inner { height: 4rem; }
 html[data-scrolled="true"] .site-logo { height: 2.75rem; }
-html[data-scrolled="true"] .site-header { box-shadow: 0 6px 24px -12px rgb(0 0 0 / 0.6); }
+html[data-scrolled="true"] .site-header { box-shadow: 0 6px 20px -12px rgb(46 17 38 / 0.35); }
 
 /* Tamil text: headings use the Tamil font (the heading serif has no Tamil glyphs) */
 [lang="ta"], [lang="ta"] :is(h1, h2, h3, h4, p, a, li, span) {

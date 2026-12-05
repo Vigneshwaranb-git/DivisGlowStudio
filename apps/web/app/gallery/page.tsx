@@ -21,7 +21,7 @@ export default async function GalleryPage() {
       <Section>
         {grid.length === 0 ? (
           <div className="mx-auto max-w-xl space-y-5 text-center">
-            <p className="text-body-muted">
+            <p className="text-ink-muted">
               Our portfolio is being curated with client permission. Get in touch to see more of our work.
             </p>
             <Button href="/contact">Get in touch</Button>

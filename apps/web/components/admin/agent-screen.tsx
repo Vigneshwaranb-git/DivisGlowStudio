@@ -75,16 +75,16 @@ export function AgentScreen() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="mb-2 text-3xl text-heading">Agents</h1>
-      <p className="mb-6 text-body-muted">
+      <h1 className="mb-2 text-3xl text-plum">Agents</h1>
+      <p className="mb-6 text-ink-muted">
         Keys let a voice agent book calls and a video-ad agent read offers and upload drafts. Documentation: <code>/docs</code> on the API, under &ldquo;agent&rdquo;.
       </p>
       {error && <p role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-danger">{error}</p>}
-      <button type="button" onClick={create} className={`${btn} mb-4 bg-gold text-plum-dark`}>Add agent key</button>
+      <button type="button" onClick={create} className={`${btn} mb-4 bg-plum text-ivory`}>Add agent key</button>
       {keys === null ? (
-        <p className="text-body-muted">Loading…</p>
+        <p className="text-ink-muted">Loading…</p>
       ) : keys.length === 0 ? (
-        <p className="text-body-muted">No agent keys yet.</p>
+        <p className="text-ink-muted">No agent keys yet.</p>
       ) : (
         <table className="w-full text-left">
           <caption className="sr-only">Agent keys</caption>
@@ -93,7 +93,7 @@ export function AgentScreen() {
           </thead>
           <tbody>
             {keys.map((k) => (
-              <tr key={k.id} className="border-t border-line">
+              <tr key={k.id} className="border-t border-gold-light">
                 <td className="p-2">{k.name}{!k.is_active && " (revoked)"}</td>
                 <td className="p-2 font-mono text-sm">{k.key_prefix}…</td>
                 <td className="p-2 text-sm">{k.scopes.join(", ")}</td>
@@ -105,13 +105,13 @@ export function AgentScreen() {
         </table>
       )}
 
-      <h2 className="mb-2 mt-10 text-2xl text-heading">Uploads waiting for approval</h2>
+      <h2 className="mb-2 mt-10 text-2xl text-plum">Uploads waiting for approval</h2>
       {drafts.length === 0 ? (
-        <p className="text-body-muted">Nothing waiting.</p>
+        <p className="text-ink-muted">Nothing waiting.</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {drafts.map((d) => (
-            <li key={d.id} className="rounded-2xl border border-line bg-surface p-3">
+            <li key={d.id} className="rounded-2xl border border-gold-light bg-white p-3">
               {d.kind === "video" ? (
                 <video src={d.url} controls className="w-full rounded-xl" />
               ) : (
@@ -119,7 +119,7 @@ export function AgentScreen() {
                 <img src={d.url} alt={d.alt_text ?? "Agent upload"} className="w-full rounded-xl" />
               )}
               <div className="mt-3 flex gap-3">
-                <button type="button" onClick={() => approve(d)} className={`${btn} bg-gold text-plum-dark`}>Approve</button>
+                <button type="button" onClick={() => approve(d)} className={`${btn} bg-plum text-ivory`}>Approve</button>
                 <button type="button" onClick={() => discard(d)} className={`${btn} border border-danger text-danger`}>Delete</button>
               </div>
             </li>

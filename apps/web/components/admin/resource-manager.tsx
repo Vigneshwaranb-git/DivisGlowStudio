@@ -75,26 +75,26 @@ export function ResourceManager<T extends Row>({
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl text-heading">{title}</h1>
+        <h1 className="text-3xl text-plum">{title}</h1>
         <div className="flex gap-2">
           {headerExtra}
-          {canCreate && <button onClick={() => edit(null)} className={`${btn} bg-gold text-plum-dark`}>Add {noun}</button>}
+          {canCreate && <button onClick={() => edit(null)} className={`${btn} bg-plum text-ivory`}>Add {noun}</button>}
         </div>
       </div>
       {error && <p role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-danger">{error}</p>}
-      {rows === null ? <p className="text-body-muted">Loading…</p> : rows.length === 0 ? <p className="text-body-muted">{emptyText ?? `No ${noun}s yet.`}</p> : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+      {rows === null ? <p className="text-ink-muted">Loading…</p> : rows.length === 0 ? <p className="text-ink-muted">{emptyText ?? `No ${noun}s yet.`}</p> : (
+        <div className="overflow-x-auto rounded-2xl border border-gold-light bg-white">
           <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="bg-section text-heading">
+            <thead className="bg-blush/50 text-plum">
               <tr>{columns.map((c) => <th key={c.header} className="px-4 py-3 font-semibold">{c.header}</th>)}<th className="px-4 py-3"><span className="sr-only">Actions</span></th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="border-t border-line align-top">
+                <tr key={r.id} className="border-t border-gold-light/60 align-top">
                   {columns.map((c) => <td key={c.header} className="px-4 py-3">{c.cell(r)}</td>)}
                   <td className="whitespace-nowrap px-4 py-3 text-right">
                     {rowActions?.(r, load)}
-                    <button onClick={() => edit(r)} className={`${btn} text-heading underline`}>Edit</button>
+                    <button onClick={() => edit(r)} className={`${btn} text-plum underline`}>Edit</button>
                     {canDelete && <button onClick={() => remove(r)} className={`${btn} text-danger underline`}>Delete</button>}
                   </td>
                 </tr>
@@ -108,5 +108,5 @@ export function ResourceManager<T extends Row>({
 }
 
 export const Pill = ({ on, yes = "Live", no = "Hidden" }: { on: boolean; yes?: string; no?: string }) => (
-  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${on ? "bg-success/15 text-success" : "bg-white/10 text-body-muted"}`}>{on ? yes : no}</span>
+  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${on ? "bg-success/15 text-success" : "bg-ink/10 text-ink-muted"}`}>{on ? yes : no}</span>
 );

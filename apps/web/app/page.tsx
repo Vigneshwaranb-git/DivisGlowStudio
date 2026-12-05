@@ -72,12 +72,12 @@ export default async function HomePage() {
       <Marquee label="What we do" items={["Bridal makeup", "Party & occasion", "Saree draping", "Saree pleating classes"]} />
 
       {!!settings.stats?.length && (
-        <div className="border-y border-line bg-surface">
+        <div className="border-y border-gold-light/60 bg-white">
           <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 text-center md:grid-cols-4">
             {settings.stats.map((s) => (
               <div key={s.label}>
-                <dt className="text-sm text-body-muted">{s.label}</dt>
-                <dd className="font-sans text-3xl font-bold text-heading">
+                <dt className="text-sm text-ink-muted">{s.label}</dt>
+                <dd className="font-sans text-3xl font-bold text-plum">
                   <CountUp value={s.value} />
                 </dd>
               </div>
@@ -137,8 +137,8 @@ export default async function HomePage() {
               <figure>
                 <MediaImage media={f.m} fill sizes="(min-width: 768px) 33vw, 100vw" wrapperClassName="depth-img aspect-[4/3] rounded-2xl" />
                 <figcaption className="mt-3 text-center">
-                  <span className="font-serif text-xl text-heading">{f.t}</span>
-                  <span className="block text-sm text-body-muted">{f.d}</span>
+                  <span className="font-serif text-xl text-plum">{f.t}</span>
+                  <span className="block text-sm text-ink-muted">{f.d}</span>
                 </figcaption>
               </figure>
             </Reveal>
@@ -151,8 +151,8 @@ export default async function HomePage() {
           <div className="grid gap-6 md:grid-cols-3">
             {upcoming.map(({ c, b }) => (
               <Card key={b.id}>
-                <h3 className="text-xl text-heading">{c.name}</h3>
-                <p className="mt-2 text-sm text-body-muted">{formatDate(b.starts_at)}</p>
+                <h3 className="text-xl text-plum">{c.name}</h3>
+                <p className="mt-2 text-sm text-ink-muted">{formatDate(b.starts_at)}</p>
                 <p className={`mt-1 text-sm font-semibold ${b.seats_left > 0 ? "text-success" : "text-danger"}`}>
                   {b.seats_left > 0 ? `${b.seats_left} seats left` : "Full: join the waitlist"}
                 </p>
@@ -174,7 +174,7 @@ export default async function HomePage() {
                     {Array.from({ length: t.rating }).map((_, i) => <Star key={i} className="size-4 fill-current" aria-hidden />)}
                   </div>
                   <p className="mt-3">{t.body}</p>
-                  <p className="mt-4 text-sm font-semibold text-heading">{t.customer_name}</p>
+                  <p className="mt-4 text-sm font-semibold text-plum">{t.customer_name}</p>
                 </Card>
               </li>
             ))}
@@ -190,9 +190,9 @@ export default async function HomePage() {
           {HOW_IT_WORKS.map((s, i) => (
             <li key={s.title}>
               <Reveal delay={i * 0.08}>
-                <span aria-hidden className="font-sans text-4xl font-semibold tabular-nums text-heading">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-1 text-xl text-heading">{s.title}</h3>
-                <p className="mt-1 text-sm text-body-muted">{s.text}</p>
+                <span aria-hidden className="font-sans text-4xl font-semibold tabular-nums text-plum">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-1 text-xl text-plum">{s.title}</h3>
+                <p className="mt-1 text-sm text-ink-muted">{s.text}</p>
               </Reveal>
             </li>
           ))}
@@ -205,9 +205,9 @@ export default async function HomePage() {
           <Section title="Questions, answered">
             <div className="mx-auto max-w-3xl space-y-3">
               {faqs.slice(0, 4).map((f) => (
-                <details key={f.id} className="rounded-2xl bg-surface p-5">
-                  <summary className="cursor-pointer font-semibold text-heading">{f.question}</summary>
-                  <p className="mt-3 text-body-muted">{f.answer_md}</p>
+                <details key={f.id} className="rounded-2xl bg-white p-5">
+                  <summary className="cursor-pointer font-semibold text-plum">{f.question}</summary>
+                  <p className="mt-3 text-ink-muted">{f.answer_md}</p>
                 </details>
               ))}
             </div>

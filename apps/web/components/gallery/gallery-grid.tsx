@@ -52,7 +52,7 @@ export function GalleryGrid({ items }: { items: GridItem[] }) {
               type="button"
               aria-pressed={category === c}
               onClick={() => setCategory(c)}
-              className={`min-h-11 rounded-full px-5 text-sm font-semibold transition ${category === c ? "bg-gold text-plum-dark" : "bg-section text-heading hover:bg-surface-hi"}`}
+              className={`min-h-11 rounded-full px-5 text-sm font-semibold transition ${category === c ? "bg-plum text-ivory" : "bg-blush text-plum hover:bg-blush/70"}`}
             >
               {c === "all" ? "All" : (CATEGORY_LABELS[c] ?? c)}
             </button>
@@ -80,7 +80,7 @@ export function GalleryGrid({ items }: { items: GridItem[] }) {
           </li>
         ))}
       </ul>
-      {visible.length === 0 && <p className="text-center text-body-muted">Nothing here yet.</p>}
+      {visible.length === 0 && <p className="text-center text-ink-muted">Nothing here yet.</p>}
 
       <dialog
         ref={dialog}
@@ -113,15 +113,15 @@ export function GalleryGrid({ items }: { items: GridItem[] }) {
             </p>
           </figure>
         )}
-        <button type="button" onClick={close} aria-label="Close" className="absolute right-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-page/90 text-plum-dark">
+        <button type="button" onClick={close} aria-label="Close" className="absolute right-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-ivory/90 text-plum-dark">
           <X className="size-5" aria-hidden />
         </button>
         {visible.length > 1 && (
           <>
-            <button type="button" onClick={() => step(-1)} aria-label="Previous image" className="absolute left-4 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-page/90 text-plum-dark">
+            <button type="button" onClick={() => step(-1)} aria-label="Previous image" className="absolute left-4 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-ivory/90 text-plum-dark">
               <ChevronLeft className="size-5" aria-hidden />
             </button>
-            <button type="button" onClick={() => step(1)} aria-label="Next image" className="absolute right-4 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-page/90 text-plum-dark">
+            <button type="button" onClick={() => step(1)} aria-label="Next image" className="absolute right-4 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-ivory/90 text-plum-dark">
               <ChevronRight className="size-5" aria-hidden />
             </button>
           </>

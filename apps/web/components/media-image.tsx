@@ -9,7 +9,7 @@ export function SampleBadge({ credit, text = "Sample image" }: { credit?: string
     <span
       aria-hidden
       title={credit ? `Stock photo: ${credit}` : undefined}
-      className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-black/75 px-2 py-0.5 text-[11px] font-semibold text-ivory"
+      className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-ink/75 px-2 py-0.5 text-[11px] font-semibold text-ivory"
     >
       {text}
     </span>
@@ -31,7 +31,7 @@ type Props = {
 export function MediaImage({ media, sizes, priority, fill, className = "", wrapperClassName = "", badgeText }: Props) {
   if (!media) {
     // No media yet: neutral tile, so layout never collapses.
-    return <div className={`bg-section ${wrapperClassName}`} aria-hidden />;
+    return <div className={`bg-blush/60 ${wrapperClassName}`} aria-hidden />;
   }
   // `relative` and `absolute` fight in CSS order; callers that position the wrapper themselves win
   const positioned = /(^|\s)(absolute|fixed|sticky)(\s|$)/.test(wrapperClassName);

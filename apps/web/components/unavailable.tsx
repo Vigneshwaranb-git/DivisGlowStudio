@@ -7,7 +7,7 @@ export function Unavailable({ what = "this page" }: { what?: string }) {
       <PageHero title="Back in a moment" intro={`We couldn't load ${what} right now.`} />
       <Section>
         <div className="mx-auto max-w-md space-y-5 text-center">
-          <p className="text-body-muted">Please try again in a minute, or get in touch and we&apos;ll help you directly.</p>
+          <p className="text-ink-muted">Please try again in a minute, or get in touch and we&apos;ll help you directly.</p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button href="/contact">Contact us</Button>
             <Button href="/" variant="outline">Home</Button>
