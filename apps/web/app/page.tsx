@@ -6,6 +6,7 @@ import { InstagramFeed } from "@/components/instagram-feed";
 import { Marquee } from "@/components/marquee";
 import { JsonLd, faqLd, localBusinessLd } from "@/components/json-ld";
 import { MediaImage } from "@/components/media-image";
+import { PleatDemo } from "@/components/pleat-demo";
 import { Reveal } from "@/components/reveal";
 import { ServiceCard } from "@/components/service-card";
 import { Button, Card, Section } from "@/components/ui";
@@ -94,6 +95,8 @@ export default async function HomePage() {
           ))}
         </div>
       </Section>
+
+      <PleatDemo />
 
       {featured.length > 0 && (
         <Section tone="blush" eyebrow="Bridal" title="Bridal packages" intro="Packages designed around your day.">

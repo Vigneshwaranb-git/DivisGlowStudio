@@ -1,4 +1,5 @@
 import { Hero } from "@/components/hero";
+import { PleatDemo } from "@/components/pleat-demo";
 import { JsonLd, localBusinessLd } from "@/components/json-ld";
 import { Reveal } from "@/components/reveal";
 import { ServiceCard } from "@/components/service-card";
@@ -53,6 +54,20 @@ export default async function TamilHome() {
           ))}
         </div>
       </Section>
+      <PleatDemo
+        lang="ta"
+        bookHref="/book"
+        copy={{
+          eyebrow: ta("pleat.eyebrow"),
+          title: ta("pleat.title"),
+          intro: ta("pleat.intro"),
+          group: ta("pleat.group"),
+          labels: { loose: ta("pleat.loose"), soft: ta("pleat.soft"), box: ta("pleat.box") },
+          texts: { loose: ta("pleat.loose.text"), soft: ta("pleat.soft.text"), box: ta("pleat.box.text") },
+          cta: ta("pleat.cta"),
+          note: ta("pleat.note"),
+        }}
+      />
       <Section tone="blush" title={ta("home.how")}>
         <ol className="mx-auto grid max-w-5xl gap-6 md:grid-cols-4">
           {steps.map((n) => (

@@ -97,3 +97,58 @@ test("gallery cards tilt toward the cursor with a mouse, and not with reduced mo
   await page.reload({ waitUntil: "load" });
   await expect(page.locator(".tilt-card[data-tilt='on']")).toHaveCount(0);
 });
+
+test.describe("pleating demo (#pleating-demo)", () => {
+  test.setTimeout(90_000);
+
+  test("the buttons work without 3D, say which style is on, and the page has no errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    await page.emulateMedia({ reducedMotion: "reduce" }); // still illustration only
+    await page.goto("/#pleating-demo", { waitUntil: "load" });
+    const section = page.locator("#pleating-demo");
+    await expect(section.getByRole("heading", { name: "See how pleating shapes a saree" })).toBeVisible();
+    const group = section.getByRole("group", { name: "Drape style" });
+    await expect(group.getByRole("button", { name: "Box pleats" })).toHaveAttribute("aria-pressed", "true");
+    await group.getByRole("button", { name: "Loose drape" }).click();
+    await expect(group.getByRole("button", { name: "Loose drape" })).toHaveAttribute("aria-pressed", "true");
+    await expect(group.getByRole("button", { name: "Box pleats" })).toHaveAttribute("aria-pressed", "false");
+    await expect(section.getByText("The silk falls freely in soft waves.")).toBeVisible();
+    await group.getByRole("button", { name: "Soft pleats" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(section.getByText("Even, gentle folds that hold their shape.")).toBeVisible();
+    await expect(section.locator("canvas")).toHaveCount(0); // reduced motion: no WebGL
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("a capable desktop gets the live silk, decorative and without errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await capable(page);
+    await page.goto("/#pleating-demo", { waitUntil: "load" });
+    const live = page.locator("#pleating-demo [data-pleat-3d]");
+    await expect(live.locator("canvas")).toHaveCount(1, { timeout: 25_000 });
+    await expect(live).toHaveAttribute("aria-hidden", "true");
+    await page.getByRole("button", { name: "Box pleats" }).click();
+    await page.getByRole("button", { name: "Loose drape" }).click();
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("phones get the still illustration and the same buttons", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await capable(page);
+    await page.goto("/#pleating-demo", { waitUntil: "load" });
+    await page.waitForTimeout(SETTLE);
+    await expect(page.locator("#pleating-demo canvas")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Box pleats" })).toBeVisible();
+  });
+
+  test("Tamil home has it in Tamil", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/ta#pleating-demo", { waitUntil: "load" });
+    await expect(page.locator("#pleating-demo div[lang=ta]")).toBeVisible();
+    await expect(page.locator("#pleating-demo").getByRole("button", { name: "பெட்டி மடிப்புகள்" })).toBeVisible();
+  });
+});

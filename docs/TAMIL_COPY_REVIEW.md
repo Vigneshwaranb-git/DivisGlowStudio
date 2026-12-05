@@ -155,3 +155,20 @@ Keys are listed for the developer; reviewers can ignore them.
 | `hero.chat` | Prefer to chat? | பேச விரும்புகிறீர்களா? |  |
 | `hero.whatsapp` | WhatsApp us | வாட்ஸ்அப்பில் எழுதுங்கள் |  |
 
+## pleat
+
+| Key | English | Draft Tamil | Corrected Tamil |
+|---|---|---|---|
+| `pleat.eyebrow` | Saree pleating | புடவை மடிப்பு |  |
+| `pleat.title` | See how pleating shapes a saree | மடிப்பு ஒரு புடவையை எப்படி அழகாக்குகிறது என்று பாருங்கள் |  |
+| `pleat.intro` | Choose a style to watch the silk change. | ஒரு பாணியைத் தேர்ந்தெடுத்து பட்டு எப்படி மாறுகிறது என்று பாருங்கள். |  |
+| `pleat.group` | Drape style | கட்டும் பாணி |  |
+| `pleat.loose` | Loose drape | தளர்வான கட்டு |  |
+| `pleat.soft` | Soft pleats | மென்மையான மடிப்புகள் |  |
+| `pleat.box` | Box pleats | பெட்டி மடிப்புகள் |  |
+| `pleat.loose.text` | The silk falls freely in soft waves. | பட்டு மென்மையான அலைகளாக இயல்பாக விழுகிறது. |  |
+| `pleat.soft.text` | Even, gentle folds that hold their shape. | சீரான மென்மையான மடிப்புகள், வடிவம் மாறாமல் இருக்கும். |  |
+| `pleat.box.text` | Sharp, evenly spaced box folds with crisp edges. | கூர்மையான, சீரான இடைவெளியுள்ள பெட்டி மடிப்புகள். |  |
+| `pleat.cta` | Book saree pleating | புடவை மடிப்புக்கு முன்பதிவு |  |
+| `pleat.note` | An illustration of the idea, not a photo of our work. | இது ஒரு விளக்கப்படம் மட்டுமே; எங்கள் வேலையின் புகைப்படம் அல்ல. |  |
+
