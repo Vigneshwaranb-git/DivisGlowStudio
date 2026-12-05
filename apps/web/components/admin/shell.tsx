@@ -43,7 +43,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const links = NAV.filter((n) => !n.owner || me?.role === "owner");
   return (
     <DialogProvider>
-      <div className="min-h-svh bg-ivory md:flex">
+      <div className="min-h-svh bg-page md:flex">
         <aside className="bg-plum text-ivory md:min-h-svh md:w-56 md:shrink-0">
           <div className="flex items-center justify-between px-4 py-4 md:block">
             <p className="font-serif text-xl font-bold">Studio admin</p>
@@ -53,14 +53,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             {links.map((n) => {
               const active = n.href === "/admin" ? path === "/admin" : path.startsWith(n.href);
               return (
-                <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${active ? "bg-ivory text-plum" : "hover:bg-plum-dark"}`}>
+                <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${active ? "bg-page text-heading" : "hover:bg-plum-dark"}`}>
                   {n.label}
                 </Link>
               );
             })}
           </nav>
           <div className="hidden px-4 py-4 md:block">
-            <button onClick={async () => { await adminLogout(); router.replace("/admin/login"); }} className="min-h-11 w-full rounded-xl border border-gold-light/60 text-sm font-semibold hover:bg-plum-dark">Sign out</button>
+            <button onClick={async () => { await adminLogout(); router.replace("/admin/login"); }} className="min-h-11 w-full rounded-xl border border-line text-sm font-semibold hover:bg-plum-dark">Sign out</button>
             <Link href="/" className="mt-2 block text-center text-xs text-gold-light underline">View site</Link>
           </div>
         </aside>

@@ -14,7 +14,7 @@ export function inline(text: string): ReactNode[] {
     const m = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);
     if (m) {
       return SAFE_LINK.test(m[2]) ? (
-        <a key={i} href={m[2]} className="font-semibold text-plum underline" {...(m[2].startsWith("http") ? { rel: "noopener noreferrer" } : {})}>
+        <a key={i} href={m[2]} className="font-semibold text-heading underline" {...(m[2].startsWith("http") ? { rel: "noopener noreferrer" } : {})}>
           {m[1]}
         </a>
       ) : (
@@ -43,12 +43,12 @@ export function parseBlocks(body: string): Block[] {
 
 export function BlogBody({ body }: { body: string }) {
   return (
-    <div className="space-y-5 text-lg leading-relaxed text-ink">
+    <div className="space-y-5 text-lg leading-relaxed text-body">
       {parseBlocks(body).map((b, i) =>
         b.kind === "h2" ? (
-          <h2 key={i} className="pt-4 text-3xl text-plum">{inline(b.lines[0])}</h2>
+          <h2 key={i} className="pt-4 text-3xl text-heading">{inline(b.lines[0])}</h2>
         ) : b.kind === "h3" ? (
-          <h3 key={i} className="pt-2 text-2xl text-plum">{inline(b.lines[0])}</h3>
+          <h3 key={i} className="pt-2 text-2xl text-heading">{inline(b.lines[0])}</h3>
         ) : b.kind === "ul" ? (
           <ul key={i} className="list-disc space-y-2 pl-6">
             {b.lines.map((l, j) => <li key={j}>{inline(l)}</li>)}

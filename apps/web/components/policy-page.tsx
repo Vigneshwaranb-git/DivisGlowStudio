@@ -9,7 +9,7 @@ function Text({ children }: { children: string }) {
     <>
       {children.split(/(\[TBD[^\]]*\])/).map((part, i) =>
         part.startsWith("[TBD") ? (
-          <mark key={i} className="rounded bg-gold-light/70 px-1 text-ink">
+          <mark key={i} className="rounded bg-gold-light/70 px-1 text-plum-dark">
             {part}
           </mark>
         ) : (
@@ -27,7 +27,7 @@ export function PolicyPage({ policy, settings }: { policy: Policy; settings: Sit
   return (
     <>
       <PageHero title={policy.title} intro={`Last updated ${policy.updated}`} />
-      <div className="mx-auto max-w-3xl space-y-8 px-4 py-14 text-ink">
+      <div className="mx-auto max-w-3xl space-y-8 px-4 py-14 text-body">
         {tbd > 0 && (
           <p role="note" className="rounded-2xl border border-gold bg-gold-light/30 p-4 text-sm">
             <strong>Draft for the studio to complete:</strong> {tbd} highlighted item{tbd > 1 ? "s" : ""} need the owner&apos;s decision.
@@ -39,7 +39,7 @@ export function PolicyPage({ policy, settings }: { policy: Policy; settings: Sit
         </p>
         {policy.sections.map((s) => (
           <section key={s.heading} aria-labelledby={`h-${s.heading.replace(/\W+/g, "-").toLowerCase()}`}>
-            <h2 id={`h-${s.heading.replace(/\W+/g, "-").toLowerCase()}`} className="mb-3 text-2xl text-plum">
+            <h2 id={`h-${s.heading.replace(/\W+/g, "-").toLowerCase()}`} className="mb-3 text-2xl text-heading">
               {s.heading}
             </h2>
             {s.paragraphs?.map((p) => (

@@ -10,9 +10,9 @@ import { site } from "@/lib/site";
 
 const MESSAGES: Record<string, { title: string; text: string; tone: string }> = {
   confirmed: { title: "You're booked!", text: "Your booking is confirmed. We can't wait to see you.", tone: "text-success" },
-  held: { title: "Waiting for payment", text: "Your date is held for 10 minutes while we wait for payment.", tone: "text-plum" },
-  awaiting_payment: { title: "Awaiting payment", text: "The studio approved your request. Pay the advance to confirm.", tone: "text-plum" },
-  pending_approval: { title: "Request received", text: "We'll check availability for your date and share a payment link. No payment is needed yet.", tone: "text-plum" },
+  held: { title: "Waiting for payment", text: "Your date is held for 10 minutes while we wait for payment.", tone: "text-heading" },
+  awaiting_payment: { title: "Awaiting payment", text: "The studio approved your request. Pay the advance to confirm.", tone: "text-heading" },
+  pending_approval: { title: "Request received", text: "We'll check availability for your date and share a payment link. No payment is needed yet.", tone: "text-heading" },
   cancelled: { title: "Booking cancelled", text: "This booking is cancelled. If you paid, contact us about your refund.", tone: "text-danger" },
   completed: { title: "Completed", text: "Thank you for choosing us.", tone: "text-success" },
   no_show: { title: "Marked as missed", text: "Please contact the studio.", tone: "text-danger" },
@@ -113,26 +113,26 @@ export function BookingStatusView({ reference }: { reference: string }) {
           if (digits.length >= 10) setPhone(digits);
         }}
       >
-        <p className="text-ink-muted">To protect your privacy, enter the mobile number you booked with to see booking <strong>{reference}</strong>.</p>
+        <p className="text-body-muted">To protect your privacy, enter the mobile number you booked with to see booking <strong>{reference}</strong>.</p>
         <label htmlFor="p" className="font-semibold">Mobile number</label>
-        <input id="p" type="tel" inputMode="tel" value={phoneInput} onChange={(e) => setPhoneInput(e.target.value)} className="block min-h-11 w-full rounded-xl border border-gold-light bg-white px-4" />
+        <input id="p" type="tel" inputMode="tel" value={phoneInput} onChange={(e) => setPhoneInput(e.target.value)} className="block min-h-11 w-full rounded-xl border border-line bg-surface px-4" />
         {error && <p role="alert" className="text-danger">{error}</p>}
-        <button type="submit" className="min-h-11 rounded-full bg-plum px-8 font-semibold text-ivory">View booking</button>
+        <button type="submit" className="min-h-11 rounded-full bg-gold px-8 font-semibold text-plum-dark">View booking</button>
       </form>
     );
   }
 
-  if (!booking) return <p className="text-center text-ink-muted" role="status">{error ?? "Loading your booking…"}</p>;
+  if (!booking) return <p className="text-center text-body-muted" role="status">{error ?? "Loading your booking…"}</p>;
 
   const m = MESSAGES[booking.status] ?? MESSAGES.held;
   const balance = booking.total_paise - booking.paid_paise;
   const canPay = ["held", "awaiting_payment"].includes(booking.status);
   return (
     <div className="mx-auto max-w-xl">
-      <div className="rounded-3xl border border-gold-light bg-white p-6 text-center shadow-sm md:p-8">
-        <p className="text-sm font-semibold uppercase tracking-widest text-ink-muted">Booking {booking.ref_code}</p>
+      <div className="rounded-3xl border border-line bg-surface p-6 text-center shadow-sm md:p-8">
+        <p className="text-sm font-semibold uppercase tracking-widest text-body-muted">Booking {booking.ref_code}</p>
         <h2 className={`mt-2 text-3xl ${m.tone}`}>{m.title}</h2>
-        <p className="mt-2 text-ink-muted" role="status">{m.text}</p>
+        <p className="mt-2 text-body-muted" role="status">{m.text}</p>
 
         <dl className="mt-6 space-y-2 text-left">
           <Item label="Service" value={booking.title} />
@@ -144,7 +144,7 @@ export function BookingStatusView({ reference }: { reference: string }) {
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {booking.status === "confirmed" && (
-            <button type="button" onClick={() => downloadCalendar(reference, phone).catch((e: Error) => setError(e.message))} className="min-h-11 rounded-full bg-plum px-6 font-semibold text-ivory">
+            <button type="button" onClick={() => downloadCalendar(reference, phone).catch((e: Error) => setError(e.message))} className="min-h-11 rounded-full bg-gold px-6 font-semibold text-plum-dark">
               Add to calendar
             </button>
           )}
@@ -153,19 +153,19 @@ export function BookingStatusView({ reference }: { reference: string }) {
               {busy ? "Opening…" : "Pay now"}
             </button>
           )}
-          <Link href="/" className="inline-flex min-h-11 items-center rounded-full border border-plum px-6 font-semibold text-plum">Back to home</Link>
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-full border border-gold px-6 font-semibold text-heading">Back to home</Link>
         </div>
         {error && <p role="alert" className="mt-4 text-danger">{error}</p>}
       </div>
-      <p className="mt-4 text-center text-xs text-ink-muted">Keep your reference number. Need to change something? Contact the studio and quote it.</p>
+      <p className="mt-4 text-center text-xs text-body-muted">Keep your reference number. Need to change something? Contact the studio and quote it.</p>
     </div>
   );
 }
 
 function Item({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-4 border-b border-gold-light/60 py-1">
-      <dt className="text-ink-muted">{label}</dt>
+    <div className="flex justify-between gap-4 border-b border-line py-1">
+      <dt className="text-body-muted">{label}</dt>
       <dd className="font-semibold">{value}</dd>
     </div>
   );

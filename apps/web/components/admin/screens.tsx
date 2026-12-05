@@ -26,7 +26,7 @@ export function ServicesScreen() {
       path="/admin/services"
       defaults={{ booking_mode: "request", booking_unit: "day", advance_percent: 30, max_per_day: 1, is_active: true }}
       columns={[
-        { header: "Name", cell: (s) => <><strong>{s.name}</strong><br /><span className="text-ink-muted">/{s.slug}</span></> },
+        { header: "Name", cell: (s) => <><strong>{s.name}</strong><br /><span className="text-body-muted">/{s.slug}</span></> },
         { header: "Price", cell: (s) => (s.base_price_paise == null ? <em>On enquiry</em> : formatRupees(s.base_price_paise)) },
         { header: "Booking", cell: (s) => s.booking_mode === "request" ? "Request first" : "Instant" },
         { header: "Add-ons", cell: (s) => s.addons.length ? s.addons.map((a) => `${a.name} (${formatRupees(a.price_paise)})`).join(", ") : "None" },
@@ -52,7 +52,7 @@ export function ServicesScreen() {
       ]}
       rowActions={(s, reload) => (
         <>
-          <button className="min-h-11 rounded-full px-3 text-sm font-semibold text-plum underline" onClick={async () => {
+          <button className="min-h-11 rounded-full px-3 text-sm font-semibold text-heading underline" onClick={async () => {
             const saved = await dialogs.form({ title: `Add-on for ${s.name}`, fields: [{ name: "name", label: "Name", required: true }, { name: "price_paise", label: "Price", type: "money", required: true }], submit: async (v) => { await adminCall(`/admin/services/${s.id}/addons`, send("POST", { ...v, is_active: true })); } });
             if (saved) await reload();
           }}>Add-on +</button>
@@ -78,7 +78,7 @@ export function ClassesScreen() {
       path="/admin/classes"
       defaults={{ is_active: true, gives_certificate: false }}
       columns={[
-        { header: "Class", cell: (c) => <><strong>{c.name}</strong><br /><span className="text-ink-muted">/{c.slug}</span></> },
+        { header: "Class", cell: (c) => <><strong>{c.name}</strong><br /><span className="text-body-muted">/{c.slug}</span></> },
         { header: "Fee", cell: (c) => formatRupees(c.fee_paise) },
         { header: "Batches", cell: (c) => c.batch_count },
         { header: "Status", cell: (c) => <Pill on={c.is_active} /> },
@@ -96,7 +96,7 @@ export function ClassesScreen() {
         { name: "cover_media_id", label: "Cover image", type: "media" },
         { name: "is_active", label: "Visible on the site", type: "checkbox" },
       ]}
-      rowActions={(c) => <Link href={`/admin/classes/${c.id}`} className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-plum underline">Batches</Link>}
+      rowActions={(c) => <Link href={`/admin/classes/${c.id}`} className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-heading underline">Batches</Link>}
     />
   );
 }
@@ -129,7 +129,7 @@ export function BatchesScreen({ classId }: { classId: string }) {
       ]}
       rowActions={(b, reload) => (
         <>
-          <button className="min-h-11 px-3 text-sm font-semibold text-plum underline" onClick={async () => {
+          <button className="min-h-11 px-3 text-sm font-semibold text-heading underline" onClick={async () => {
             const list = await adminCall<{ name: string; phone: string; status: string; ref_code: string }[]>(`/admin/batches/${b.id}/students`);
             await dialogs.confirm({ title: `Students (${list.length})`, message: list.length ? list.map((s) => `${s.name}, ${s.phone} (${s.status})`).join("; ") : "Nobody has enrolled yet.", confirmLabel: "Close" });
           }}>Students</button>
@@ -188,20 +188,20 @@ function BulkUpload({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <div className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-gold-light bg-white p-4">
+    <div className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-surface p-4">
       <div>
         <label htmlFor="bulk-cat" className="block text-sm font-semibold">Add many photos to</label>
-        <select id="bulk-cat" value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1 min-h-11 rounded-xl border border-gold-light bg-white px-3">
+        <select id="bulk-cat" value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1 min-h-11 rounded-xl border border-line bg-surface px-3">
           {GALLERY_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
         </select>
       </div>
       <div>
-        <label htmlFor="bulk-files" className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-plum px-5 text-sm font-semibold text-ivory focus-within:outline focus-within:outline-2">
+        <label htmlFor="bulk-files" className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-gold px-5 text-sm font-semibold text-plum-dark focus-within:outline focus-within:outline-2">
           {progress ?? "Choose photos"}
           <input id="bulk-files" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={!!progress} onChange={onFiles} className="sr-only" />
         </label>
       </div>
-      <p className="text-sm text-ink-muted">Each photo is resized, stripped of location data and watermarked. You can then reorder them below.</p>
+      <p className="text-sm text-body-muted">Each photo is resized, stripped of location data and watermarked. You can then reorder them below.</p>
     </div>
   );
 }
@@ -222,7 +222,7 @@ export function GalleryScreen() {
       await dialogs.confirm({ title: "Could not reorder", message: (e as Error).message, confirmLabel: "OK" });
     }
   }
-  const arrow = "min-h-11 min-w-11 rounded-full border border-plum px-3 text-plum";
+  const arrow = "min-h-11 min-w-11 rounded-full border border-gold px-3 text-heading";
   return (
     <ResourceManager<G>
       key={version}
@@ -378,7 +378,7 @@ function VoucherMaker({ onDone }: { onDone: () => void }) {
 Give this code to the recipient. It works once and expires in a year.`, confirmLabel: "OK" });
     onDone();
   }
-  return <button type="button" onClick={make} className="mb-4 min-h-11 rounded-full border border-plum px-5 text-sm font-semibold text-plum">New gift voucher</button>;
+  return <button type="button" onClick={make} className="mb-4 min-h-11 rounded-full border border-gold px-5 text-sm font-semibold text-heading">New gift voucher</button>;
 }
 
 export function CouponsScreen() {
@@ -389,7 +389,7 @@ export function CouponsScreen() {
     headerExtra={<VoucherMaker onDone={() => setVersion((v) => v + 1)} />}
     title="Coupons" noun="coupon" path="/admin/coupons" updateMethod="PUT" defaults={{ kind: "percent", is_active: true }}
     columns={[
-      { header: "Code", cell: (c) => <><strong>{c.code}</strong><br /><span className="text-ink-muted">{CATEGORY_LABEL[String(c.category)] ?? "Coupon"}{c.note ? `: ${String(c.note)}` : ""}</span></> },
+      { header: "Code", cell: (c) => <><strong>{c.code}</strong><br /><span className="text-body-muted">{CATEGORY_LABEL[String(c.category)] ?? "Coupon"}{c.note ? `: ${String(c.note)}` : ""}</span></> },
       { header: "Discount", cell: (c) => (c.kind === "percent" ? `${c.value}%` : formatRupees(c.value)) },
       { header: "Used", cell: (c) => `${c.used_count}${c.max_uses ? ` / ${c.max_uses}` : ""}` },
       { header: "Status", cell: (c) => <Pill on={c.is_active} yes="Active" no="Off" /> },
@@ -419,7 +419,7 @@ export const UsersScreen = () => {
       u.two_factor ? (
         <button
           type="button"
-          className="min-h-11 rounded-full border border-plum px-4 text-sm font-semibold text-plum"
+          className="min-h-11 rounded-full border border-gold px-4 text-sm font-semibold text-heading"
           onClick={async () => {
             if (!(await dialogs.confirm({ title: "Reset two-step sign-in?", message: `${u.name} will be able to sign in with just their password until they set it up again. Only do this if they lost their phone and recovery codes.`, confirmLabel: "Reset", danger: true }))) return;
             try { await adminCall(`/admin/users/${u.id}/2fa/reset`, send("POST")); await reload(); } catch (e) { await dialogs.confirm({ title: "Could not reset", message: (e as Error).message, confirmLabel: "OK" }); }
@@ -431,7 +431,7 @@ export const UsersScreen = () => {
     }
     title="Users" noun="user" path="/admin/users" canDelete={false} defaults={{ role: "staff" }}
     columns={[
-      { header: "Name", cell: (u) => <><strong>{u.name}</strong><br /><span className="text-ink-muted">{u.email}</span></> },
+      { header: "Name", cell: (u) => <><strong>{u.name}</strong><br /><span className="text-body-muted">{u.email}</span></> },
       { header: "Role", cell: (u) => u.role },
       { header: "Two-step", cell: (u) => (u.two_factor ? "On" : "Off") },
       { header: "Two-step", cell: (u) => (u.two_factor ? "On" : "Off") },
@@ -498,7 +498,7 @@ export const EnquiriesScreen = () => {
   <ResourceManager<Enq>
     rowActions={(e, reload) =>
       e.status !== "converted" && e.status !== "closed" ? (
-        <button type="button" className="min-h-11 rounded-full bg-plum px-4 text-sm font-semibold text-ivory" onClick={() => createBooking(e, reload)}>
+        <button type="button" className="min-h-11 rounded-full bg-gold px-4 text-sm font-semibold text-plum-dark" onClick={() => createBooking(e, reload)}>
           Create booking
         </button>
       ) : null
@@ -506,7 +506,7 @@ export const EnquiriesScreen = () => {
     title="Enquiries" noun="enquiry" path="/admin/enquiries" canDelete={false} canCreate={false} emptyText="No enquiries yet."
     columns={[
       { header: "From", cell: (e) => <><strong>{e.name}</strong><br /><a className="underline" href={`tel:${e.phone}`}>{e.phone}</a></> },
-      { header: "About", cell: (e) => <>{e.service_interest ?? ""}{e.event_date ? ` · ${formatDate(e.event_date)}` : ""}<br /><span className="line-clamp-2 text-ink-muted">{e.message}</span></> },
+      { header: "About", cell: (e) => <>{e.service_interest ?? ""}{e.event_date ? ` · ${formatDate(e.event_date)}` : ""}<br /><span className="line-clamp-2 text-body-muted">{e.message}</span></> },
       { header: "Status", cell: (e) => e.status },
       { header: "Received", cell: (e) => formatDateTime(e.created_at) },
     ]}
@@ -533,15 +533,15 @@ export function SettingsScreen() {
   const clean = (o: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== "" && !(typeof v === "object" && v !== null && !Array.isArray(v) && !Object.keys(clean(v as Record<string, unknown>)).length)).map(([k, v]) => [k, v && typeof v === "object" && !Array.isArray(v) ? clean(v as Record<string, unknown>) : v]));
 
   const Card = ({ title, children, onEdit }: { title: string; children: React.ReactNode; onEdit: () => void }) => (
-    <section className="rounded-2xl border border-gold-light bg-white p-5">
-      <div className="flex items-start justify-between gap-3"><h2 className="text-xl text-plum">{title}</h2><button onClick={onEdit} className="min-h-11 rounded-full bg-plum px-5 text-sm font-semibold text-ivory">Edit</button></div>
-      <div className="mt-2 text-sm text-ink-muted">{children}</div>
+    <section className="rounded-2xl border border-line bg-surface p-5">
+      <div className="flex items-start justify-between gap-3"><h2 className="text-xl text-heading">{title}</h2><button onClick={onEdit} className="min-h-11 rounded-full bg-gold px-5 text-sm font-semibold text-plum-dark">Edit</button></div>
+      <div className="mt-2 text-sm text-body-muted">{children}</div>
     </section>
   );
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="mb-2 text-3xl text-plum">Site content</h1>
-      <p className="mb-6 text-ink-muted">Business details shown in the footer, contact page and Google listing data. Changes appear on the site within seconds.</p>
+      <h1 className="mb-2 text-3xl text-heading">Site content</h1>
+      <p className="mb-6 text-body-muted">Business details shown in the footer, contact page and Google listing data. Changes appear on the site within seconds.</p>
       {error && <p role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-danger">{error}</p>}
       <div className="space-y-4">
         <Card title="Business details" onEdit={() => edit("business", "Business details", [
@@ -614,36 +614,36 @@ export function CalendarScreen() {
   }
   return (
     <div className="mx-auto max-w-5xl">
-      <h1 className="mb-4 text-3xl text-plum">Calendar</h1>
+      <h1 className="mb-4 text-3xl text-heading">Calendar</h1>
       {error && <p role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-danger">{error}</p>}
       <div className="mb-3 flex items-center justify-between">
-        <button onClick={() => shift(-1)} className="min-h-11 rounded-full border border-plum px-4 font-semibold text-plum">‹ Prev</button>
-        <h2 className="font-serif text-2xl text-plum">{first.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })}</h2>
-        <button onClick={() => shift(1)} className="min-h-11 rounded-full border border-plum px-4 font-semibold text-plum">Next ›</button>
+        <button onClick={() => shift(-1)} className="min-h-11 rounded-full border border-gold px-4 font-semibold text-heading">‹ Prev</button>
+        <h2 className="font-serif text-2xl text-heading">{first.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })}</h2>
+        <button onClick={() => shift(1)} className="min-h-11 rounded-full border border-gold px-4 font-semibold text-heading">Next ›</button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-ink-muted" aria-hidden>{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d}>{d}</div>)}</div>
+      <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-body-muted" aria-hidden>{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d}>{d}</div>)}</div>
       <div className="mt-1 grid grid-cols-7 gap-1">
         {Array.from({ length: lead }).map((_, i) => <div key={`e${i}`} />)}
         {Array.from({ length: count }).map((_, i) => {
           const iso = `${key}-${String(i + 1).padStart(2, "0")}`;
           const d = days?.[iso];
           return (
-            <button key={iso} onClick={() => setPicked(iso)} aria-pressed={picked === iso} aria-label={`${formatDate(iso)}: ${d?.bookings.length ?? 0} bookings${d?.blocked ? ", blocked" : ""}`} className={`min-h-16 rounded-xl border p-1 text-left text-sm ${picked === iso ? "border-plum bg-blush" : "border-gold-light bg-white hover:bg-blush/50"} ${d?.blocked ? "bg-ink/10" : ""}`}>
+            <button key={iso} onClick={() => setPicked(iso)} aria-pressed={picked === iso} aria-label={`${formatDate(iso)}: ${d?.bookings.length ?? 0} bookings${d?.blocked ? ", blocked" : ""}`} className={`min-h-16 rounded-xl border p-1 text-left text-sm ${picked === iso ? "border-gold bg-section" : "border-line bg-surface hover:bg-surface-hi"} ${d?.blocked ? "bg-white/10" : ""}`}>
               <span className="font-semibold">{i + 1}</span>
-              {d && d.bookings.length > 0 && <span className="mt-1 block rounded-full bg-plum px-1.5 text-center text-xs font-semibold text-ivory">{d.bookings.length}</span>}
-              {d?.blocked && <span className="block text-[10px] text-ink-muted">Blocked</span>}
+              {d && d.bookings.length > 0 && <span className="mt-1 block rounded-full bg-gold px-1.5 text-center text-xs font-semibold text-plum-dark">{d.bookings.length}</span>}
+              {d?.blocked && <span className="block text-[10px] text-body-muted">Blocked</span>}
             </button>
           );
         })}
       </div>
       {picked && day && (
-        <section className="mt-6 rounded-2xl border border-gold-light bg-white p-5" aria-live="polite">
+        <section className="mt-6 rounded-2xl border border-line bg-surface p-5" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xl text-plum">{formatDate(picked)}</h3>
-            {day.blocked ? <button onClick={() => unblock(picked)} className="min-h-11 rounded-full border border-plum px-4 text-sm font-semibold text-plum">Unblock{day.reason ? ` (${day.reason})` : ""}</button> : <button onClick={() => block(picked)} className="min-h-11 rounded-full bg-plum px-4 text-sm font-semibold text-ivory">Block this date</button>}
+            <h3 className="text-xl text-heading">{formatDate(picked)}</h3>
+            {day.blocked ? <button onClick={() => unblock(picked)} className="min-h-11 rounded-full border border-gold px-4 text-sm font-semibold text-heading">Unblock{day.reason ? ` (${day.reason})` : ""}</button> : <button onClick={() => block(picked)} className="min-h-11 rounded-full bg-gold px-4 text-sm font-semibold text-plum-dark">Block this date</button>}
           </div>
-          {day.bookings.length === 0 ? <p className="mt-2 text-ink-muted">No bookings.</p> : (
-            <ul className="mt-3 space-y-2">{day.bookings.map((b) => <li key={b.id} className="flex flex-wrap justify-between gap-2 rounded-xl bg-blush/40 p-3 text-sm"><span><strong>{b.title}</strong> · {b.customer_name}</span><span>{b.ref_code} · {b.status}</span></li>)}</ul>
+          {day.bookings.length === 0 ? <p className="mt-2 text-body-muted">No bookings.</p> : (
+            <ul className="mt-3 space-y-2">{day.bookings.map((b) => <li key={b.id} className="flex flex-wrap justify-between gap-2 rounded-xl bg-section p-3 text-sm"><span><strong>{b.title}</strong> · {b.customer_name}</span><span>{b.ref_code} · {b.status}</span></li>)}</ul>
           )}
         </section>
       )}

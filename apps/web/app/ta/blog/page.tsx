@@ -24,7 +24,7 @@ export default async function TamilBlogPage() {
       </div>
       <BlogList posts={posts} lang="ta" />
       <p className="pb-12 text-center">
-        <Link href="/blog" hrefLang="en" className="font-semibold text-plum underline">
+        <Link href="/blog" hrefLang="en" className="font-semibold text-heading underline">
           {blogText.ta.other}
         </Link>
       </p>

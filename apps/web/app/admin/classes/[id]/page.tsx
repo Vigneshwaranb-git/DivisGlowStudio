@@ -8,7 +8,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   return (
     <>
-      <p className="mx-auto mb-4 max-w-6xl text-sm"><Link href="/admin/classes" className="text-plum underline">&larr; All classes</Link></p>
+      <p className="mx-auto mb-4 max-w-6xl text-sm"><Link href="/admin/classes" className="text-heading underline">&larr; All classes</Link></p>
       <BatchesScreen classId={id} />
     </>
   );

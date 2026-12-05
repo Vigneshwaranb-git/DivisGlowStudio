@@ -17,7 +17,7 @@ export default async function TamilBridal() {
       <PageHero eyebrow={ta("bridal.eyebrow")} title={ta("bridal.title")} intro={ta("bridal.intro")} />
       <Section>
         {packages.length === 0 ? (
-          <p className="text-center text-ink-muted">{ta("bridal.empty")}</p>
+          <p className="text-center text-body-muted">{ta("bridal.empty")}</p>
         ) : (
           <div className="grid gap-6 md:grid-cols-3">
             {packages.map((s) => (

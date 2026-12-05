@@ -18,7 +18,7 @@ export default async function BookPage() {
     <>
       <PageHero eyebrow="Booking" title="Reserve your date" intro="Choose a service, pick a date and secure it with a small advance." />
       <Section>
-        <Suspense fallback={<p className="text-center text-ink-muted">Loading…</p>}>
+        <Suspense fallback={<p className="text-center text-body-muted">Loading…</p>}>
           <BookingWizard services={services} classes={classes} />
         </Suspense>
       </Section>

@@ -65,7 +65,7 @@ export default async function ClassPage({ params }: Props) {
           <MediaImage media={classCover(c)} fill priority sizes="(min-width: 768px) 50vw, 100vw" wrapperClassName="aspect-[4/3] rounded-3xl" />
           <div className="space-y-6">
             {paragraphs(c.description_md).map((p) => <p key={p} className="text-lg">{p}</p>)}
-            <p className="font-serif text-3xl text-plum">{priceFrom(c.fee_paise, "Fee")}</p>
+            <p className="font-serif text-3xl text-heading">{priceFrom(c.fee_paise, "Fee")}</p>
             {c.duration_text && <p className="text-sm">Duration: {c.duration_text}</p>}
             {c.gives_certificate && <p className="text-sm font-semibold text-success">Certificate provided</p>}
           </div>
@@ -74,26 +74,26 @@ export default async function ClassPage({ params }: Props) {
         <div className="mx-auto mt-12 max-w-5xl space-y-10">
           {!!c.syllabus?.length && (
             <div>
-              <h2 className="text-2xl text-plum">Syllabus</h2>
+              <h2 className="text-2xl text-heading">Syllabus</h2>
               <ol className="mt-3 list-decimal space-y-1 pl-6">{c.syllabus.map((s) => <li key={s}>{s}</li>)}</ol>
             </div>
           )}
           {!!c.what_to_bring?.length && (
             <div>
-              <h2 className="text-2xl text-plum">What to bring</h2>
+              <h2 className="text-2xl text-heading">What to bring</h2>
               <ul className="mt-3 list-disc space-y-1 pl-6">{c.what_to_bring.map((s) => <li key={s}>{s}</li>)}</ul>
             </div>
           )}
           <div>
-            <h2 className="text-2xl text-plum">Upcoming batches</h2>
+            <h2 className="text-2xl text-heading">Upcoming batches</h2>
             {c.batches.length === 0 ? (
-              <p className="mt-2 text-ink-muted">New batch dates will be announced soon. Contact us to join the waitlist.</p>
+              <p className="mt-2 text-body-muted">New batch dates will be announced soon. Contact us to join the waitlist.</p>
             ) : (
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 {c.batches.map((b) => (
                   <Card key={b.id}>
                     <p className="font-semibold">{formatDateTime(b.starts_at)}</p>
-                    {b.venue && <p className="text-sm text-ink-muted">{b.venue}</p>}
+                    {b.venue && <p className="text-sm text-body-muted">{b.venue}</p>}
                     <p className={`mt-1 text-sm font-semibold ${b.seats_left > 0 ? "text-success" : "text-danger"}`}>
                       {b.seats_left > 0 ? `${b.seats_left} seats left` : "Full: join the waitlist"}
                     </p>

@@ -22,7 +22,7 @@ export default async function BlogPage() {
       <PageHero title={blogText.en.title} intro={blogText.en.intro} />
       <BlogList posts={posts} lang="en" />
       <p className="pb-12 text-center">
-        <Link href="/ta/blog" lang="ta" hrefLang="ta" className="font-semibold text-plum underline">
+        <Link href="/ta/blog" lang="ta" hrefLang="ta" className="font-semibold text-heading underline">
           {blogText.en.other}
         </Link>
       </p>

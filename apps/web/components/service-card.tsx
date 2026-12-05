@@ -14,7 +14,7 @@ type Props = {
 
 export function ServiceCard({ title, short, href, price, image }: Props) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gold-light/60 bg-white shadow-sm shadow-plum/5 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-plum/15">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm shadow-black/30 transition duration-300 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-[0_0_30px_color-mix(in_srgb,var(--color-gold)_25%,transparent)]">
       {image !== undefined && (
         <MediaImage
           media={image}
@@ -25,10 +25,10 @@ export function ServiceCard({ title, short, href, price, image }: Props) {
         />
       )}
       <div className="flex flex-1 flex-col p-6">
-        <h3 className="text-2xl text-plum">{title}</h3>
-        {short && <p className="mt-2 flex-1 text-ink-muted">{short}</p>}
-        {price && <p className="mt-4 font-semibold text-plum">{price}</p>}
-        <Link href={href} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-plum hover:text-plum-dark">
+        <h3 className="text-2xl text-heading">{title}</h3>
+        {short && <p className="mt-2 flex-1 text-body-muted">{short}</p>}
+        {price && <p className="mt-4 font-semibold text-heading">{price}</p>}
+        <Link href={href} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-heading hover:text-gold-light">
           Learn more <ArrowRight className="size-4 text-gold transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden />
           <span className="absolute inset-0" aria-hidden />
         </Link>

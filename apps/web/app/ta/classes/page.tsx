@@ -16,7 +16,7 @@ export default async function TamilClasses() {
       <PageHero eyebrow={ta("classes.eyebrow")} title={ta("classes.title")} intro={ta("classes.intro")} />
       <Section>
         {classes.length === 0 ? (
-          <p className="text-center text-ink-muted">{ta("classes.empty")}</p>
+          <p className="text-center text-body-muted">{ta("classes.empty")}</p>
         ) : (
           <div className="grid gap-6 md:grid-cols-2">
             {classes.map((c) => {
@@ -26,11 +26,11 @@ export default async function TamilClasses() {
                 <Card key={c.id} className="overflow-hidden p-0">
                   <MediaImage media={classCover(c)} fill sizes="(min-width: 768px) 50vw, 100vw" wrapperClassName="aspect-[16/9]" />
                   <div className="p-6">
-                    <h2 className="text-2xl text-plum">{pick(tr, "class", c.id, "name", c.name)}</h2>
-                    {summary && <p className="mt-2 text-ink-muted">{summary}</p>}
+                    <h2 className="text-2xl text-heading">{pick(tr, "class", c.id, "name", c.name)}</h2>
+                    {summary && <p className="mt-2 text-body-muted">{summary}</p>}
                     {c.duration_text && <p className="mt-3 text-sm">{ta("classes.duration")}: {c.duration_text}</p>}
                     <p className="text-sm font-semibold">{priceFrom(c.fee_paise, ta("price.fee"))}</p>
-                    <p className="mt-3 text-sm text-ink-muted">
+                    <p className="mt-3 text-sm text-body-muted">
                       {next
                         ? `${ta("classes.next_batch")}: ${formatDate(next.starts_at)} (${next.seats_left > 0 ? `${next.seats_left} ${ta("classes.seats_left")}` : ta("classes.full")})`
                         : ta("classes.no_batch")}
