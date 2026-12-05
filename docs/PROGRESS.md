@@ -321,3 +321,6 @@ WhatsApp provider, Tamil at launch or later, GST details.
 ## 3D removed completely (owner decision)
 - The 3D silk in the pleating section is removed as well. `three`, `@react-three/fiber`, `@types/three`, the capability probe for 3D, `lib/three-theme.ts` and the `NEXT_PUBLIC_ENABLE_3D` flag are gone. The pleating section stays as a plain-CSS style picker (buttons + description + fading illustration). Gallery tilt and CSS scroll depth stay.
 - See `docs/3D.md` (now "Depth effects"); tests in `e2e/depth.spec.ts` (renamed from `3d.spec.ts`) include "no canvas anywhere".
+
+## Pleating section removed (owner decision)
+- "See how pleating shapes a saree" is gone from `/` and `/ta`: `components/pleat-demo.tsx`, `lib/pleat.ts`, `tests/pleat.test.ts`, the 12 `pleat.*` Tamil strings (review sheet regenerated: 86 strings) and the pleating tests in `e2e/depth.spec.ts`. It had no styles, assets or dependencies of its own. The home pages are back to the section order they had before the demo was added.

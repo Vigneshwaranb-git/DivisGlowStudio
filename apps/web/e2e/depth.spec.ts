@@ -1,45 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// The depth effects that remain: the pleating demo section (plain CSS), gallery tilt cards and scroll depth.
+// The depth effects that remain: gallery tilt cards and scroll depth.
 // There is no WebGL/3D anywhere on the site: a <canvas> must never appear.
-
-test.describe("pleating demo (#pleating-demo)", () => {
-  test.setTimeout(90_000);
-
-  test("the buttons work, say which style is on, and the page has no errors", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/#pleating-demo", { waitUntil: "load" });
-    const section = page.locator("#pleating-demo");
-    await expect(section.getByRole("heading", { name: "See how pleating shapes a saree" })).toBeVisible();
-    const group = section.getByRole("group", { name: "Drape style" });
-    await expect(group.getByRole("button", { name: "Box pleats" })).toHaveAttribute("aria-pressed", "true");
-    await group.getByRole("button", { name: "Loose drape" }).click();
-    await expect(group.getByRole("button", { name: "Loose drape" })).toHaveAttribute("aria-pressed", "true");
-    await expect(group.getByRole("button", { name: "Box pleats" })).toHaveAttribute("aria-pressed", "false");
-    await expect(section.getByText("The silk falls freely in soft waves.")).toBeVisible();
-    await group.getByRole("button", { name: "Soft pleats" }).focus();
-    await page.keyboard.press("Enter");
-    await expect(section.getByText("Even, gentle folds that hold their shape.")).toBeVisible();
-    expect(errors, errors.join("\n")).toEqual([]);
-  });
-
-  test("works the same on a phone", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/#pleating-demo", { waitUntil: "load" });
-    await expect(page.getByRole("button", { name: "Box pleats" })).toBeVisible();
-    await page.getByRole("button", { name: "Soft pleats" }).click();
-    await expect(page.getByText("Even, gentle folds that hold their shape.")).toBeVisible();
-  });
-
-  test("Tamil home has it in Tamil", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/ta#pleating-demo", { waitUntil: "load" });
-    await expect(page.locator("#pleating-demo div[lang=ta]")).toBeVisible();
-    await expect(page.locator("#pleating-demo").getByRole("button", { name: "பெட்டி மடிப்புகள்" })).toBeVisible();
-  });
-});
 
 test.describe("no 3D anywhere", () => {
   test.setTimeout(90_000);

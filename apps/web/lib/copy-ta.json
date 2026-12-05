@@ -342,53 +342,5 @@
   "hero.whatsapp": {
     "en": "WhatsApp us",
     "ta": "வாட்ஸ்அப்பில் எழுதுங்கள்"
-  },
-  "pleat.eyebrow": {
-    "en": "Saree pleating",
-    "ta": "புடவை மடிப்பு"
-  },
-  "pleat.title": {
-    "en": "See how pleating shapes a saree",
-    "ta": "மடிப்பு ஒரு புடவையை எப்படி அழகாக்குகிறது என்று பாருங்கள்"
-  },
-  "pleat.intro": {
-    "en": "Choose a style to watch the silk change.",
-    "ta": "ஒரு பாணியைத் தேர்ந்தெடுத்து பட்டு எப்படி மாறுகிறது என்று பாருங்கள்."
-  },
-  "pleat.group": {
-    "en": "Drape style",
-    "ta": "கட்டும் பாணி"
-  },
-  "pleat.loose": {
-    "en": "Loose drape",
-    "ta": "தளர்வான கட்டு"
-  },
-  "pleat.soft": {
-    "en": "Soft pleats",
-    "ta": "மென்மையான மடிப்புகள்"
-  },
-  "pleat.box": {
-    "en": "Box pleats",
-    "ta": "பெட்டி மடிப்புகள்"
-  },
-  "pleat.loose.text": {
-    "en": "The silk falls freely in soft waves.",
-    "ta": "பட்டு மென்மையான அலைகளாக இயல்பாக விழுகிறது."
-  },
-  "pleat.soft.text": {
-    "en": "Even, gentle folds that hold their shape.",
-    "ta": "சீரான மென்மையான மடிப்புகள், வடிவம் மாறாமல் இருக்கும்."
-  },
-  "pleat.box.text": {
-    "en": "Sharp, evenly spaced box folds with crisp edges.",
-    "ta": "கூர்மையான, சீரான இடைவெளியுள்ள பெட்டி மடிப்புகள்."
-  },
-  "pleat.cta": {
-    "en": "Book saree pleating",
-    "ta": "புடவை மடிப்புக்கு முன்பதிவு"
-  },
-  "pleat.note": {
-    "en": "An illustration of the idea, not a photo of our work.",
-    "ta": "இது ஒரு விளக்கப்படம் மட்டுமே; எங்கள் வேலையின் புகைப்படம் அல்ல."
   }
 }
